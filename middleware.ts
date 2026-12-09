@@ -27,6 +27,8 @@ import {
   fetchFeaturedStores,
   fetchArchivedOffers,
   fetchGroupOffers,
+  fetchHomeRowPages,
+  type HomeRowPage,
   fetchGroupPage,
   fetchJoinPage,
   fetchGroupPages,
@@ -47,6 +49,7 @@ import {
   fetchTopCoupons,
 } from './prerender/data';
 import { applyAffiliateIds } from './src/lib/affiliateIds';
+import { HOME_OFFERS_PATH, HOME_ROW_MIN, pickRowOffers, type HomeOfferRow } from './src/lib/homeOfferRows';
 import { injectIntoShell, SITE_URL } from './prerender/html';
 import {
   buildDirectorySections,
@@ -128,6 +131,7 @@ export const config = {
     '/ir',
     '/achadinhos-hoje',
     '/achadinhos-hoje.json',
+    '/ofertas-home.json',
     '/store/:path*',
     '/stores-2/:path*',
   ],
@@ -226,6 +230,41 @@ async function offersForPage(page: WhatsappGroupPageData, joinUrl: string): Prom
     fetchArchivedOffers(offerFeedSlug(joinUrl), terms),
   ]);
   return mergeOffers(recentOffers(filterOffersByTerms(live, terms)), archived);
+}
+
+/** Prazo de cada faixa e do conjunto: a home e o JSON saem sem elas antes de esperar um grupo lento. */
+const HOME_ROW_BUDGET_MS = 3500;
+const HOME_ROWS_BUDGET_MS = 4500;
+
+async function buildHomeRow(page: HomeRowPage, globalJoinUrl: string | null): Promise<HomeOfferRow | null> {
+  const asPage = page as unknown as WhatsappGroupPageData;
+  const joinUrl = resolveJoinUrl(asPage, globalJoinUrl);
+  const [live, archived] = await Promise.all([fetchGroupOffers(joinUrl), fetchArchivedOffers(offerFeedSlug(joinUrl), [])]);
+  const offers = pickRowOffers(live, archived);
+  if (offers.length < HOME_ROW_MIN) return null;
+  return { slug: page.slug, title: page.home_row_title.trim(), href: pagePath(asPage), offers };
+}
+
+/**
+ * Faixas de ofertas por assunto da home: para cada página com `home_row_title`, as ofertas do
+ * grupo de nicho dela (feed ao vivo + arquivo de 30 dias, sem filtro de termos) que têm foto e
+ * preço de produto. Faixa com poucas ofertas some. Falha ou demora de um grupo só derruba a faixa dele.
+ */
+async function homeOfferRows(): Promise<HomeOfferRow[]> {
+  const build = async (): Promise<HomeOfferRow[]> => {
+    const [pages, { globalJoinUrl }] = await Promise.all([fetchHomeRowPages(), fetchGroupSettings()]);
+    const rows = await Promise.all(
+      pages.map(page =>
+        Promise.race([
+          buildHomeRow(page, globalJoinUrl).catch(() => null),
+          new Promise<null>(resolve => setTimeout(() => resolve(null), HOME_ROW_BUDGET_MS)),
+        ])
+      )
+    );
+    return rows.filter((row): row is HomeOfferRow => row !== null);
+  };
+  const timeout = new Promise<HomeOfferRow[]>(resolve => setTimeout(() => resolve([]), HOME_ROWS_BUDGET_MS));
+  return Promise.race([build().catch(() => [] as HomeOfferRow[]), timeout]);
 }
 
 async function renderRoute(pathname: string): Promise<RenderedPage | null> {
@@ -419,15 +458,16 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
   }
 
   if (/^\/$/.test(pathname)) {
-    const [coupons, stores, categories, posts, seo, groupPages] = await Promise.all([
+    const [coupons, stores, categories, posts, seo, groupPages, offerRows] = await Promise.all([
       fetchTopCoupons(20),
       fetchAllStores(12),
       fetchCategories(12),
       fetchPublishedPosts(5),
       fetchHomeSeo(),
       fetchGroupPages(),
+      homeOfferRows(),
     ]);
-    return renderHomePage({ coupons, stores, categories, posts, seo, groupPages });
+    return renderHomePage({ coupons, stores, categories, posts, seo, groupPages, offerRows });
   }
 
   if (/^\/cupons\/?$/.test(pathname)) {
@@ -600,6 +640,17 @@ export default async function middleware(request: Request, context?: MiddlewareC
     // Página de ofertas: o mesmo arquivo + feed do HTML do servidor (React e prerender iguais).
     const items = page && isOffersPage(page) ? await offersForPage(page, joinUrl) : await fetchGroupOffers(joinUrl);
     return new Response(JSON.stringify({ items }), {
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'X-Robots-Tag': 'noindex',
+      },
+    });
+  }
+
+  // Faixas de ofertas por assunto da home, para o React (mesmas do HTML do servidor).
+  if (pathname === HOME_OFFERS_PATH) {
+    return new Response(JSON.stringify({ rows: await homeOfferRows() }), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
