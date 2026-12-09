@@ -1,4 +1,6 @@
--- Auditoria das tags de afiliado do Cuponito (SÓ LEITURA: não grava nada).
+-- Auditoria das tags de afiliado do Cuponito, parte 1: o ID em cada link (SÓ LEITURA).
+-- O SQL Editor mostra só o resultado da última consulta: por isso as contas estão na parte 2
+-- (auditoria-contas-afiliado.sql).
 -- Rodar no Supabase → SQL Editor. Comparar a coluna "id_no_link" com os IDs atuais da Flávia,
 -- que saem do Espelha Grupos (docs/revisao-geral-leads-vendas-2026-12-09.md, seção 6).
 --
@@ -74,16 +76,3 @@ SELECT
 FROM lidos
 GROUP BY rede, id_no_link, origem
 ORDER BY rede, links DESC;
-
--- Contas de afiliado do painel (Integrações): o ID que cada sincronização usa para montar os links.
--- O token não aparece aqui.
-SELECT
-  coalesce(p.name, '—')                              AS rede,
-  a.name                                             AS conta,
-  a.publisher_id,
-  a.active                                           AS ativa,
-  (SELECT max(l.started_at) FROM public.sync_logs l WHERE l.account_id = a.id) AS ultima_sincronizacao,
-  (SELECT l.status FROM public.sync_logs l WHERE l.account_id = a.id ORDER BY l.started_at DESC LIMIT 1) AS ultimo_status
-FROM public.affiliate_accounts a
-LEFT JOIN public.integration_providers p ON p.id = a.provider_id
-ORDER BY rede, conta;

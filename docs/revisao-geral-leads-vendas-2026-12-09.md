@@ -116,7 +116,7 @@ Casas Bahia) usam o ID gravado em Admin → Integrações. Um cupom cadastrado c
 não dá para trocar sem abrir: aparece na auditoria.
 
 **Conferir todas as lojas (2 passos, só leitura):**
-1. **Cuponito:** rodar `scripts/sql/auditoria-tags-afiliado.sql` no SQL Editor do Supabase. Mostra,
+1. **Cuponito:** rodar `scripts/sql/auditoria-tags-afiliado.sql` e depois `scripts/sql/auditoria-contas-afiliado.sql` no SQL Editor do Supabase (cada um sozinho: o editor só mostra o último resultado). Mostra,
    por loja, o ID que está em cada link (Amazon `tag`, ML `matt_word`, Shopee `an_…`, Magalu,
    Awin `awinaffid`, Rakuten `id`, Lomadee `sourceId`) e as contas de Integrações com a última
    sincronização.
