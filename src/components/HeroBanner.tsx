@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Check, Search } from 'lucide-react';
 import { useSettings } from '@/hooks/useSettings';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
-import { getVariant, trackExposure } from '@/lib/experiments';
 
 const HeroBanner = () => {
   const navigate = useNavigate();
@@ -14,13 +13,7 @@ const HeroBanner = () => {
 
   const heroContent = settings?.hero_content;
 
-  const heroHeadlineVariant = getVariant('hero_headline_v1');
-
-  useEffect(() => {
-    trackExposure('hero_headline_v1', heroHeadlineVariant);
-  }, [heroHeadlineVariant]);
-
-  const title = heroContent?.hero_title || (heroHeadlineVariant === 'benefit' ? "Ganhe tempo: cupons validados para economizar em segundos" : "Cupons testados hoje para você economizar de verdade");
+  const title = heroContent?.hero_title || "Cupons testados hoje para você economizar de verdade";
   const subtitle = heroContent?.hero_subtitle || "Ofertas e códigos atualizados diariamente nas lojas que você já compra";
   const badges = [
     heroContent?.trust_badge_1 || "Verificados hoje",

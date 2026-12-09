@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, lazy, Suspense, useState } from 'react';
+import { useMemo, lazy, Suspense, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import Header from '@/components/Header';
 import HeroBanner from '@/components/HeroBanner';
@@ -15,7 +15,7 @@ import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { getMonthYear, isExpired, isStale, sortCoupons } from '@/lib/utils';
 import { ArrowRight } from 'lucide-react';
 import HowItWorks from '@/components/HowItWorks';
-import { getVariant, trackExposure } from '@/lib/experiments';
+import GroupJoinCTA from '@/components/GroupJoinCTA';
 
 const WhatsAppCTA = lazy(() => import('@/components/WhatsAppCTA'));
 const Footer = lazy(() => import('@/components/Footer'));
@@ -30,14 +30,6 @@ export default function Home() {
   const { data: couponCategories = [] } = useCouponCategories();
   const monthYear = getMonthYear();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const whatsappPosition = getVariant('whatsapp_position_v1');
-  const couponCtaVariant = getVariant('coupon_cta_v1');
-
-
-  useEffect(() => {
-    trackExposure('coupon_cta_v1', couponCtaVariant);
-    trackExposure('whatsapp_position_v1', whatsappPosition);
-  }, [couponCtaVariant, whatsappPosition]);
 
   const validCoupons = useMemo(() => {
     if (!coupons) return [];
@@ -102,6 +94,10 @@ export default function Home() {
 
       <Header />
       <HeroBanner />
+      {/* Botão do grupo no topo: nas páginas de ofertas, o do topo teve 190 cliques e o do rodapé 5 (22/11). */}
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <GroupJoinCTA compact title="Receba as promoções do dia no WhatsApp" source="home_top" />
+      </div>
       <UrgencyBanner />
 
       <main className="relative z-10 space-y-2 pb-12">
@@ -157,13 +153,11 @@ export default function Home() {
 
         <HowItWorks />
 
-        {whatsappPosition === 'mid_and_footer' && (
-          <Suspense fallback={null}>
-            <div className="mx-auto max-w-6xl px-4">
-              <WhatsAppCTA variant="social-proof" />
-            </div>
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <div className="mx-auto max-w-6xl px-4">
+            <WhatsAppCTA variant="social-proof" />
+          </div>
+        </Suspense>
 
         <Suspense fallback={null}>
           <div className="mx-auto max-w-6xl px-4">
