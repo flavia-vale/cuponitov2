@@ -32,6 +32,7 @@ import {
   fetchGroupPages,
   fetchGroupSettings,
   recordGroupJoinClick,
+  fetchAffiliateIds,
   fetchCouponDestination,
   fetchHomeSeo,
   recordCouponClick,
@@ -45,6 +46,7 @@ import {
   fetchStoreCoupons,
   fetchTopCoupons,
 } from './prerender/data';
+import { applyAffiliateIds } from './src/lib/affiliateIds';
 import { injectIntoShell, SITE_URL } from './prerender/html';
 import {
   buildDirectorySections,
@@ -504,8 +506,13 @@ async function handleJoinClick(url: URL, request: Request, context?: MiddlewareC
  */
 async function handleCouponClick(url: URL, request: Request, context?: MiddlewareContext): Promise<Response> {
   const parsed = parseCouponClickQuery(url.searchParams, request.headers.get('user-agent'), request.headers.get('cookie'));
-  const coupon = parsed.coupon_id ? await fetchCouponDestination(parsed.coupon_id) : null;
-  const destination = safeAffiliateUrl(coupon?.link) ?? `${SITE_URL}/cupons`;
+  const [coupon, affiliateIds] = await Promise.all([
+    parsed.coupon_id ? fetchCouponDestination(parsed.coupon_id) : Promise.resolve(null),
+    fetchAffiliateIds(),
+  ]);
+  // Amazon: a tag da conta no lugar de qualquer outra (como o conversor do wabot).
+  const couponLink = safeAffiliateUrl(coupon?.link);
+  const destination = couponLink ? applyAffiliateIds(couponLink, affiliateIds) : `${SITE_URL}/cupons`;
 
   if (coupon && parsed.coupon_id && !isLikelyBot(request.headers.get('user-agent'), request.headers.get('accept-language'))) {
     const recording = recordCouponClick({ ...parsed, coupon_id: parsed.coupon_id, store: coupon.store });
