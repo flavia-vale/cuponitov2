@@ -1,4 +1,4 @@
-type AnalyticsEventName = 'coupon_click' | 'coupon_copy' | 'whatsapp_click' | 'search_submit' | 'experiment_exposure' | 'blog_coupon_cta_click';
+type AnalyticsEventName = 'coupon_click' | 'coupon_copy' | 'whatsapp_click' | 'search_submit' | 'blog_coupon_cta_click';
 
 interface AnalyticsPayload {
   [key: string]: string | number | boolean | null | undefined;
