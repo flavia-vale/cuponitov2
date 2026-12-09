@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "build:dev": "vite build",
     "seo:robos": "node scripts/diag-acesso-robos-ia.mjs",
-    "seo:entrega": "node scripts/diag-entrega-seo.mjs"
+    "seo:entrega": "node scripts/diag-entrega-seo.mjs",
+    "afiliados:auditar": "node --experimental-strip-types --no-warnings scripts/diag-tags-afiliado.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

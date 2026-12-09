@@ -8,6 +8,7 @@ import {
   type WhatsappGroupPageData,
 } from '../src/lib/whatsappGroup';
 import { notExpiredFilter } from '../src/lib/couponValidity';
+import { parseAffiliateIds, type AffiliateIds } from '../src/lib/affiliateIds';
 import type { JoinClickRow } from '../src/lib/groupJoinTracking';
 import type { CouponClickRow } from '../src/lib/couponClickTracking';
 import type { OfferClickRow } from '../src/lib/offerClickTracking';
@@ -398,6 +399,12 @@ export async function fetchGroupSettings(): Promise<{ info: WhatsappGroupInfo; g
     info: mergeGroupInfo(byKey.get('whatsapp_group_info')),
     globalJoinUrl: typeof globalLinks?.whatsapp_group === 'string' ? globalLinks.whatsapp_group : null,
   };
+}
+
+/** IDs de afiliado da conta (painel → Links pré-definidos). Falha do Supabase = vazio: o link sai como está. */
+export async function fetchAffiliateIds(): Promise<AffiliateIds> {
+  const rows = await tryQuery<{ value: unknown }>('site_settings?key=eq.affiliate_ids&select=value&limit=1');
+  return parseAffiliateIds(rows?.[0]?.value);
 }
 
 /** Título e descrição da home do painel (SEO & Config → `seo_defaults`), os mesmos que o React usa. */

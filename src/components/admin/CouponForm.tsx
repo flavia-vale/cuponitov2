@@ -27,6 +27,8 @@ import { usePredefinedLinks } from '@/hooks/usePredefinedLinks';
 import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
+import { useAffiliateIds } from '@/hooks/useAffiliateIds';
+import { affiliateLinkWarning } from '@/lib/affiliateIds';
 
 const couponSchema = z.object({
   title: z.string().optional().or(z.literal('')),
@@ -54,6 +56,7 @@ export function CouponForm({ initialData, stores, onSuccess, onCancel }: CouponF
   const [loading, setLoading] = useState(false);
   const { data: predefinedLinks = [] } = usePredefinedLinks();
   const { data: couponCategories = [] } = useCouponCategories();
+  const { data: affiliateIds } = useAffiliateIds();
   const [linkType, setLinkType] = useState<'manual' | string>('manual');
 
   const form = useForm<CouponFormValues>({
@@ -295,6 +298,9 @@ export function CouponForm({ initialData, stores, onSuccess, onCancel }: CouponF
                     className={`h-11 ${linkType !== 'manual' ? 'bg-muted/50 cursor-not-allowed' : 'bg-white'}`}
                   />
                 </FormControl>
+                {affiliateIds && affiliateLinkWarning(field.value, affiliateIds) && (
+                  <p className="text-xs font-semibold text-amber-700">{affiliateLinkWarning(field.value, affiliateIds)}</p>
+                )}
                 <FormMessage />
               </FormItem>
             )}
