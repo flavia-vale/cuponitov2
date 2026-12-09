@@ -31,6 +31,7 @@ import {
   fetchJoinPage,
   fetchGroupPages,
   fetchGroupSettings,
+  fetchAffiliateTags,
   recordGroupJoinClick,
   fetchCouponDestination,
   fetchHomeSeo,
@@ -72,6 +73,7 @@ import {
   sanitizeToken,
 } from './src/lib/groupJoinTracking';
 import { COUPON_CLICK_PATH, parseCouponClickQuery, safeAffiliateUrl } from './src/lib/couponClickTracking';
+import { applyAffiliateTags } from './src/lib/affiliateTags';
 import { parseOfferClickQuery } from './src/lib/offerClickTracking';
 import {
   ACHADINHOS_FEED_PATH,
@@ -504,8 +506,13 @@ async function handleJoinClick(url: URL, request: Request, context?: MiddlewareC
  */
 async function handleCouponClick(url: URL, request: Request, context?: MiddlewareContext): Promise<Response> {
   const parsed = parseCouponClickQuery(url.searchParams, request.headers.get('user-agent'), request.headers.get('cookie'));
-  const coupon = parsed.coupon_id ? await fetchCouponDestination(parsed.coupon_id) : null;
-  const destination = safeAffiliateUrl(coupon?.link) ?? `${SITE_URL}/cupons`;
+  const [coupon, tags] = await Promise.all([
+    parsed.coupon_id ? fetchCouponDestination(parsed.coupon_id) : Promise.resolve(null),
+    fetchAffiliateTags(),
+  ]);
+  // Tag atual da Flávia no lugar da que veio no cupom (mesma regra do conversor do Espelha Grupos).
+  const safe = safeAffiliateUrl(coupon?.link);
+  const destination = safe ? applyAffiliateTags(safe, tags) : `${SITE_URL}/cupons`;
 
   if (coupon && parsed.coupon_id && !isLikelyBot(request.headers.get('user-agent'), request.headers.get('accept-language'))) {
     const recording = recordCouponClick({ ...parsed, coupon_id: parsed.coupon_id, store: coupon.store });

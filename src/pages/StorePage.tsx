@@ -5,6 +5,8 @@ import Header from '@/components/Header';
 import FeaturedGuidesLinks from '@/components/blog/FeaturedGuidesLinks';
 import { useStoreCoupons } from '@/hooks/useStoreCoupons';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { useSettings } from '@/hooks/useSettings';
+import { applyAffiliateTags, parseAffiliateTags } from '@/lib/affiliateTags';
 import SEOHead from '@/components/SEOHead';
 import StoreCouponCard from '@/components/StoreCouponCard';
 import Footer from '@/components/Footer';
@@ -36,6 +38,7 @@ const PAGE_SIZE = 12;
 export default function StorePage() {
   const { slug } = useParams({ strict: false });
   const { data: storeBrands, isLoading: storesLoading } = useStoreBrands();
+  const { data: settings } = useSettings();
   const [filter, setFilter] = useState<FilterType>('all');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const monthYear = getMonthYear();
@@ -99,7 +102,8 @@ export default function StorePage() {
   }, [activeCoupons, filter]);
 
   const handleVisit = () => {
-    const link = storeBrand?.website_url || storeCoupons[0]?.link || '/';
+    const raw = storeBrand?.website_url || storeCoupons[0]?.link || '/';
+    const link = applyAffiliateTags(raw, parseAffiliateTags(settings?.affiliate_tags));
     window.open(link, '_blank', 'nofollow sponsored noopener noreferrer');
   };
 

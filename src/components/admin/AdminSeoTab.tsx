@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Save, Settings, Link as LinkIcon, Home } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useSettings, useUpdateSettings, type SiteSettings } from '@/hooks/useSettings';
+import { isValidAmazonTag } from '@/lib/affiliateTags';
 
 export function AdminSeoTab() {
   const { data: settings, isLoading } = useSettings();
@@ -18,6 +19,11 @@ export function AdminSeoTab() {
 
   const handleSave = async (key: keyof SiteSettings) => {
     if (!localSettings) return;
+    const amazonTag = localSettings.affiliate_tags?.amazon?.trim() ?? '';
+    if (key === 'affiliate_tags' && amazonTag && !isValidAmazonTag(amazonTag)) {
+      toast({ title: 'Tag da Amazon inválida', description: 'Use a tag do Associados, terminada em -20 (ex.: seunome-20).', variant: 'destructive' });
+      return;
+    }
     try {
       await updateSettings.mutateAsync({ key, value: localSettings[key] });
       toast({ title: 'Configurações salvas!', description: `A seção ${key} foi atualizada.` });
@@ -144,6 +150,28 @@ export function AdminSeoTab() {
             </div>
             <Button onClick={() => handleSave('global_links')} disabled={updateSettings.isPending} className="gap-1.5">
               <Save className="h-4 w-4" /> Salvar Links
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* TAGS DE AFILIADO */}
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><LinkIcon className="h-4 w-4" /> Tags de afiliado</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Tag da Amazon (Associados)</label>
+              <Input
+                placeholder="seunome-20"
+                value={localSettings.affiliate_tags?.amazon ?? ''}
+                onChange={(e) => setLocalSettings({ ...localSettings, affiliate_tags: { ...localSettings.affiliate_tags, amazon: e.target.value.trim() }})}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Todo clique em cupom ou link da Amazon sai com esta tag, mesmo que o cupom tenha sido cadastrado com outra.
+                Use a mesma do Espelha Grupos. Vazio = os links saem como foram cadastrados.
+              </p>
+            </div>
+            <Button onClick={() => handleSave('affiliate_tags')} disabled={updateSettings.isPending} className="gap-1.5">
+              <Save className="h-4 w-4" /> Salvar tags
             </Button>
           </CardContent>
         </Card>

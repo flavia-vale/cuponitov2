@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { useCoupons } from '@/hooks/useCoupons';
+import { couponOutboundHref } from '@/lib/couponClickTracking';
 
 const BlogSidebarCoupons = () => {
   const { data: coupons } = useCoupons();
@@ -19,7 +20,7 @@ const BlogSidebarCoupons = () => {
         {top3.map((c) => (
           <a
             key={c.id}
-            href={c.link}
+            href={couponOutboundHref(c, 'blog_sidebar', typeof window === 'undefined' ? null : window.location.pathname)}
             target="_blank"
             rel="nofollow sponsored noopener noreferrer"
             className="group flex items-start gap-3 rounded-xl border border-border/60 bg-background p-3 transition hover:border-primary/30 hover:shadow-sm"

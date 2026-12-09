@@ -9,6 +9,7 @@ import {
 } from '../src/lib/whatsappGroup';
 import { notExpiredFilter } from '../src/lib/couponValidity';
 import type { JoinClickRow } from '../src/lib/groupJoinTracking';
+import { AFFILIATE_TAGS_KEY, parseAffiliateTags, type AffiliateTags } from '../src/lib/affiliateTags';
 import type { CouponClickRow } from '../src/lib/couponClickTracking';
 import type { OfferClickRow } from '../src/lib/offerClickTracking';
 import type { LatestOfferRow } from '../src/lib/groupOfferFeed';
@@ -398,6 +399,12 @@ export async function fetchGroupSettings(): Promise<{ info: WhatsappGroupInfo; g
     info: mergeGroupInfo(byKey.get('whatsapp_group_info')),
     globalJoinUrl: typeof globalLinks?.whatsapp_group === 'string' ? globalLinks.whatsapp_group : null,
   };
+}
+
+/** Tags de afiliado atuais (painel → SEO & Config). Falha do Supabase → sem troca (o link sai como está). */
+export async function fetchAffiliateTags(): Promise<AffiliateTags> {
+  const rows = await query<{ value: unknown }>(`site_settings?key=eq.${AFFILIATE_TAGS_KEY}&select=value&limit=1`);
+  return parseAffiliateTags(rows[0]?.value);
 }
 
 /** Título e descrição da home do painel (SEO & Config → `seo_defaults`), os mesmos que o React usa. */

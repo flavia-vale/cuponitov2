@@ -101,3 +101,28 @@ fica registrado para a Flávia decidir se quer medir alguma alternativa (e-mail,
 
 Com os números do item 1, a próxima revisão monta o **valor do membro por grupo** (comissão ÷ membros) e
 reordena tudo pelo grupo que vende, e não pelo que tem mais busca.
+
+## 6. Tags de afiliado: a comissão está vindo para a Flávia? (09/12, pedido da Flávia)
+
+**Achado:** o Cuponito não monta link de afiliado no código. Os links ficam no banco (cupons,
+botão "Ir para a loja", links prontos do painel) e as sincronizações (Awin, Rakuten, Lomadee,
+Casas Bahia) usam o ID gravado em Admin → Integrações. Um cupom cadastrado com uma tag antiga
+(ex.: Amazon `cuponito03-20`) continua mandando o clique para ela. Daqui não dá para ler o banco.
+
+**Feito (Amazon):** como o conversor do Espelha Grupos (`withAffiliateTag`), o clique em cupom
+(`/ir`) e o botão "Ir para a loja" trocam a tag do link pela atual, guardada no painel
+(SEO & Config → Tags de afiliado). Migration `20261209150000_tag_amazon_atual.sql` grava
+`fafaciane-20`, a tag da conta flavia.vale@usp.br registrada no wabot. Link curto (`amzn.to`)
+não dá para trocar sem abrir: aparece na auditoria.
+
+**Conferir todas as lojas (2 passos, só leitura):**
+1. **Cuponito:** rodar `scripts/sql/auditoria-tags-afiliado.sql` no SQL Editor do Supabase. Mostra,
+   por loja, o ID que está em cada link (Amazon `tag`, ML `matt_word`, Shopee `an_…`, Magalu,
+   Awin `awinaffid`, Rakuten `id`, Lomadee `sourceId`) e as contas de Integrações com a última
+   sincronização.
+2. **Espelha Grupos (os IDs certos):** no n1,
+   `cd ~/wabot && node scripts/diag-afiliado-dos-links.mjs --email=flavia.vale@usp.br --horas=48`.
+   A coluna do ID mostra o que os links dela levam hoje, loja por loja.
+
+O que não bater vira correção: Amazon já sai certa no clique; as outras redes, troca do ID em
+Integrações (Awin/Rakuten/Lomadee) ou regra igual à da Amazon no `src/lib/affiliateTags.ts`.
