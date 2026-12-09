@@ -33,7 +33,7 @@ lidos AS (
     CASE
       WHEN link ~* '^https?://([a-z0-9-]+\.)*amazon\.com\.br' THEN 'Amazon'
       WHEN link ~* '^https?://(amzn\.to|amzn\.la|a\.co)/' THEN 'Amazon'
-      WHEN link ~* '^https?://([a-z0-9-]+\.)*(mercadolivre\.com\.br|mercadolibre\.com)' THEN 'Mercado Livre'
+      WHEN link ~* '^https?://([a-z0-9-]+\.)*(mercadolivre\.com(\.br)?|mercadolibre\.com)' THEN 'Mercado Livre'
       WHEN link ~* '^https?://(meli\.la|mluvem\.com)/' THEN 'Mercado Livre'
       WHEN link ~* '^https?://([a-z0-9-]+\.)*shopee\.com\.br' OR link ~* '^https?://shope\.ee/' THEN 'Shopee'
       WHEN link ~* '(magazinevoce\.com\.br|magazineluiza\.com\.br|divulgador\.magalu\.com)' THEN 'Magalu'
@@ -48,6 +48,7 @@ lidos AS (
       WHEN link ~* '^https?://(amzn\.to|amzn\.la|a\.co|meli\.la|mluvem\.com|s\.shopee\.com\.br|shope\.ee|tidd\.ly|bit\.ly|s\.click\.aliexpress\.com|onelink\.shein\.com)/'
         THEN 'curto (não mostra o ID)'
       WHEN link ~* 'amazon\.com\.br' THEN coalesce('tag=' || substring(link from '[?&]tag=([^&#]+)'), 'SEM tag')
+      WHEN link ~* 'mercadoli(vre|bre)\.com(\.br)?/sec/' THEN 'curto /sec/ (vitrine ou link gerado: não mostra o ID)'
       WHEN link ~* '(mercadolivre|mercadolibre)' THEN coalesce(
         'matt_word=' || substring(link from '[?&]matt_word=([^&#]+)'),
         'social/' || substring(link from '/social/([^/?#]+)'),
