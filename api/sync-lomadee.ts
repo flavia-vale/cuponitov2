@@ -171,7 +171,11 @@ export default async function handler(req: any, res: any): Promise<void> {
   const TIME_BUDGET_MS = 270_000;
 
   for (const account of accounts) {
-    const baseUrl = (account.integration_providers?.base_url || 'https://api-beta.lomadee.com.br').replace(/\/+$/, '');
+    // A API atual não tem /v3 (o wabot mede em api.lomadee.com.br/affiliate/...). O cadastro antigo do
+    // provedor ainda guarda ".../v3", que dá 404 em /v3/affiliate/campaigns (sync de 09/12/2026).
+    const baseUrl = (account.integration_providers?.base_url || 'https://api.lomadee.com.br')
+      .replace(/\/+$/, '')
+      .replace(/\/v3$/i, '');
     let logId: string | null = null;
     try { const log = await db.insert<{ id: string }>('sync_logs', { account_id: account.id, status: 'running' }); logId = log?.id ?? null; } catch { }
 
