@@ -388,6 +388,25 @@ export async function fetchGroupPages(): Promise<WhatsappGroupPageData[]> {
   return (await tryGroupPages('is_published=is.true&order=sort_order&order=slug')) ?? [];
 }
 
+/** Página que vira faixa de ofertas na home (painel: "Título da faixa na home"). */
+export interface HomeRowPage {
+  slug: string;
+  page_type: string | null;
+  join_url: string | null;
+  home_row_title: string;
+}
+
+/**
+ * Páginas com faixa na home, na ordem do painel. Coluna `home_row_title` ainda não migrada
+ * (20261209140000) → lista vazia: a home sai sem as faixas, nunca com erro.
+ */
+export async function fetchHomeRowPages(): Promise<HomeRowPage[]> {
+  const rows = await tryQuery<HomeRowPage>(
+    'whatsapp_group_pages?is_published=is.true&home_row_title=not.is.null&select=slug,page_type,join_url,home_row_title&order=sort_order&order=slug'
+  );
+  return (rows ?? []).filter(row => row.home_row_title?.trim());
+}
+
 /** Fatos do grupo (`whatsapp_group_info`) e link global, numa leitura só. */
 export async function fetchGroupSettings(): Promise<{ info: WhatsappGroupInfo; globalJoinUrl: string | null }> {
   const rows = await query<{ key: string; value: unknown }>(

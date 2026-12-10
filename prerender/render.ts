@@ -60,6 +60,8 @@ import {
 } from '../src/lib/whatsappGroup';
 import { FLAVIA_VALE_LINKEDIN, authorPersonSchema, authorProfileUrl } from '../src/lib/authors';
 import { buildOfferClickHref } from '../src/lib/offerClickTracking';
+import { rowOfferTitle, validOldPrice, type HomeOfferRow } from '../src/lib/homeOfferRows';
+import { buildJoinTrackingHref } from '../src/lib/groupJoinTracking';
 import { ACHADINHOS_PATH, formatOfferText, newestDate, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
 
 export interface FeaturedPost {
@@ -1250,6 +1252,34 @@ function latestUpdate(rows: Array<{ updated_at?: string | null }>): string | nul
   }, null);
 }
 
+/**
+ * Faixas de ofertas por assunto da home: título, "Ver todas" e as ofertas de cada grupo de
+ * nicho. Mesmo conteúdo do React (`HomeOfferRows`).
+ */
+function homeOfferRowsHtml(rows: HomeOfferRow[]): string {
+  const item = (offer: GroupOffer, slug: string) => {
+    const shown = formatOfferText(offer.text);
+    const title = rowOfferTitle(offer.text);
+    const href = buildOfferClickHref({ link: offer.link, groupSlug: slug, origin: `html_home_row_${slug}`, pagePath: '/' }) ?? offer.link;
+    return `<li style="overflow:hidden">${
+      offer.image
+        ? `<img src="${escapeHtml(offer.image)}" alt="${escapeHtml(title)}" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:80px;height:80px;object-fit:contain;float:left;margin:0 12px 8px 0"> `
+        : ''
+    }<strong>${escapeHtml(storeLabel(offer.store))}</strong> — <strong>${escapeHtml(title)}</strong> — ${
+      validOldPrice(shown.oldPrice, shown.price) ? `de <s>${escapeHtml(shown.oldPrice ?? '')}</s> ` : ''
+    }por <strong>${escapeHtml(shown.price ?? '')}</strong> <a href="${escapeHtml(href)}" rel="sponsored nofollow noopener">Ver oferta</a></li>`;
+  };
+  return rows
+    .map(
+      row => `<section><h2>${escapeHtml(row.title)}</h2>
+        <ul>${row.offers.map(offer => item(offer, row.slug)).join('')}</ul>
+        <p><a href="${SITE_URL}${escapeHtml(row.href)}">Ver todas as ofertas</a> · <a href="${escapeHtml(
+          buildJoinTrackingHref({ origin: 'html_home_row', groupSlug: row.slug, pagePath: '/' })
+        )}" rel="nofollow noopener">Receber no WhatsApp</a></p></section>`
+    )
+    .join('');
+}
+
 export interface HomeData {
   coupons: PrerenderCoupon[];
   stores: PrerenderStore[];
@@ -1259,6 +1289,8 @@ export interface HomeData {
   seo?: { title: string; description: string } | null;
   /** Páginas de ofertas e de grupo publicadas: a home linka todas (é a página mais forte do site). */
   groupPages?: WhatsappGroupPageData[];
+  /** Faixas de ofertas por assunto (vazio = a home sai sem elas). */
+  offerRows?: HomeOfferRow[];
 }
 
 /** "Novembro 2026", como o `getMonthYear` do React (placeholder `{month_year}` do painel). */
@@ -1331,6 +1363,8 @@ export function renderHomePage(data: HomeData): RenderedPage {
                <p><a href="${SITE_URL}/cupons">Ver todos os cupons</a></p>`
             : ''
         }
+
+        ${homeOfferRowsHtml(data.offerRows ?? [])}
 
         ${
           data.stores.length > 0

@@ -59,6 +59,8 @@ export interface WhatsappGroupPageData {
   telegram_url?: string | null;
   /** Seção do diretório /grupos-de-promocao em que o grupo aparece ("Tecnologia"). Vazio = fora do diretório. */
   directory_section?: string | null;
+  /** Título da faixa de ofertas na home ("Principais ofertas de tech hoje"). Vazio = fora da home. */
+  home_row_title?: string | null;
 }
 
 /**

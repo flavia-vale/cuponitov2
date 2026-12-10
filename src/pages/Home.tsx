@@ -15,6 +15,7 @@ import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { getMonthYear, isExpired, isStale, sortCoupons } from '@/lib/utils';
 import { ArrowRight } from 'lucide-react';
 import HowItWorks from '@/components/HowItWorks';
+import HomeOfferRows from '@/components/HomeOfferRows';
 import GroupJoinCTA from '@/components/GroupJoinCTA';
 
 const WhatsAppCTA = lazy(() => import('@/components/WhatsAppCTA'));
@@ -138,6 +139,8 @@ export default function Home() {
               popularCoupons.map(c => <PopularCouponItem key={c.id} coupon={c} storeBrand={storeBrandMap[c.store]} />)}
           </div>
         </section>
+
+        <HomeOfferRows />
 
         <section id="lojas" className="mx-auto max-w-6xl px-4 py-6 scroll-mt-20">
           <div className="mb-4 flex items-center justify-between">
