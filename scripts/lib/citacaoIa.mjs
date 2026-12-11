@@ -60,6 +60,7 @@ export function lerResposta(payload) {
   return {
     texto,
     fontes: [...new Set(urls.map(host).filter(Boolean))],
+    links: [...new Set(urls)],
     uso: {
       inTokens: Number(usage.prompt_tokens) || 0,
       outTokens: Number(usage.completion_tokens) || 0,

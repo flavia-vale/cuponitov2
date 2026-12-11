@@ -39,7 +39,7 @@ const chave = process.env.WAVESPEED_API_KEY;
 if (!chave) { console.error('Falta WAVESPEED_API_KEY (a mesma chave do wabot, wavespeed.ai).'); process.exit(2); }
 
 const dia = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-const linhas = [linhaCsv(['data', 'pergunta', 'plataforma', 'modelo', 'citou_cuponito', 'fontes', 'resposta'])];
+const linhas = [linhaCsv(['data', 'pergunta', 'plataforma', 'modelo', 'citou_cuponito', 'fontes', 'links', 'resposta'])];
 const respostas = [];
 let gasto = 0;
 let falhas = 0;
@@ -61,8 +61,8 @@ fora: for (const m of motores) {
       gasto += custo({ uso: r.uso, modelo });
       const citou = classificar(r);
       console.error(`[${m}] ${citou.padEnd(3)} · ${pergunta} · fontes: ${r.fontes.join(' ') || '(nenhuma)'} · US$ ${gasto.toFixed(4)}`);
-      linhas.push(linhaCsv([dia, pergunta, plataforma, modelo, citou, r.fontes.join(' '), r.texto]));
-      respostas.push({ dia, motor: m, plataforma, modelo, pergunta, citou, fontes: r.fontes, texto: r.texto, uso: r.uso });
+      linhas.push(linhaCsv([dia, pergunta, plataforma, modelo, citou, r.fontes.join(' '), r.links.join(' '), r.texto]));
+      respostas.push({ dia, motor: m, plataforma, modelo, pergunta, citou, fontes: r.fontes, links: r.links, texto: r.texto, uso: r.uso });
     } catch (error) {
       falhas += 1;
       console.error(`[${m}] ERRO · ${pergunta} · ${error.message}`);
