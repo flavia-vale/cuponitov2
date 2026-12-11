@@ -401,9 +401,11 @@ export interface HomeRowPage {
  * (20261209140000) → lista vazia: a home sai sem as faixas, nunca com erro.
  */
 export async function fetchHomeRowPages(): Promise<HomeRowPage[]> {
-  const rows = await tryQuery<HomeRowPage>(
-    'whatsapp_group_pages?is_published=is.true&home_row_title=not.is.null&select=slug,page_type,join_url,home_row_title&order=sort_order&order=slug'
-  );
+  const base = 'whatsapp_group_pages?is_published=is.true&home_row_title=not.is.null&select=slug,page_type,join_url,home_row_title';
+  // `home_row_order` (20261211120000) ainda não migrada → cai para a ordem do sort_order.
+  const rows =
+    (await tryQuery<HomeRowPage>(`${base},home_row_order&order=home_row_order&order=sort_order&order=slug`)) ??
+    (await tryQuery<HomeRowPage>(`${base}&order=sort_order&order=slug`));
   return (rows ?? []).filter(row => row.home_row_title?.trim());
 }
 

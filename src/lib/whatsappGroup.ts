@@ -61,6 +61,8 @@ export interface WhatsappGroupPageData {
   directory_section?: string | null;
   /** Título da faixa de ofertas na home ("Principais ofertas de tech hoje"). Vazio = fora da home. */
   home_row_title?: string | null;
+  /** Posição da faixa na home (menor = mais acima). */
+  home_row_order?: number | null;
 }
 
 /**
