@@ -23,3 +23,12 @@ test('rodada de IA: lê fontes da busca e só pede busca quando é o motor com b
   assert.ok('web_search_options' in montarPedido('q', 'm', { busca: true }));
   assert.ok(!('web_search_options' in montarPedido('q', 'm')));
 });
+
+test('rodada de IA: repete só quando o motor com busca não trouxe fonte nenhuma', async () => {
+  const { precisaRepetir } = await import('../scripts/lib/citacaoIa.mjs');
+  assert.equal(precisaRepetir('ws-busca', { fontes: [] }), true);
+  assert.equal(precisaRepetir('ws-busca', { fontes: ['promobit.com.br'] }), false);
+  assert.equal(precisaRepetir('ws-memoria', { fontes: [] }), false);
+  assert.equal(precisaRepetir({ busca: true }, {}), true);
+  assert.equal(precisaRepetir('motor-que-nao-existe', { fontes: [] }), false);
+});

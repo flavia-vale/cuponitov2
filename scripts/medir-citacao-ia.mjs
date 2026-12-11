@@ -8,7 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import {
   PERGUNTAS, MOTORES, WAVESPEED_BASE_URL, MAX_TOKENS, PRECOS,
-  montarPedido, lerResposta, classificar, custo, linhaCsv,
+  montarPedido, lerResposta, classificar, custo, linhaCsv, precisaRepetir,
 } from './lib/citacaoIa.mjs';
 
 const arg = (nome, padrao) => {
@@ -49,20 +49,27 @@ fora: for (const m of motores) {
   for (const pergunta of perguntas) {
     if (gasto > teto) { console.error(`Teto de US$ ${teto} passado (US$ ${gasto.toFixed(4)}): parei.`); break fora; }
     try {
-      const res = await fetch(`${WAVESPEED_BASE_URL}/chat/completions`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${chave}` },
-        body: JSON.stringify(montarPedido(pergunta, modelo, { busca })),
-        signal: AbortSignal.timeout(180000),
-      });
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(payload?.error?.message || `HTTP ${res.status}`);
-      const r = lerResposta(payload);
-      gasto += custo({ uso: r.uso, modelo });
+      // Motor com busca que não buscou (sem fontes): pergunta de novo, 1 vez. Cada tentativa conta no teto.
+      let r;
+      let repetida = false;
+      for (let tentativa = 1; tentativa <= 2; tentativa += 1) {
+        const res = await fetch(`${WAVESPEED_BASE_URL}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${chave}` },
+          body: JSON.stringify(montarPedido(pergunta, modelo, { busca })),
+          signal: AbortSignal.timeout(180000),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(payload?.error?.message || `HTTP ${res.status}`);
+        r = lerResposta(payload);
+        gasto += custo({ uso: r.uso, modelo });
+        if (tentativa === 1 && precisaRepetir(m, r) && gasto <= teto) { repetida = true; continue; }
+        break;
+      }
       const citou = classificar(r);
-      console.error(`[${m}] ${citou.padEnd(3)} · ${pergunta} · fontes: ${r.fontes.join(' ') || '(nenhuma)'} · US$ ${gasto.toFixed(4)}`);
+      console.error(`[${m}] ${citou.padEnd(3)} · ${pergunta} · fontes: ${r.fontes.join(' ') || '(nenhuma)'}${repetida ? ' · repetida' : ''} · US$ ${gasto.toFixed(4)}`);
       linhas.push(linhaCsv([dia, pergunta, plataforma, modelo, citou, r.fontes.join(' '), r.links.join(' '), r.texto]));
-      respostas.push({ dia, motor: m, plataforma, modelo, pergunta, citou, fontes: r.fontes, links: r.links, texto: r.texto, uso: r.uso });
+      respostas.push({ dia, motor: m, plataforma, modelo, pergunta, citou, fontes: r.fontes, links: r.links, texto: r.texto, uso: r.uso, repetida });
     } catch (error) {
       falhas += 1;
       console.error(`[${m}] ERRO · ${pergunta} · ${error.message}`);
