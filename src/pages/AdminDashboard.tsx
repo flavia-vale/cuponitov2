@@ -15,16 +15,12 @@ import { AdminWhatsappGroupsTab } from '@/components/admin/AdminWhatsappGroupsTa
 import { AdminGroupFunnelTab } from '@/components/admin/AdminGroupFunnelTab';
 import { AdminCouponClicksTab } from '@/components/admin/AdminCouponClicksTab';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Coupon = Tables<'coupons'>;
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<AdminTab>('cupons');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
   const { data: stores, refetch: refetchStores } = useStoreBrands();
 
   useEffect(() => {
@@ -32,8 +28,6 @@ export default function AdminDashboard() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { navigate({ to: '/admin/login' }); return; }
       setLoading(false);
-      const { data } = await supabase.from('coupons').select('*').order('created_at', { ascending: false });
-      setCoupons(data || []);
     };
     checkAuth();
   }, [navigate]);
@@ -54,7 +48,7 @@ export default function AdminDashboard() {
             <ArrowLeft className="h-3.5 w-3.5" /> Voltar ao site
           </Link>
           
-          {activeTab === 'dashboard' && <AdminDashboardTab coupons={coupons} stores={stores} />}
+          {activeTab === 'dashboard' && <AdminDashboardTab stores={stores} />}
           {activeTab === 'lojas' && <AdminStoresTab stores={stores} refetchStores={refetchStores} />}
           {activeTab === 'seo' && <AdminSeoTab />}
           {activeTab === 'cupons' && <AdminCouponsTab />}

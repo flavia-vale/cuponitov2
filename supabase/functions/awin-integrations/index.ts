@@ -89,7 +89,7 @@ serve(async (req) => {
           // a. Verificar/Criar Loja usando o novo campo store_id
           let { data: store } = await supabase
             .from('stores')
-            .select('id')
+            .select('id, name')
             .eq('store_id', advertiser.id)
             .maybeSingle();
 
@@ -103,7 +103,7 @@ serve(async (req) => {
                 awin_advertiser_id: advertiser.id,
                 active: true
               }])
-              .select('id')
+              .select('id, name')
               .single();
             
             if (createError) continue;
@@ -115,7 +115,8 @@ serve(async (req) => {
           const couponData = {
             awin_promotion_id: String(promo.promotionId),
             store_id: store.id,
-            store: advertiser.name,
+            // Nome do painel, não o da Awin (que traz sufixos internos, como "Netshoes WL").
+            store: store.name ?? advertiser.name,
             publisher_id: account.publisher_id,
             title: promo.title,
             description: promo.description,

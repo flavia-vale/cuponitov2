@@ -841,6 +841,183 @@ export type Database = {
           },
         ]
       }
+      marketing_growth_hypotheses: {
+        Row: {
+          channel: string
+          created_at: string
+          description: string
+          due_date: string | null
+          ice_confidence: number
+          ice_ease: number
+          ice_impact: number
+          id: string
+          owner: string | null
+          source_signal: string
+          stage: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          description: string
+          due_date?: string | null
+          ice_confidence?: number
+          ice_ease?: number
+          ice_impact?: number
+          id?: string
+          owner?: string | null
+          source_signal?: string
+          stage?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          description?: string
+          due_date?: string | null
+          ice_confidence?: number
+          ice_ease?: number
+          ice_impact?: number
+          id?: string
+          owner?: string | null
+          source_signal?: string
+          stage?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      marketing_observability_daily: {
+        Row: {
+          channel: string
+          created_at: string
+          cta_clicks: number
+          id: string
+          leads: number
+          metric_date: string
+          page_path: string | null
+          page_views: number
+          sessions: number
+          signups: number
+          updated_at: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          cta_clicks?: number
+          id?: string
+          leads?: number
+          metric_date: string
+          page_path?: string | null
+          page_views?: number
+          sessions?: number
+          signups?: number
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          cta_clicks?: number
+          id?: string
+          leads?: number
+          metric_date?: string
+          page_path?: string | null
+          page_views?: number
+          sessions?: number
+          signups?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      marketing_observability_events: {
+        Row: {
+          channel: string | null
+          created_at: string
+          device_type: string | null
+          event_name: string
+          id: string
+          metadata: Json
+          occurred_at: string
+          page_path: string | null
+          post_slug: string | null
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          device_type?: string | null
+          event_name: string
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          page_path?: string | null
+          post_slug?: string | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          device_type?: string | null
+          event_name?: string
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          page_path?: string | null
+          post_slug?: string | null
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      marketing_observability_seo_snapshots: {
+        Row: {
+          average_position: number | null
+          clicks: number
+          created_at: string
+          ctr: number
+          cwv_status: string
+          id: string
+          impressions: number
+          is_indexed: boolean
+          page_path: string
+          snapshot_date: string
+          updated_at: string
+        }
+        Insert: {
+          average_position?: number | null
+          clicks?: number
+          created_at?: string
+          ctr?: number
+          cwv_status?: string
+          id?: string
+          impressions?: number
+          is_indexed?: boolean
+          page_path: string
+          snapshot_date: string
+          updated_at?: string
+        }
+        Update: {
+          average_position?: number | null
+          clicks?: number
+          created_at?: string
+          ctr?: number
+          cwv_status?: string
+          id?: string
+          impressions?: number
+          is_indexed?: boolean
+          page_path?: string
+          snapshot_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       offers: {
         Row: {
           awin_promotion_id: string
@@ -930,6 +1107,7 @@ export type Database = {
           slug: string
           store_id: string
           updated_at: string
+          website_url: string | null
         }
         Insert: {
           active?: boolean | null
@@ -947,6 +1125,7 @@ export type Database = {
           slug: string
           store_id: string
           updated_at?: string
+          website_url?: string | null
         }
         Update: {
           active?: boolean | null
@@ -964,6 +1143,7 @@ export type Database = {
           slug?: string
           store_id?: string
           updated_at?: string
+          website_url?: string | null
         }
         Relationships: []
       }

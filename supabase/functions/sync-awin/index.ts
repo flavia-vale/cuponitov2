@@ -135,9 +135,10 @@ serve(async (req) => {
 
             if (!advertiser?.id) continue
 
+            // O nome que vale é o da loja no painel (a Awin manda nomes internos, como "Netshoes WL").
             let { data: store } = await supabase
               .from('stores')
-              .select('id')
+              .select('id, name')
               .eq('store_id', String(advertiser.id))
               .maybeSingle()
 
@@ -154,7 +155,7 @@ serve(async (req) => {
                   description: '', // Obrigatório NOT NULL
                   meta_description: '' // Obrigatório NOT NULL
                 })
-                .select('id')
+                .select('id, name')
                 .single()
 
               if (storeErr) {
@@ -169,7 +170,7 @@ serve(async (req) => {
                     description: '', // Obrigatório NOT NULL
                     meta_description: '' // Obrigatório NOT NULL
                   })
-                  .select('id')
+                  .select('id, name')
                   .single()
                 store = retryStore
               } else {
@@ -187,7 +188,7 @@ serve(async (req) => {
             const couponData = {
               awin_promotion_id: String(promo.promotionId ?? promo.id),
               store_id: store.id,
-              store: advertiser.name ?? account.name,
+              store: store.name ?? advertiser.name ?? account.name,
               publisher_id: account.publisher_id,
               title: promo.title ?? 'Oferta Especial',
               description: promo.description ?? '',

@@ -1,0 +1,64 @@
+# Rodada de citação por IA do Cuponito (as 8 perguntas do plano de 22/11) pelo WaveSpeed.
+# Roda quando alguém clica em "Run workflow" (Actions → Medir citação por IA) ou quando muda o
+# arquivo .github/pedidos/citacao-ia.txt (pedido por commit: aí o resultado volta como commit em
+# docs/dados-citacao-ia/). Gasto ~US$ 0,08 por rodada; o script para sozinho acima de US$ 0,50.
+# Chave: Settings → Secrets and variables → Actions → WAVESPEED_API_KEY (a mesma do wabot).
+name: Medir citação por IA
+
+on:
+  push:
+    paths:
+      - '.github/pedidos/citacao-ia.txt'
+  workflow_dispatch:
+    inputs:
+      ia:
+        description: 'ws-busca (GPT-4o com busca), ws-memoria (sem busca) ou as duas, separadas por vírgula'
+        default: 'ws-busca,ws-memoria'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Perguntar às IAs
+        env:
+          WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
+          IAS: ${{ inputs.ia || 'ws-busca,ws-memoria' }}
+        run: |
+          mkdir -p saida
+          dia="$(TZ=America/Sao_Paulo date +%Y-%m-%d)"
+          # Pedido por arquivo: linhas "ia=..." e "so=N" no .github/pedidos/citacao-ia.txt mudam a rodada.
+          pedido=.github/pedidos/citacao-ia.txt
+          if [ "${{ github.event_name }}" = "push" ] && [ -f "$pedido" ]; then
+            v=$(sed -n 's/^ia=//p' "$pedido" | head -1); [ -n "$v" ] && IAS="$v"
+          fi
+          so=$(sed -n 's/^so=//p' "$pedido" 2>/dev/null | head -1)
+          so_arg=(); [ "${{ github.event_name }}" = "push" ] && [ -n "$so" ] && so_arg=("--so=$so")
+          hora="$(TZ=America/Sao_Paulo date +%Hh%M)"
+          node scripts/medir-citacao-ia.mjs --ia="$IAS" "${so_arg[@]}" --saida="saida/citacao-ia-$dia-$hora.csv" --json="saida/citacao-ia-$dia-$hora.json"
+      - name: Devolver o resultado como commit (pedido por arquivo)
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p docs/dados-citacao-ia
+          cp saida/* docs/dados-citacao-ia/ 2>/dev/null || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/dados-citacao-ia
+          git commit -m 'Resultado da rodada de citação por IA' || exit 0
+          git push origin HEAD:${{ github.ref_name }}
+      - name: Guardar resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citacao-ia
+          path: saida/
+          retention-days: 90
+          if-no-files-found: warn
