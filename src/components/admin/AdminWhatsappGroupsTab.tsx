@@ -47,6 +47,7 @@ interface PageForm {
   telegram_url: string;
   directory_section: string;
   home_row_title: string;
+  home_row_order: number;
   is_published: boolean;
   sort_order: number;
 }
@@ -69,6 +70,7 @@ const EMPTY_PAGE: PageForm = {
   telegram_url: '',
   directory_section: '',
   home_row_title: '',
+  home_row_order: 100,
   is_published: true,
   sort_order: 0,
 };
@@ -160,6 +162,7 @@ function toForm(page: WhatsappGroupPage): PageForm {
     telegram_url: page.telegram_url ?? '',
     directory_section: page.directory_section ?? '',
     home_row_title: page.home_row_title ?? '',
+    home_row_order: page.home_row_order ?? 100,
     is_published: page.is_published,
     sort_order: page.sort_order,
   };
@@ -227,6 +230,7 @@ export function AdminWhatsappGroupsTab() {
           ...(hasColumn('offer_volume') ? { offer_volume: form.offer_volume.trim() || null } : {}),
           ...(hasColumn('telegram_url') ? { telegram_url: form.telegram_url.trim() || null } : {}),
           ...(hasColumn('home_row_title') ? { home_row_title: form.home_row_title.trim() || null } : {}),
+          ...(hasColumn('home_row_order') ? { home_row_order: Number(form.home_row_order) || 100 } : {}),
           ...(hasColumn('directory_section') ? { directory_section: form.directory_section.trim() || null } : {}),
           is_published: form.is_published,
           sort_order: Number(form.sort_order) || 0,
@@ -342,6 +346,11 @@ export function AdminWhatsappGroupsTab() {
             {hasColumn('home_row_title') && (
               <Field label="Título da faixa na home" hint='Mostra 6 ofertas deste grupo na home. Ex.: "Principais ofertas de tech hoje". Vazio = fora da home. Uma página por grupo.'>
                 <Input value={form.home_row_title} onChange={e => setForm(f => ({ ...f, home_row_title: e.target.value }))} className="h-9" />
+              </Field>
+            )}
+            {hasColumn('home_row_order') && (
+              <Field label="Ordem da faixa na home" hint="Menor = mais acima. Só vale com título da faixa preenchido.">
+                <Input type="number" value={form.home_row_order} onChange={e => setForm(f => ({ ...f, home_row_order: Number(e.target.value) }))} className="h-9" />
               </Field>
             )}
             {hasColumn('telegram_url') && (
