@@ -8,6 +8,7 @@ import {
   type WhatsappGroupPageData,
 } from '../src/lib/whatsappGroup';
 import { notExpiredFilter } from '../src/lib/couponValidity';
+import { socialProfileUrls } from '../src/lib/organization';
 import { parseAffiliateIds, type AffiliateIds } from '../src/lib/affiliateIds';
 import type { JoinClickRow } from '../src/lib/groupJoinTracking';
 import type { CouponClickRow } from '../src/lib/couponClickTracking';
@@ -449,6 +450,30 @@ export async function fetchHomeSeo(): Promise<{ title: string; description: stri
   const title = typeof value?.home_title === 'string' ? value.home_title.trim() : '';
   const description = typeof value?.home_description === 'string' ? value.home_description.trim() : '';
   return title && description ? { title, description } : null;
+}
+
+// Perfis da marca mudam raramente: guarda 10 min (falha guarda 1 min) e usa timeout curto, para
+// um Supabase lento não atrasar toda página do prerender.
+let socialProfilesCache: { urls: string[]; until: number } | null = null;
+
+export async function fetchSocialProfiles(): Promise<string[]> {
+  if (socialProfilesCache && socialProfilesCache.until > Date.now()) return socialProfilesCache.urls;
+  const { url, key } = credentials();
+  let urls: string[] | null = null;
+  try {
+    const response = await fetch(`${url}/rest/v1/site_settings?key=eq.social_profiles&select=value&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(1500),
+    });
+    if (response.ok) {
+      const rows = (await response.json()) as Array<{ value: unknown }>;
+      urls = socialProfileUrls(rows?.[0]?.value);
+    }
+  } catch {
+    urls = null;
+  }
+  socialProfilesCache = { urls: urls ?? socialProfilesCache?.urls ?? [], until: Date.now() + (urls ? 600_000 : 60_000) };
+  return socialProfilesCache.urls;
 }
 
 export async function fetchPublishedPosts(limit = 30): Promise<PrerenderPostSummary[]> {

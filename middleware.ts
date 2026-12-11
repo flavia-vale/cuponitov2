@@ -45,12 +45,13 @@ import {
   fetchPublishedPosts,
   fetchRenamedPostSlug,
   fetchStoreByLegacySlug,
+  fetchSocialProfiles,
   fetchStoreCoupons,
   fetchTopCoupons,
 } from './prerender/data';
 import { applyAffiliateIds } from './src/lib/affiliateIds';
 import { HOME_OFFERS_PATH, HOME_ROW_MIN, pickRowOffers, type HomeOfferRow } from './src/lib/homeOfferRows';
-import { injectIntoShell, SITE_URL } from './prerender/html';
+import { injectIntoShell, setSocialProfiles, SITE_URL } from './prerender/html';
 import {
   buildDirectorySections,
   DIRECTORY_PATH,
@@ -658,6 +659,9 @@ export default async function middleware(request: Request, context?: MiddlewareC
       },
     });
   }
+
+  // Perfis da marca (sameAs do JSON-LD): carregados antes de qualquer renderização.
+  setSocialProfiles(await fetchSocialProfiles());
 
   // 301 das URLs do site antigo (WordPress) — é o que o Bing ainda tem indexado.
   if (/^\/stores-2\/?/.test(pathname)) {

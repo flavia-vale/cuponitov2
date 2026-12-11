@@ -6,15 +6,37 @@ import { Button } from '@/components/ui/button';
 import { Save, Settings, Link as LinkIcon, Home } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useSettings, useUpdateSettings, type SiteSettings } from '@/hooks/useSettings';
+import { isHttpsUrl, SOCIAL_PROFILES_KEY } from '@/lib/organization';
 
 export function AdminSeoTab() {
   const { data: settings, isLoading } = useSettings();
   const updateSettings = useUpdateSettings();
   const [localSettings, setLocalSettings] = useState<SiteSettings | null>(null);
 
+  const [profilesText, setProfilesText] = useState('');
+
   useEffect(() => {
-    if (settings) setLocalSettings(settings);
+    if (settings) {
+      setLocalSettings(settings);
+      setProfilesText((settings.social_profiles?.urls ?? []).join('\n'));
+    }
   }, [settings]);
+
+  // Perfis oficiais da marca (sameAs do JSON-LD): uma URL por linha, só https.
+  const saveProfiles = async () => {
+    const urls = [...new Set(profilesText.split('\n').map(line => line.trim()).filter(Boolean))];
+    const invalid = urls.filter(url => !isHttpsUrl(url));
+    if (invalid.length > 0) {
+      toast({ title: 'Endereço inválido', description: `Use links que comecem com https://. Revise: ${invalid[0]}`, variant: 'destructive' });
+      return;
+    }
+    try {
+      await updateSettings.mutateAsync({ key: SOCIAL_PROFILES_KEY, value: { urls } });
+      toast({ title: 'Perfis salvos!', description: 'Entram no JSON-LD da Organization em até 10 minutos.' });
+    } catch (err: any) {
+      toast({ title: 'Erro ao salvar', description: err.message, variant: 'destructive' });
+    }
+  };
 
   const handleSave = async (key: keyof SiteSettings) => {
     if (!localSettings) return;
@@ -144,6 +166,23 @@ export function AdminSeoTab() {
             </div>
             <Button onClick={() => handleSave('global_links')} disabled={updateSettings.isPending} className="gap-1.5">
               <Save className="h-4 w-4" /> Salvar Links
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* PERFIS DA MARCA */}
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><LinkIcon className="h-4 w-4" /> Perfis da marca</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                Perfis oficiais do Cuponito (um link por linha, começando com https://). Vão para o JSON-LD da marca
+                (sameAs), somados ao canal do WhatsApp que já existe. Ex.: Instagram, Telegram, LinkedIn da empresa.
+              </label>
+              <Textarea value={profilesText} onChange={(e) => setProfilesText(e.target.value)} rows={5} placeholder="https://www.instagram.com/..." />
+            </div>
+            <Button onClick={saveProfiles} disabled={updateSettings.isPending} className="gap-1.5">
+              <Save className="h-4 w-4" /> Salvar perfis
             </Button>
           </CardContent>
         </Card>

@@ -1,5 +1,6 @@
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
+import { organizationSameAs } from '../src/lib/organization';
 import { relatedPosts } from '../src/lib/relatedPosts';
 import { categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
 import {
@@ -8,6 +9,7 @@ import {
   FLAVIA_VALE_PERSON,
   SITE_URL,
   breadcrumb,
+  getSocialProfiles,
   formatDatePtBr,
   renderHead,
   type HeadMeta,
@@ -63,6 +65,7 @@ import { FLAVIA_VALE_LINKEDIN, authorPersonSchema, authorProfileUrl } from '../s
 import { buildOfferClickHref } from '../src/lib/offerClickTracking';
 import { rowOfferTitle, validOldPrice, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { buildJoinTrackingHref } from '../src/lib/groupJoinTracking';
+import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
 import { ACHADINHOS_PATH, formatOfferText, newestDate, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
 
 export interface FeaturedPost {
@@ -1075,7 +1078,7 @@ export function renderAboutPage(links: ChromeLinks): RenderedPage {
           'Cupons de desconto atualizados diariamente para Amazon, Shopee e Mercado Livre.',
         founder: { '@id': FLAVIA_VALE_PERSON['@id'] },
         email: contactEmail,
-        sameAs: ['https://espelhagrupos.com.br/quem-somos'],
+        sameAs: organizationSameAs(getSocialProfiles(), ['https://espelhagrupos.com.br/quem-somos', DEFAULT_CHANNEL_URL]),
       },
       FLAVIA_VALE_PERSON,
       {

@@ -29,6 +29,8 @@ export interface SiteSettings {
   };
   /** Fatos do grupo de ofertas exibidos em /grupo-whatsapp (aba "Grupo WhatsApp" do admin). */
   whatsapp_group_info: WhatsappGroupInfo;
+  /** Perfis oficiais da marca (sameAs da Organization no JSON-LD); aba "SEO & Config" do admin. */
+  social_profiles: { urls: string[] };
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -56,7 +58,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
     step2: "Copie o código com 1 clique",
     step3: "Cole no carrinho e economize!"
   },
-  whatsapp_group_info: DEFAULT_GROUP_INFO
+  whatsapp_group_info: DEFAULT_GROUP_INFO,
+  social_profiles: { urls: [] }
 };
 
 export function useSettings() {

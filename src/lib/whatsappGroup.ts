@@ -186,7 +186,7 @@ export const GROUP_TRUST_FACTS: ReadonlyArray<{ label: string; value: string }> 
 /**
  * O que os grupos do Cuponito NÃO fazem (confirmado pela Flávia em 15/11/2026;
  * docs/faz-nao-faz-grupo-rascunho-2026-11-15.md). Fonte única: páginas de grupo,
- * páginas de ofertas (React e HTML do servidor) e `public/llms.txt`, que o
+ * páginas de ofertas (React e HTML do servidor) e `public/llms-reserva.txt (e o /llms.txt gerado por api/llms.ts)`, que o
  * `npm run seo:entrega` confere frase por frase. Mudou aqui, muda no llms.txt.
  */
 export const GROUP_DOES_NOT: ReadonlyArray<string> = [
