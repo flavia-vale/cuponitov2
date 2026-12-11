@@ -27,6 +27,7 @@ import { usePredefinedLinks } from '@/hooks/usePredefinedLinks';
 import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
+import type { CouponRow } from '@/hooks/useCoupons';
 import { useAffiliateIds } from '@/hooks/useAffiliateIds';
 import { affiliateLinkWarning } from '@/lib/affiliateIds';
 
@@ -46,7 +47,7 @@ const couponSchema = z.object({
 type CouponFormValues = z.infer<typeof couponSchema>;
 
 interface CouponFormProps {
-  initialData?: Tables<'coupons'>;
+  initialData?: CouponRow;
   stores: Tables<'stores'>[];
   onSuccess: () => void;
   onCancel: () => void;

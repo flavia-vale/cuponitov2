@@ -46,7 +46,7 @@ import { CouponForm } from './CouponForm';
 import { CouponExtractor } from './CouponExtractor';
 import { AdminLinksDialog } from './AdminLinksDialog';
 import { toast } from 'sonner';
-import type { Tables } from '@/integrations/supabase/types';
+import type { CouponRow } from '@/hooks/useCoupons';
 
 const COUPON_COLUMNS = 'id, code, title, description, discount, link, store, store_id, category, expiry, expiry_text, is_flash, is_featured, status, success_rate, updated_at, created_at';
 
@@ -55,7 +55,7 @@ export function AdminCouponsTab() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isExtractorOpen, setIsExtractorOpen] = useState(false);
   const [isLinksOpen, setIsLinksOpen] = useState(false);
-  const [editingCoupon, setEditingCoupon] = useState<Tables<'coupons'> | null>(null);
+  const [editingCoupon, setEditingCoupon] = useState<CouponRow | null>(null);
   const [deletingCouponId, setDeletingCouponId] = useState<string | null>(null);
 
   const queryClient = useQueryClient();
@@ -114,7 +114,7 @@ export function AdminCouponsTab() {
     (coupon.code && coupon.code.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const handleEdit = (coupon: Tables<'coupons'>) => {
+  const handleEdit = (coupon: CouponRow) => {
     setEditingCoupon(coupon);
     setIsFormOpen(true);
   };

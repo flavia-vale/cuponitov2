@@ -2,7 +2,7 @@
 -- "WL" é sufixo interno da Awin e saía no título: "Cupom de Desconto Netshoes WL".
 -- O slug (a URL) não muda. Os cupons guardam o nome em texto (coupons.store), então eles mudam junto.
 -- As funções sync-awin e awin-integrations passam a usar o nome do painel, para a Awin não trazer o
--- "WL" de volta na próxima sincronização (publicar as duas funções de novo no Supabase).
+-- "WL" de volta na próxima sincronização (o deploy das funções roda sozinho no merge para a main).
 -- Se já existir outra loja chamada "Netshoes", nada é renomeado: aí é juntar as duas no painel.
 
 UPDATE public.coupons

@@ -79,7 +79,8 @@ export function useMarketingObservabilityOverview() {
 
       if (error) throw new Error(error.message);
 
-      const totals = ((data || []) as Array<Record<string, number>>).reduce(
+      type Totals = Omit<MarketingObservabilityOverview, 'conversionRate'>;
+      const totals = (data || []).reduce<Totals>(
         (acc, row) => ({
           sessions: acc.sessions + Number(row.sessions || 0),
           pageViews: acc.pageViews + Number(row.page_views || 0),

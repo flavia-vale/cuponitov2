@@ -8,7 +8,7 @@ export interface StoreBrand {
   fallback_color: string;
   icon_emoji: string;
   logo_url?: string | null;
-  store_id: number;
+  store_id: string;
   is_featured: boolean;
   description: string;
   meta_description: string;
