@@ -3,7 +3,7 @@
 // /achadinhos-hoje e no bloco "Saiu no grupo hoje" das páginas do grupo.
 // Módulo puro: o prerender do Edge e o React chegam à MESMA lista.
 
-import { safeExternalUrl } from './whatsappGroup';
+import { safeExternalUrl, type GroupOfferStats } from './whatsappGroup';
 
 export const ACHADINHOS_PATH = '/achadinhos-hoje';
 /** Mesma origem do site: o navegador lê por aqui (o feed do Link Inteligente não libera CORS). */
@@ -311,6 +311,27 @@ export function latestOffersByGroup(
     const feed = offerFeedSlug(safeExternalUrl(group.join_url) ?? globalJoinUrl);
     const offer = feed ? byFeed.get(feed) : undefined;
     if (offer) out[group.slug] = offer;
+  }
+  return out;
+}
+
+/** Linha da view `group_offer_stats`: ofertas dos últimos 7 dias por feed. */
+export interface OfferStatsRow extends GroupOfferStats {
+  feed_slug: string | null;
+}
+
+/** Diretório: grupo (página) → medição de ofertas dele, pelo mesmo feed da última oferta (`offerFeedSlug`). */
+export function offerStatsByGroup(
+  groups: Array<{ slug: string; join_url?: string | null }>,
+  globalJoinUrl: string | null,
+  rows: OfferStatsRow[]
+): Record<string, GroupOfferStats> {
+  const byFeed = new Map(rows.filter(row => row.feed_slug).map(row => [row.feed_slug as string, row]));
+  const out: Record<string, GroupOfferStats> = {};
+  for (const group of groups) {
+    const feed = offerFeedSlug(safeExternalUrl(group.join_url) ?? globalJoinUrl);
+    const row = feed ? byFeed.get(feed) : undefined;
+    if (row) out[group.slug] = { offers_7d: Number(row.offers_7d) || 0, first_sent_at: row.first_sent_at, last_sent_at: row.last_sent_at ?? null };
   }
   return out;
 }

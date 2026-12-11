@@ -48,6 +48,9 @@ import {
   TRUST_POST_PATH,
   seasonCountdown,
   type DirectorySection,
+  type GroupOfferStats,
+  DIRECTORY_SORT_NOTE,
+  applyOfferStats,
   groupCtaTitle,
   groupFactsSentence,
   groupTopicsLabel,
@@ -757,6 +760,17 @@ export interface DirectoryContext {
   author: PrerenderAuthor | null;
   /** slug do grupo → última oferta dele (view group_offers_latest). Vazio = sem a linha. */
   latestOffers?: Record<string, GroupOffer>;
+  /** slug do grupo → ofertas dos 7 dias (view group_offer_stats). Vazio = página como antes. */
+  stats?: Record<string, GroupOfferStats>;
+  now?: Date;
+}
+
+/** "última oferta em 11/12" (dia em Brasília, UTC-3 fixo: sem Intl no Edge); sem oferta → ''. */
+function lastOfferDay(offer: GroupOffer | undefined): string {
+  const time = offer?.sentAt ? Date.parse(offer.sentAt) : NaN;
+  if (Number.isNaN(time)) return '';
+  const local = new Date(time - 3 * 3_600_000);
+  return `última oferta em ${String(local.getUTCDate()).padStart(2, '0')}/${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 /** "Última oferta: 14h05 · Bicicleta ergométrica por R$ 489,90" (mesmo texto do React). */
@@ -772,7 +786,9 @@ function latestOfferLine(offer: GroupOffer | undefined): string {
 export function renderDirectoryPage(page: WhatsappGroupPageData, context: DirectoryContext, links: ChromeLinks): RenderedPage {
   const canonical = `${SITE_URL}${DIRECTORY_PATH}`;
   const faq = parseGroupFaq(page.faq);
-  const groups = context.sections.flatMap(section => section.groups);
+  // Volume medido e ordem por ofertas da semana (mesma função do React); sem medição, igual a antes.
+  const { sections, hasStats } = applyOfferStats(context.sections, context.stats ?? {}, context.now);
+  const groups = sections.flatMap(section => section.groups);
   // A lista muda quando sai oferta nos grupos: "atualizado em" é a mais recente das duas datas.
   const updatedAt = newestDate(page.updated_at, ...Object.values(context.latestOffers ?? {}).map(offer => offer.sentAt));
 
@@ -813,7 +829,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
           '@type': 'ListItem',
           position: index + 1,
           name: group.name,
-          description: [group.topics, group.volume].filter(Boolean).join(' · '),
+          description: [group.topics, group.volume, lastOfferDay(context.latestOffers?.[group.slug])].filter(Boolean).join(' · '),
           url: group.pagePath ? `${SITE_URL}${group.pagePath}` : `${canonical}#${group.slug}`,
         })),
       },
@@ -835,7 +851,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
     ],
   };
 
-  const sectionsHtml = context.sections
+  const sectionsHtml = sections
     .map(section => {
       const cards = section.groups
         .map(group => {
@@ -856,7 +872,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
           </div>`;
         })
         .join('');
-      return `<h2>${escapeHtml(section.name)}</h2>${cards}`;
+      return `<h2>${escapeHtml(section.name)}</h2>${hasStats ? `<p>${DIRECTORY_SORT_NOTE}</p>` : ''}${cards}`;
     })
     .join('');
 
