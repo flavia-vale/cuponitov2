@@ -46,6 +46,7 @@ interface PageForm {
   offer_volume: string;
   telegram_url: string;
   directory_section: string;
+  home_row_title: string;
   is_published: boolean;
   sort_order: number;
 }
@@ -67,6 +68,7 @@ const EMPTY_PAGE: PageForm = {
   offer_volume: '',
   telegram_url: '',
   directory_section: '',
+  home_row_title: '',
   is_published: true,
   sort_order: 0,
 };
@@ -157,6 +159,7 @@ function toForm(page: WhatsappGroupPage): PageForm {
     offer_volume: page.offer_volume ?? '',
     telegram_url: page.telegram_url ?? '',
     directory_section: page.directory_section ?? '',
+    home_row_title: page.home_row_title ?? '',
     is_published: page.is_published,
     sort_order: page.sort_order,
   };
@@ -223,6 +226,7 @@ export function AdminWhatsappGroupsTab() {
           ...(hasColumn('page_type') ? { page_type: form.page_type, offer_terms: form.offer_terms.trim() || null } : {}),
           ...(hasColumn('offer_volume') ? { offer_volume: form.offer_volume.trim() || null } : {}),
           ...(hasColumn('telegram_url') ? { telegram_url: form.telegram_url.trim() || null } : {}),
+          ...(hasColumn('home_row_title') ? { home_row_title: form.home_row_title.trim() || null } : {}),
           ...(hasColumn('directory_section') ? { directory_section: form.directory_section.trim() || null } : {}),
           is_published: form.is_published,
           sort_order: Number(form.sort_order) || 0,
@@ -333,6 +337,11 @@ export function AdminWhatsappGroupsTab() {
             {hasColumn('directory_section') && (
               <Field label="Seção no diretório de grupos" hint='Assunto em que o grupo aparece em /grupos-de-promocao. Ex.: "Tecnologia". Vazio = fora do diretório.'>
                 <Input value={form.directory_section} onChange={e => setForm(f => ({ ...f, directory_section: e.target.value }))} className="h-9" />
+              </Field>
+            )}
+            {hasColumn('home_row_title') && (
+              <Field label="Título da faixa na home" hint='Mostra 6 ofertas deste grupo na home. Ex.: "Principais ofertas de tech hoje". Vazio = fora da home. Uma página por grupo.'>
+                <Input value={form.home_row_title} onChange={e => setForm(f => ({ ...f, home_row_title: e.target.value }))} className="h-9" />
               </Field>
             )}
             {hasColumn('telegram_url') && (

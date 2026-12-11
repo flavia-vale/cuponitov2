@@ -8,13 +8,12 @@ const Header = () => {
           <span className="text-xl tracking-tight">cuponito<span className="text-[#FFD166]">.</span></span>
         </Link>
 
-        <nav className="flex items-center gap-2 sm:gap-5 ml-3 sm:ml-8 text-[10px] sm:text-xs">
-          {/* O grupo é o que gera lead: primeiro item do menu (revisão de 09/12). */}
+        <nav className="flex items-center gap-1 sm:gap-5 ml-3 sm:ml-8 text-[10px] sm:text-xs">
           <Link
             to="/grupos-de-promocao"
-            className="flex items-center gap-1.5 px-2 py-1 rounded bg-white/15 text-white font-semibold hover:bg-white/25 transition-colors"
+            className="flex items-center gap-1.5 rounded-[8px] bg-white px-2 sm:px-3 py-1 sm:py-[7px] font-semibold text-[#FF4D00] hover:bg-white/90 transition-colors"
           >
-            <svg aria-hidden="true" className="hidden sm:block" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden sm:block">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
             </svg>
             <span className="sm:hidden">Grupos</span>
@@ -24,7 +23,7 @@ const Header = () => {
             to="/lojas"
             className="flex items-center gap-1.5 px-2 py-1 rounded text-white/[0.88] font-medium hover:bg-white/15 transition-colors"
           >
-            <svg aria-hidden="true" className="hidden sm:block" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden sm:block">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
@@ -33,9 +32,9 @@ const Header = () => {
           <Link
             to="/"
             hash="categorias"
-            className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded text-white/[0.88] font-medium hover:bg-white/15 transition-colors"
+            className="flex items-center gap-1.5 px-2 py-1 rounded text-white/[0.88] font-medium hover:bg-white/15 transition-colors"
           >
-            <svg aria-hidden="true" className="hidden sm:block" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden sm:block">
               <rect x="3" y="3" width="7" height="7"/>
               <rect x="14" y="3" width="7" height="7"/>
               <rect x="14" y="14" width="7" height="7"/>
@@ -45,9 +44,9 @@ const Header = () => {
           </Link>
           <Link
             to="/blog"
-            className="flex items-center gap-1.5 rounded-[8px] px-2 sm:px-[15px] py-[7px] font-semibold text-white/[0.9] hover:bg-white/15 transition-colors"
+            className="flex items-center gap-1.5 rounded-[8px] px-2 sm:px-[15px] py-1 sm:py-[7px] font-semibold text-white/[0.9] hover:bg-white/15 transition-colors"
           >
-            <svg aria-hidden="true" className="hidden sm:block" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden sm:block">
               <path d="M12 19l7-7 3 3-7 7-3-3z"/>
               <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
               <path d="M2 2l7.586 7.586"/>

@@ -15,6 +15,7 @@ import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { getMonthYear, isExpired, isStale, sortCoupons } from '@/lib/utils';
 import { ArrowRight } from 'lucide-react';
 import HowItWorks from '@/components/HowItWorks';
+import HomeOfferRows from '@/components/HomeOfferRows';
 import GroupJoinCTA from '@/components/GroupJoinCTA';
 
 const WhatsAppCTA = lazy(() => import('@/components/WhatsAppCTA'));
@@ -94,13 +95,20 @@ export default function Home() {
 
       <Header />
       <HeroBanner />
-      {/* Botão do grupo no topo: nas páginas de ofertas, o do topo teve 190 cliques e o do rodapé 5 (22/11). */}
-      <div className="mx-auto max-w-6xl px-4 pt-6">
-        <GroupJoinCTA compact title="Receba as promoções do dia no WhatsApp" source="home_top" />
-      </div>
       <UrgencyBanner />
 
       <main className="relative z-10 space-y-2 pb-12">
+        {/* Botão do grupo no topo: nas páginas de ofertas, o do topo teve 190 cliques e o do rodapé, 5 (22/11). */}
+        <div className="mx-auto max-w-6xl px-4 pt-4">
+          <GroupJoinCTA
+            compact
+            title="Receba as ofertas no WhatsApp"
+            text="Cupons e achadinhos de Shopee, Mercado Livre, Amazon, Magalu e Shein, direto no seu celular."
+            learnMoreHref="/grupo-whatsapp"
+            source="home_top"
+          />
+        </div>
+
         <CategoryScroll onSelect={setActiveCategory} availableCategories={availableCategories} />
 
         <section className="mx-auto max-w-6xl px-4">
@@ -131,6 +139,8 @@ export default function Home() {
               popularCoupons.map(c => <PopularCouponItem key={c.id} coupon={c} storeBrand={storeBrandMap[c.store]} />)}
           </div>
         </section>
+
+        <HomeOfferRows />
 
         <section id="lojas" className="mx-auto max-w-6xl px-4 py-6 scroll-mt-20">
           <div className="mb-4 flex items-center justify-between">

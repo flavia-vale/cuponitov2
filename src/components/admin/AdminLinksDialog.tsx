@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { 
   Dialog, 
   DialogContent, 
@@ -20,6 +20,8 @@ import { Trash2, Plus, Link as LinkIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Tables } from '@/integrations/supabase/types';
 import { getErrorMessage } from '@/lib/errors';
+import { useAffiliateIds, useUpdateAffiliateIds } from '@/hooks/useAffiliateIds';
+import { AFFILIATE_ID_FIELDS, affiliateLinkWarning, parseAffiliateIds, type AffiliateIds } from '@/lib/affiliateIds';
 
 interface Props {
   open: boolean;
@@ -35,6 +37,20 @@ export function AdminLinksDialog({ open, onOpenChange, stores }: Props) {
     url: '',
     store: ''
   });
+
+  const { data: savedIds } = useAffiliateIds();
+  const updateIds = useUpdateAffiliateIds();
+  const [ids, setIds] = useState<AffiliateIds>(parseAffiliateIds(null));
+  useEffect(() => { if (savedIds) setIds(savedIds); }, [savedIds]);
+
+  const handleSaveIds = async () => {
+    try {
+      await updateIds.mutateAsync(ids);
+      toast.success('IDs de afiliado salvos!');
+    } catch (error) {
+      toast.error(`Erro ao salvar IDs: ${getErrorMessage(error)}`);
+    }
+  };
 
   const handleAdd = async () => {
     if (!newLink.name || !newLink.url || !newLink.store) {
@@ -79,6 +95,29 @@ export function AdminLinksDialog({ open, onOpenChange, stores }: Props) {
         </DialogHeader>
 
         <div className="space-y-6 pt-4">
+          <div className="space-y-3 rounded-xl border border-border p-4">
+            <div>
+              <p className="text-sm font-bold">IDs de afiliado da conta</p>
+              <p className="text-xs text-muted-foreground">
+                Os mesmos do Espelha Grupos. No clique do cupom, todo link da Amazon sai com a tag daqui.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {AFFILIATE_ID_FIELDS.map(field => (
+                <div key={field.key} className="space-y-1">
+                  <label className="text-xs font-semibold text-muted-foreground" htmlFor={`aff-${field.key}`}>{field.label}</label>
+                  <Input
+                    id={`aff-${field.key}`}
+                    value={ids[field.key]}
+                    onChange={e => setIds(prev => ({ ...prev, [field.key]: e.target.value.trim() }))}
+                  />
+                  <p className="text-[11px] text-muted-foreground">{field.hint}</p>
+                </div>
+              ))}
+            </div>
+            <Button size="sm" onClick={handleSaveIds} disabled={updateIds.isPending}>Salvar IDs</Button>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-muted/30 rounded-xl border border-border">
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase text-muted-foreground">Nome do Link</label>
@@ -129,6 +168,9 @@ export function AdminLinksDialog({ open, onOpenChange, stores }: Props) {
                     <span className="text-sm font-bold">{link.name}</span>
                     <span className="text-[10px] text-primary font-bold uppercase">{link.store}</span>
                     <span className="text-[10px] text-muted-foreground truncate max-w-[300px]">{link.url}</span>
+                    {affiliateLinkWarning(link.url, ids) && (
+                      <span className="text-[11px] font-semibold text-amber-700">{affiliateLinkWarning(link.url, ids)}</span>
+                    )}
                   </div>
                   <Button 
                     variant="ghost" 

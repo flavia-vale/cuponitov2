@@ -2,7 +2,7 @@
 -- O SQL Editor mostra só o resultado da última consulta: por isso as contas estão na parte 2
 -- (auditoria-contas-afiliado.sql).
 -- Rodar no Supabase → SQL Editor. Comparar a coluna "id_no_link" com os IDs atuais da Flávia,
--- que saem do Espelha Grupos (docs/revisao-geral-leads-vendas-2026-12-09.md, seção 6).
+-- que saem do Espelha Grupos (docs/auditoria-tags-afiliado-2026-12-09.md).
 --
 -- Mesma régua do conversor do wabot (src/modules/ops/affiliateIdAudit.js):
 --   Amazon `tag` · Mercado Livre `matt_word` ou /social/<etiqueta> · Shopee `an_<id>`

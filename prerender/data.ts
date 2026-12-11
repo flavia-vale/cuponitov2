@@ -8,8 +8,8 @@ import {
   type WhatsappGroupPageData,
 } from '../src/lib/whatsappGroup';
 import { notExpiredFilter } from '../src/lib/couponValidity';
+import { parseAffiliateIds, type AffiliateIds } from '../src/lib/affiliateIds';
 import type { JoinClickRow } from '../src/lib/groupJoinTracking';
-import { AFFILIATE_TAGS_KEY, parseAffiliateTags, type AffiliateTags } from '../src/lib/affiliateTags';
 import type { CouponClickRow } from '../src/lib/couponClickTracking';
 import type { OfferClickRow } from '../src/lib/offerClickTracking';
 import type { LatestOfferRow } from '../src/lib/groupOfferFeed';
@@ -388,6 +388,25 @@ export async function fetchGroupPages(): Promise<WhatsappGroupPageData[]> {
   return (await tryGroupPages('is_published=is.true&order=sort_order&order=slug')) ?? [];
 }
 
+/** Página que vira faixa de ofertas na home (painel: "Título da faixa na home"). */
+export interface HomeRowPage {
+  slug: string;
+  page_type: string | null;
+  join_url: string | null;
+  home_row_title: string;
+}
+
+/**
+ * Páginas com faixa na home, na ordem do painel. Coluna `home_row_title` ainda não migrada
+ * (20261209140000) → lista vazia: a home sai sem as faixas, nunca com erro.
+ */
+export async function fetchHomeRowPages(): Promise<HomeRowPage[]> {
+  const rows = await tryQuery<HomeRowPage>(
+    'whatsapp_group_pages?is_published=is.true&home_row_title=not.is.null&select=slug,page_type,join_url,home_row_title&order=sort_order&order=slug'
+  );
+  return (rows ?? []).filter(row => row.home_row_title?.trim());
+}
+
 /** Fatos do grupo (`whatsapp_group_info`) e link global, numa leitura só. */
 export async function fetchGroupSettings(): Promise<{ info: WhatsappGroupInfo; globalJoinUrl: string | null }> {
   const rows = await query<{ key: string; value: unknown }>(
@@ -401,10 +420,10 @@ export async function fetchGroupSettings(): Promise<{ info: WhatsappGroupInfo; g
   };
 }
 
-/** Tags de afiliado atuais (painel → SEO & Config). Falha do Supabase → sem troca (o link sai como está). */
-export async function fetchAffiliateTags(): Promise<AffiliateTags> {
-  const rows = await query<{ value: unknown }>(`site_settings?key=eq.${AFFILIATE_TAGS_KEY}&select=value&limit=1`);
-  return parseAffiliateTags(rows[0]?.value);
+/** IDs de afiliado da conta (painel → Links pré-definidos). Falha do Supabase = vazio: o link sai como está. */
+export async function fetchAffiliateIds(): Promise<AffiliateIds> {
+  const rows = await tryQuery<{ value: unknown }>('site_settings?key=eq.affiliate_ids&select=value&limit=1');
+  return parseAffiliateIds(rows?.[0]?.value);
 }
 
 /** Título e descrição da home do painel (SEO & Config → `seo_defaults`), os mesmos que o React usa. */

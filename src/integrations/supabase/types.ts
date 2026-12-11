@@ -1074,6 +1074,7 @@ export type Database = {
           offer_volume: string | null
           telegram_url: string | null
           directory_section: string | null
+          home_row_title: string | null
           page_type: string
           slug: string
           sort_order: number
@@ -1097,6 +1098,7 @@ export type Database = {
           offer_volume?: string | null
           telegram_url?: string | null
           directory_section?: string | null
+          home_row_title?: string | null
           page_type?: string
           slug: string
           sort_order?: number
@@ -1120,6 +1122,7 @@ export type Database = {
           offer_volume?: string | null
           telegram_url?: string | null
           directory_section?: string | null
+          home_row_title?: string | null
           page_type?: string
           slug?: string
           sort_order?: number

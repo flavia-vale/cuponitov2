@@ -198,16 +198,18 @@ export interface OfferDisplay {
 const DECOR_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
 // "anúncio"/"#anúncio" que o grupo põe no fim: a página já avisa dos links de afiliado.
 const AD_TAG_RE = /\s*#an[uú]ncio\b|\s+an[uú]ncio\s*$/gi;
-const ANY_PRICE_RE = new RegExp(String.raw`R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?`);
+const ANY_PRICE_RE = new RegExp(String.raw`R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?`);
 // Cupom cortado no fim ("Cupom:…"): sem o código, não serve para nada.
 const CUT_COUPON_RE = /\s*(?:🎟️\s*)?cupom:?\s*…\s*$/i;
 // "R$ 1.100,00", "R$49" ou, depois de "De:"/"Por:", só "499,00" (grupos que não escrevem o R$).
-const PRICE = String.raw`(?:R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d{1,3}(?:\.\d{3})*,\d{2})`;
+const PRICE = String.raw`(?:R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?|(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})`;
 const OLD_PRICE_RE = new RegExp(String.raw`\bDe:?\s*(${PRICE})`, 'i');
 const NEW_PRICE_RE = new RegExp(String.raw`\bPOR:?\s*(${PRICE})((?:\s+(?:no|à|a)\s+(?:Pix|vista|prazo))?(?:\s*\([^)]{1,30}\))?)`, 'i');
 // "Link para comprar:" e parecidos, que sobram quando o link sai do texto.
 const LINK_CALL_RE = /\s*(?:link\s+(?:para|pra)\s+comprar|compre\s+aqui|link)\s*:?\s*$/i;
-const asReais = (value: string) => (value.startsWith('R$') ? value.replace(/^R\$\s?/, 'R$ ') : `R$ ${value}`);
+// "R$ 1229,00" (sem ponto de milhar) → "R$ 1.229,00".
+const withThousands = (value: string) => value.replace(/^(\d{4,})(?=,|$)/, int => int.replace(/\B(?=(\d{3})+$)/g, '.'));
+const asReais = (value: string) => `R$ ${withThousands(value.replace(/^R\$\s?/, ''))}`;
 // Siglas e marcas que ficam como estão quando o texto vem em CAIXA ALTA.
 const KEEP_UPPER = new Set(['TV', 'LED', 'USB', 'SSD', 'HD', 'LG', 'JBL', 'PC', 'RGB', 'HDMI', 'NFC', 'GPS', 'DVD', 'UV', 'BT', 'XL', 'XG', 'GG', 'PP']);
 const FIXED_CASE: Record<string, string> = { pix: 'Pix', iphone: 'iPhone', ipad: 'iPad', 'wi-fi': 'Wi-Fi', wifi: 'Wi-Fi', airpods: 'AirPods', ps5: 'PS5', ps4: 'PS4' };
@@ -261,7 +263,7 @@ export function formatOfferText(raw: string): OfferDisplay {
     return {
       title: tidyOfferCase(clean(plain.slice(0, loose.index))),
       oldPrice: null,
-      price: loose[0].replace(/^R\$\s?/, 'R$ '),
+      price: asReais(loose[0]),
       priceNote: null,
       details: rest ? tidyOfferCase(rest) : null,
     };

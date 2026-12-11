@@ -4,6 +4,41 @@
 
 import https from 'https';
 
+// ── Link de afiliado da Lomadee (mesma regra do wabot) ──────────────────────
+type LomadeeChannel = { id?: unknown; channelId?: unknown; channel?: { id?: unknown }; shortUrls?: unknown };
+
+function firstShortUrl(shortUrls: unknown): string | null {
+  for (const entry of ([] as unknown[]).concat(shortUrls ?? [])) {
+    const obj = entry && typeof entry === 'object' ? (entry as { url?: unknown; shortUrl?: unknown }) : null;
+    const raw = typeof entry === 'string' ? entry : obj?.url ?? obj?.shortUrl;
+    try {
+      const url = new URL(String(raw ?? '').trim());
+      if (url.protocol === 'https:' || url.protocol === 'http:') return url.toString();
+    } catch {
+      // não é URL: tenta o próximo
+    }
+  }
+  return null;
+}
+
+/** Canal escolhido na conta (`extra_config.channel_id`); vazio = o primeiro canal com link. */
+export function lomadeeChannelId(account: { extra_config?: Record<string, unknown> | null }): string | null {
+  const id = account?.extra_config?.channel_id ?? account?.extra_config?.channelId;
+  return id != null && String(id).trim() ? String(id).trim() : null;
+}
+
+export function lomadeeChannelShortUrl(channels: unknown, channelId: string | null): string | null {
+  if (!Array.isArray(channels)) return null;
+  const idOf = (item: LomadeeChannel) => String(item?.id ?? item?.channelId ?? item?.channel?.id ?? '');
+  const list = channels as LomadeeChannel[];
+  const pool = channelId ? list.filter(item => idOf(item) === channelId) : list;
+  for (const item of pool) {
+    const url = firstShortUrl(item?.shortUrls);
+    if (url) return url;
+  }
+  return null;
+}
+
 function httpsGetJson(url: string, headers: Record<string, string> = {}, maxRedirects = 5): Promise<{ ok: boolean; status: number; text: string; finalUrl: string; redirects: string[] }> {
   const redirects: string[] = [];
   const attempt = (currentUrl: string, left: number): Promise<{ ok: boolean; status: number; text: string; finalUrl: string; redirects: string[] }> =>
@@ -171,7 +206,7 @@ export default async function handler(req: any, res: any): Promise<void> {
   const TIME_BUDGET_MS = 270_000;
 
   for (const account of accounts) {
-    // A API atual não tem /v3 (o wabot mede em api.lomadee.com.br/affiliate/...). O cadastro antigo do
+    // A API atual não tem /v3 (o wabot usa api.lomadee.com.br/affiliate/...). O cadastro antigo do
     // provedor ainda guarda ".../v3", que dá 404 em /v3/affiliate/campaigns (sync de 09/12/2026).
     const baseUrl = (account.integration_providers?.base_url || 'https://api.lomadee.com.br')
       .replace(/\/+$/, '')
@@ -283,8 +318,10 @@ export default async function handler(req: any, res: any): Promise<void> {
             }
             if (!storeDbId) { stats.skipped_no_store++; stats.skipped++; continue; }
 
-            // Determina link: se Url, usa direto; se Spreadsheet, chama shortener
-            let linkUrl = campaign.url || '';
+            // Link de afiliado: o link curto (lmdee.link) do canal da conta, como no wabot
+            // (src/modules/affiliate-networks/lomadee/translate.js). `campaign.url` é o site
+            // da loja sem rastreio: clique nele não gera comissão, então nunca é usado.
+            let linkUrl = lomadeeChannelShortUrl(campaign.channels, lomadeeChannelId(account)) || '';
             if (!linkUrl && campaign.offerType === 'Spreadsheet') {
               try {
                 const shortenerRes = await httpsPostJson(
@@ -294,13 +331,22 @@ export default async function handler(req: any, res: any): Promise<void> {
                 );
                 if (shortenerRes.ok) {
                   const shortData = JSON.parse(shortenerRes.text);
-                  linkUrl = shortData.data?.[0]?.url ?? campaign.url ?? '';
+                  linkUrl = shortData.data?.[0]?.url ?? '';
                 } else {
                   stats.shortener_errors++;
                 }
-              } catch (e: any) { stats.shortener_errors++; linkUrl = campaign.url || ''; }
+              } catch (e: any) { stats.shortener_errors++; linkUrl = ''; }
             }
-            if (!linkUrl) { stats.skipped_no_url++; stats.skipped++; continue; }
+            if (!linkUrl || linkUrl === campaign.url) {
+              // Sem link do canal: o cupom que já existe sai do ar (sem comissão não vale o clique).
+              stats.skipped_no_url++; stats.skipped++;
+              try {
+                await db.update('coupons', { status: false, updated_at: new Date().toISOString() }, `awin_promotion_id=eq.lomadee_${campaign.id}`);
+              } catch (e: unknown) {
+                if (stats.sample_errors.length < 5) stats.sample_errors.push(`coupon_off: ${String((e as Error)?.message ?? e).slice(0, 200)}`);
+              }
+              continue;
+            }
 
             const code: string | null = campaign.code ?? null;
             const promotionId = `lomadee_${campaign.id}`;

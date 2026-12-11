@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DEFAULT_GROUP_INFO, DEFAULT_JOIN_URL, type WhatsappGroupInfo } from '@/lib/whatsappGroup';
-import { EMPTY_AFFILIATE_TAGS, type AffiliateTags } from '@/lib/affiliateTags';
 
 export interface SiteSettings {
   global_links: {
@@ -30,8 +29,6 @@ export interface SiteSettings {
   };
   /** Fatos do grupo de ofertas exibidos em /grupo-whatsapp (aba "Grupo WhatsApp" do admin). */
   whatsapp_group_info: WhatsappGroupInfo;
-  /** Tags de afiliado atuais, aplicadas no clique (src/lib/affiliateTags.ts). */
-  affiliate_tags: AffiliateTags;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -59,8 +56,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
     step2: "Copie o código com 1 clique",
     step3: "Cole no carrinho e economize!"
   },
-  whatsapp_group_info: DEFAULT_GROUP_INFO,
-  affiliate_tags: EMPTY_AFFILIATE_TAGS
+  whatsapp_group_info: DEFAULT_GROUP_INFO
 };
 
 export function useSettings() {

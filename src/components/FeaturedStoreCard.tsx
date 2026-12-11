@@ -10,7 +10,6 @@ interface FeaturedStoreCardProps {
 }
 
 const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
-
   const brandColor = storeBrand?.brand_color || '#94a3b8';
 
   const handleOpen = () => {
