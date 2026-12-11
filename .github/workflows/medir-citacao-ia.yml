@@ -1,0 +1,42 @@
+# Rodada de citação por IA do Cuponito (as 8 perguntas do plano de 22/11) pelo WaveSpeed.
+# Só roda quando alguém clica em "Run workflow" (Actions → Medir citação por IA): gasto ~US$ 0,08
+# por rodada, e o script para sozinho acima de US$ 0,50.
+# Chave: Settings → Secrets and variables → Actions → WAVESPEED_API_KEY (a mesma do wabot).
+name: Medir citação por IA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ia:
+        description: 'ws-busca (GPT-4o com busca), ws-memoria (sem busca) ou as duas, separadas por vírgula'
+        default: 'ws-busca,ws-memoria'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Perguntar às IAs
+        env:
+          WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
+          IAS: ${{ inputs.ia || 'ws-busca,ws-memoria' }}
+        run: |
+          mkdir -p saida
+          dia="$(TZ=America/Sao_Paulo date +%Y-%m-%d)"
+          node scripts/medir-citacao-ia.mjs --ia="$IAS" --saida="saida/citacao-ia-$dia.csv" --json="saida/citacao-ia-$dia.json"
+      - name: Guardar resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citacao-ia
+          path: saida/
+          retention-days: 90
+          if-no-files-found: warn
