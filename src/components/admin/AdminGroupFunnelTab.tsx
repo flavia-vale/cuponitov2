@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useGroupJoinClicks } from '@/hooks/useGroupJoinClicks';
-import { buildAdsConversionsCsv, summarizeJoinClicks, type JoinClickSummaryRow } from '@/lib/groupJoinTracking';
+import { buildAdsConversionsCsv, groupByDirectory, summarizeJoinClicks, type JoinClickSummaryRow } from '@/lib/groupJoinTracking';
 
 const PERIODS = [7, 30] as const;
 
@@ -57,6 +57,9 @@ export function AdminGroupFunnelTab() {
   // nunca clica nessa janela; robô que segue links do HTML, sim. Separado para não inflar a leitura.
   const htmlClicks = useMemo(() => (rows ?? []).filter(row => row.origin?.startsWith('html_')).length, [rows]);
   const qrClicks = useMemo(() => (rows ?? []).filter(row => row.origin?.endsWith('_qr')).length, [rows]);
+  // `dir_<diretório>` = link do /entrar cadastrado num diretório de grupos (grupos-para-diretorios.sql).
+  const directories = useMemo(() => groupByDirectory(rows ?? []), [rows]);
+  const directoryClicks = useMemo(() => directories.reduce((sum, d) => sum + d.entries, 0), [directories]);
   const exportAdsConversions = () =>
     downloadCsv(
       `conversoes-google-ads-${new Date().toISOString().slice(0, 10)}.csv`,
@@ -134,6 +137,10 @@ export function AdminGroupFunnelTab() {
             <strong className="tabular-nums text-foreground">{isLoading ? '…' : qrClicks}</strong> entradas pelo QR code do computador (origem{' '}
             <code>*_qr</code>). Desde 07/11, clique sem <code>Accept-Language</code> (robô) não é gravado.
           </p>
+          <p className="text-muted-foreground">
+            <strong className="tabular-nums text-foreground">{isLoading ? '…' : directoryClicks}</strong> entradas vindas de diretórios de grupos
+            (origem <code>dir_*</code>).
+          </p>
         </CardContent>
       </Card>
 
@@ -147,6 +154,29 @@ export function AdminGroupFunnelTab() {
         <RankedTable title="Por página" rows={summary.byPage} emptyText="Nenhum clique no período." />
         <RankedTable title="Por botão (origem)" rows={summary.byOrigin} emptyText="Nenhum clique no período." />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Por diretório</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {directories.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma entrada vinda de diretório no período.</p>
+          ) : (
+            <ul className="divide-y divide-border text-sm">
+              {directories.map(row => (
+                <li key={row.directory} className="flex items-center justify-between gap-3 py-2">
+                  <span className="truncate font-medium text-foreground">{row.directory}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    último clique {new Date(row.lastClick).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  <span className="shrink-0 font-bold tabular-nums">{row.entries}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
