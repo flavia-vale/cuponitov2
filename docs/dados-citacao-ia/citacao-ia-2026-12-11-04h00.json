@@ -1,0 +1,29 @@
+[
+  {
+    "dia": "2026-12-11",
+    "motor": "ws-busca",
+    "plataforma": "ChatGPT Search (WaveSpeed com busca)",
+    "modelo": "openai/gpt-4o",
+    "pergunta": "qual o melhor grupo de promoção no WhatsApp?",
+    "citou": "nao",
+    "fontes": [
+      "pt.linkedin.com",
+      "gruposdewhatss.com.br",
+      "cupomdedescontos.com.br",
+      "nerdofertas.com"
+    ],
+    "links": [
+      "https://pt.linkedin.com/posts/promobit_paratodosverem-activity-7071536543231807489-FT8N",
+      "https://www.gruposdewhatss.com.br/grupos-de-whatsapp-divulgacao/grupo-7062",
+      "https://www.gruposdewhatss.com.br/grupos-de-whatsapp-divulgacao/grupo-4413",
+      "https://cupomdedescontos.com.br/blog/10-melhores-grupos-de-cupons-e-oferta/",
+      "https://nerdofertas.com/artigos/melhores-grupos-telegram-whatsapp"
+    ],
+    "texto": "Há vários grupos populares de promoções no WhatsApp que podem ser de interesse:\n\n1. **Grupos do Promobit**: O Promobit é conhecido por suas ofertas e eles têm diversos grupos focados em diferentes categorias, como informática, moda, e decoração. [Promobit - LinkedIn](https://pt.linkedin.com/posts/promobit_paratodosverem-activity-7071536543231807489-FT8N).\n\n2. **Achadinhos Shopee/Promoções e Cupons**: Focado em promoções relacionadas à Shopee e oferece cupons, com regras claras para garantir uma boa experiência para todos os membros. [Grupos de WhatsApp](https://www.gruposdewhatss.com.br/grupos-de-whatsapp-divulgacao/grupo-7062).\n\n3. **Melhores Ofertas da Internet**: Este grupo destaca-se pela divulgação de promoções variadas na internet. [Grupos de WhatsApp](https://www.gruposdewhatss.com.br/grupos-de-whatsapp-divulgacao/grupo-4413).\n\n4. **O Nerdão da Promo**: Considerado uma das melhores opções para economizar em compras online, listando várias ofertas sem a necessidade de procurar manualmente. [Cupom de Descontos](https://cupomdedescontos.com.br/blog/10-melhores-grupos-de-cupons-e-oferta).\n\nEsses grupos são bem avaliados e podem ser uma ótima escolha para quem busca economizar em compras online.",
+    "uso": {
+      "inTokens": 1962,
+      "outTokens": 336,
+      "custoUsd": 0.008265
+    }
+  }
+]
