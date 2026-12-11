@@ -157,6 +157,18 @@ gruposwhats.app, wgrupos.com, grupozap.app.
 - Descrição igual à do 1º parágrafo da página do grupo, com o nome "Cuponito".
 - Eu monto a planilha (grupo, link `/entrar`, descrição curta, categoria) para você só colar.
 
+**O que a repetição da pergunta 1 mostrou (11/12, links completos):**
+- O post do LinkedIn é **da própria página da empresa Promobit** (`linkedin.com/posts/promobit_paratodosverem-...`):
+  um post deles mesmos divulgando os grupos. Não é artigo de terceiro. A IA usa a página de empresa
+  no LinkedIn como prova de que a marca tem grupos. Isso entra no 3.3: página do Cuponito no LinkedIn
+  com post sobre os grupos.
+- O 3º "melhor grupo" citado foi **um único grupo cadastrado num diretório** (gruposdewhatss.com.br,
+  grupo 7062, um grupo de Shopee). Um cadastro de grupo em diretório basta para entrar na resposta à
+  pergunta mais disputada. Isso reforça o 3.1.
+- O tópico do fórum do TechTudo apareceu na 1ª rodada e não na 2ª: a lista de fontes muda de uma
+  rodada para outra. Por isso a rodada se repete a cada 15 dias (0.5) e cada mudança se mede em mais
+  de uma rodada.
+
 **3.2 Listas de "melhores grupos"** (Flávia + Claude): Promobit e Pelando ganham "melhor grupo de
 promoção" porque aparecem em listas de terceiros (TechTudo, LinkedIn). Caminhos, do mais barato
 ao mais caro:
@@ -166,7 +178,7 @@ ao mais caro:
 - pedir inclusão nas listas de "grupos de promoção" que já ranqueiam: **[dado antes]** quais
   ranqueiam (eu levanto a SERP pública).
 
-**3.3 Perfil da marca** (Flávia, 30 min): página no LinkedIn, Instagram e Perfil da Empresa no
+**3.3 Perfil da marca** (Flávia, 30 min): página de empresa no LinkedIn com 1 post por mês sobre os grupos (como o da Promobit, que a IA citou), Instagram e Perfil da Empresa no
 Google com o mesmo nome, a mesma descrição e o link do site. A IA confirma a "entidade" pelo nome
 repetido em vários lugares.
 
