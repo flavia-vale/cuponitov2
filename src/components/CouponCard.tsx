@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
+import { couponSeal, couponSealLabel } from '@/lib/couponTrust';
 
 interface Props {
   coupon: Tables<'coupons'>;
@@ -22,6 +23,7 @@ interface Props {
 
 const CouponCard = ({ coupon, storeBrand }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const sealLabel = couponSealLabel(couponSeal(coupon));
   const isExpiring = coupon.expiry && new Date(coupon.expiry).toDateString() === new Date().toDateString();
   const usageCount = useMemo(() => {
     const hash = coupon.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
@@ -65,9 +67,11 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
               <div>
                 <p className="text-[10px] font-bold uppercase text-primary tracking-wider">{coupon.store}</p>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-semibold text-green-600 flex items-center gap-0.5">
-                    <CheckCircle2 size={10} /> verificado hoje
-                  </span>
+                  {sealLabel && (
+                    <span className="text-[10px] font-semibold text-green-600 flex items-center gap-0.5">
+                      <CheckCircle2 size={10} /> {sealLabel}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

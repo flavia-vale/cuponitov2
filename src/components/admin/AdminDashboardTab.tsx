@@ -26,6 +26,21 @@ export function AdminDashboardTab({ stores }: Props) {
     staleTime: 60 * 1000,
   });
 
+  // Cupom ativo com validade passada = a rotina diária de vencidos (pg_cron) não rodou.
+  const { data: expiredActive } = useQuery<number>({
+    queryKey: ['admin-expired-active-coupons'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('coupons')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', true)
+        .lt('expiry', new Date().toISOString());
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const { data: categories = [] } = useCouponCategories();
 
   const active = coupons.filter((c) => c.status).length;
@@ -42,6 +57,19 @@ export function AdminDashboardTab({ stores }: Props) {
   return (
     <div className="space-y-6">
       <div><h1 className="text-2xl font-bold text-foreground">Dashboard</h1><p className="text-sm text-muted-foreground">Visão geral do Cuponito</p></div>
+      {expiredActive !== undefined && (
+        expiredActive > 0 ? (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-bold">Cupons ativos já vencidos: {expiredActive}</p>
+            <p>
+              A rotina diária de vencidos (06:10 UTC) não rodou ou falhou. Confira no Supabase: cron.job_run_details, job
+              deactivate-expired-coupons.
+            </p>
+          </div>
+        ) : (
+          <p className="text-xs text-green-700">Cupons ativos já vencidos: 0. A rotina de vencidos está em dia.</p>
+        )
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label}>

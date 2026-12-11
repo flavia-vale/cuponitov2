@@ -1,4 +1,5 @@
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
+import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
 import { relatedPosts } from '../src/lib/relatedPosts';
 import { categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
 import {
@@ -281,6 +282,8 @@ function couponListItems(coupons: PrerenderCoupon[], withStore = false): string 
       // `expiry_text` ora data, ora texto de desconto. Repetir a mesma frase e
       // largar uma data sem rótulo deixa a lista ilegível para gente e para IA.
       const expiry = coupon.expiry_text?.trim();
+      // Mesmo selo do React (src/lib/couponTrust.ts): só o que o banco sabe, nunca um selo fixo.
+      const seal = couponSealLabel(couponSeal(coupon));
       const parts = [
         `<strong>${escapeHtml(coupon.title)}</strong>`,
         withStore && coupon.store ? `<span>${escapeHtml(coupon.store)}</span>` : '',
@@ -296,6 +299,7 @@ function couponListItems(coupons: PrerenderCoupon[], withStore = false): string 
             ? `<span>Válido até ${escapeHtml(expiry)}</span>`
             : `<span>${escapeHtml(expiry)}</span>`
           : '',
+        seal ? `<span>${escapeHtml(seal)}</span>` : '',
       ].filter(Boolean);
       return `<li>${parts.join(' — ')}</li>`;
     })

@@ -325,6 +325,7 @@ export type Database = {
           id: string
           is_featured: boolean
           is_flash: boolean
+          last_seen_at: string | null
           link: string
           publisher_id: string | null
           start_date: string | null
@@ -336,6 +337,7 @@ export type Database = {
           title: string
           type: string | null
           updated_at: string
+          verified_at: string | null
         }
         Insert: {
           awin_promotion_id?: string | null
@@ -349,6 +351,7 @@ export type Database = {
           id?: string
           is_featured?: boolean
           is_flash?: boolean
+          last_seen_at?: string | null
           link?: string
           publisher_id?: string | null
           start_date?: string | null
@@ -360,6 +363,7 @@ export type Database = {
           title?: string
           type?: string | null
           updated_at?: string
+          verified_at?: string | null
         }
         Update: {
           awin_promotion_id?: string | null
@@ -373,6 +377,7 @@ export type Database = {
           id?: string
           is_featured?: boolean
           is_flash?: boolean
+          last_seen_at?: string | null
           link?: string
           publisher_id?: string | null
           start_date?: string | null
@@ -384,6 +389,7 @@ export type Database = {
           title?: string
           type?: string | null
           updated_at?: string
+          verified_at?: string | null
         }
         Relationships: [
           {

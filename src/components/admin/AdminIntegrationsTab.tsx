@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { useSyncHealth } from '@/hooks/useSyncHealth';
 import {
   Play, RefreshCcw, Plus, Pencil, Trash2, Clock,
   CheckCircle, XCircle, Loader2, ChevronDown, ChevronUp, Sparkles, CalendarX
@@ -82,6 +83,7 @@ const EMPTY_ACCOUNT = { name: '', publisher_id: '', api_token: '', provider_id: 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function AdminIntegrationsTab() {
+  const { data: failingAccounts = [] } = useSyncHealth();
   const [providers, setProviders] = useState<Provider[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
@@ -322,6 +324,21 @@ export function AdminIntegrationsTab() {
           </Button>
         )}
       </div>
+
+      {failingAccounts.length > 0 && (
+        <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert">
+          <p className="font-bold">Sincronização falhando: as 3 últimas rodadas deram erro</p>
+          <ul className="mt-1 space-y-1">
+            {failingAccounts.map(f => (
+              <li key={f.account_id}>
+                <strong>{accounts.find(a => a.id === f.account_id)?.name ?? f.account_id}</strong>
+                {' '}desde {fmtDate(f.since)}
+                {f.last_error ? `: ${f.last_error.length > 160 ? `${f.last_error.slice(0, 157)}...` : f.last_error}` : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* ── Provedores ── */}
       <div className="flex flex-wrap gap-2">

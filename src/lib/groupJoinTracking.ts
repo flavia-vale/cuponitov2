@@ -283,3 +283,32 @@ export function summarizeJoinClicks(
     bySource: ranked(bySource),
   };
 }
+
+export interface DirectoryRow {
+  directory: string;
+  entries: number;
+  lastClick: string;
+}
+
+const DIRECTORY_PREFIX = 'dir_';
+
+/**
+ * Cliques vindos de diretórios de grupos (origem `dir_<diretório>`, ver scripts/sql/grupos-para-diretorios.sql).
+ * Agrupa por diretório (sem o prefixo), com entradas e último clique; mais entradas primeiro.
+ * O sufixo `_telegram` (canal Telegram) fica no nome: Telegram e WhatsApp do mesmo diretório são linhas separadas.
+ */
+export function groupByDirectory(rows: Array<Pick<JoinClickRow, 'origin'> & { created_at: string }>): DirectoryRow[] {
+  const byDir = new Map<string, DirectoryRow>();
+  for (const row of rows) {
+    if (!row.origin?.startsWith(DIRECTORY_PREFIX)) continue;
+    const directory = row.origin.slice(DIRECTORY_PREFIX.length);
+    if (!directory) continue;
+    const current = byDir.get(directory);
+    if (!current) byDir.set(directory, { directory, entries: 1, lastClick: row.created_at });
+    else {
+      current.entries += 1;
+      if (Date.parse(row.created_at) > Date.parse(current.lastClick)) current.lastClick = row.created_at;
+    }
+  }
+  return [...byDir.values()].sort((a, b) => b.entries - a.entries || a.directory.localeCompare(b.directory));
+}

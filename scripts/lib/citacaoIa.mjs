@@ -31,6 +31,16 @@ export const MOTORES = Object.freeze({
   'ws-memoria': { plataforma: 'DeepSeek (WaveSpeed sem busca)', modelo: 'deepseek/deepseek-v4-flash', busca: false },
 });
 
+/**
+ * Motor com busca que respondeu sem nenhuma fonte = o modelo não buscou nesta tentativa.
+ * Aí vale perguntar de novo (1 vez): sem busca a resposta não mede citação. Aceita a chave
+ * ('ws-busca') ou o objeto do motor.
+ */
+export function precisaRepetir(motor, resposta) {
+  const def = typeof motor === 'string' ? MOTORES[motor] : motor;
+  return Boolean(def?.busca) && (resposta?.fontes ?? []).length === 0;
+}
+
 const MARCA = /cuponito/i;
 
 export function montarPedido(pergunta, modelo, { busca = false } = {}) {

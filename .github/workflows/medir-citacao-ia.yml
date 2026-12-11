@@ -6,6 +6,11 @@
 name: Medir citação por IA
 
 on:
+  # Rodada automática dia 1 e 16, às 07h17 de Brasília. DESLIGADA até a Flávia dar o OK (cada rodada
+  # gasta ~US$ 0,08): tire o `#` das duas linhas para ligar. No agendamento só vão o artefato e o
+  # resumo da execução; commit automático só no pedido por arquivo.
+  # schedule:
+  #   - cron: '17 10 1,16 * *'
   push:
     paths:
       - '.github/pedidos/citacao-ia.txt'
@@ -44,6 +49,16 @@ jobs:
           so_arg=(); [ "${{ github.event_name }}" = "push" ] && [ -n "$so" ] && so_arg=("--so=$so")
           hora="$(TZ=America/Sao_Paulo date +%Hh%M)"
           node scripts/medir-citacao-ia.mjs --ia="$IAS" "${so_arg[@]}" --saida="saida/citacao-ia-$dia-$hora.csv" --json="saida/citacao-ia-$dia-$hora.json"
+      - name: Comparar com a rodada anterior
+        if: always()
+        run: |
+          atual=$(ls saida/*.json 2>/dev/null | sort | tail -1)
+          [ -n "$atual" ] || exit 0
+          # A anterior é a mais recente (por nome) já guardada em docs/dados-citacao-ia/.
+          anterior=$(ls docs/dados-citacao-ia/*.json 2>/dev/null | sort | tail -1)
+          if [ -z "$anterior" ]; then echo 'Sem rodada anterior guardada para comparar.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node scripts/comparar-citacao-ia.mjs "$anterior" "$atual" > "saida/comparacao-$(basename "$atual" .json | sed 's/^citacao-ia-//').md"
+          cat saida/comparacao-*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Devolver o resultado como commit (pedido por arquivo)
         if: always() && github.event_name == 'push'
         run: |
