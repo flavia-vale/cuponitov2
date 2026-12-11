@@ -1,10 +1,14 @@
 # Rodada de citação por IA do Cuponito (as 8 perguntas do plano de 22/11) pelo WaveSpeed.
-# Só roda quando alguém clica em "Run workflow" (Actions → Medir citação por IA): gasto ~US$ 0,08
-# por rodada, e o script para sozinho acima de US$ 0,50.
+# Roda quando alguém clica em "Run workflow" (Actions → Medir citação por IA) ou quando muda o
+# arquivo .github/pedidos/citacao-ia.txt (pedido por commit: aí o resultado volta como commit em
+# docs/dados-citacao-ia/). Gasto ~US$ 0,08 por rodada; o script para sozinho acima de US$ 0,50.
 # Chave: Settings → Secrets and variables → Actions → WAVESPEED_API_KEY (a mesma do wabot).
 name: Medir citação por IA
 
 on:
+  push:
+    paths:
+      - '.github/pedidos/citacao-ia.txt'
   workflow_dispatch:
     inputs:
       ia:
@@ -13,7 +17,7 @@ on:
         required: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   medir:
@@ -32,6 +36,16 @@ jobs:
           mkdir -p saida
           dia="$(TZ=America/Sao_Paulo date +%Y-%m-%d)"
           node scripts/medir-citacao-ia.mjs --ia="$IAS" --saida="saida/citacao-ia-$dia.csv" --json="saida/citacao-ia-$dia.json"
+      - name: Devolver o resultado como commit (pedido por arquivo)
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p docs/dados-citacao-ia
+          cp saida/* docs/dados-citacao-ia/ 2>/dev/null || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/dados-citacao-ia
+          git commit -m 'Resultado da rodada de citação por IA' || exit 0
+          git push origin HEAD:${{ github.ref_name }}
       - name: Guardar resultado
         if: always()
         uses: actions/upload-artifact@v4
