@@ -1,4 +1,5 @@
 import { useState, useMemo, lazy, Suspense } from 'react';
+import { bestCouponSeal, couponSealLabel } from '@/lib/couponTrust';
 import GroupJoinCTA from '@/components/GroupJoinCTA';
 import { Link, useParams } from '@tanstack/react-router';
 import Header from '@/components/Header';
@@ -90,6 +91,7 @@ export default function StorePage() {
 
   // useStoreCoupons já traz só os ativos e dentro da validade.
   const activeCoupons = storeCoupons;
+  const pageSealLabel = couponSealLabel(bestCouponSeal(activeCoupons));
 
   const filteredCoupons = useMemo(() => {
     return activeCoupons.filter(c => {
@@ -156,8 +158,8 @@ export default function StorePage() {
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
                       <h1 className="text-[22px] font-bold text-[#1a1a1a]">Cupom de Desconto {storeName}</h1>
-                      {activeCoupons.length > 0 && (
-                        <span className="bg-[#EAF3DE] text-[#2E7D32] text-[10px] font-bold px-[9px] py-0.5 rounded-[9px]">Verificado hoje</span>
+                      {pageSealLabel && (
+                        <span className="bg-[#EAF3DE] text-[#2E7D32] text-[10px] font-bold px-[9px] py-0.5 rounded-[9px]">{pageSealLabel}</span>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-3.5 text-xs text-[#888] mb-2.5">

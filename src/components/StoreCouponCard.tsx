@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
+import { couponSeal, couponSealLabel } from '@/lib/couponTrust';
 
 interface Props {
   coupon: Tables<'coupons'>;
@@ -24,7 +25,10 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
   const isCode = !!coupon.code;
   const expired = isExpiredProp || isExpired(coupon.expiry);
   
-  const isVerified = !expired && !!coupon.expiry;
+  const seal = couponSeal(coupon);
+  const sealLabel = couponSealLabel(seal);
+  // Selo "Verificado" só com validação de verdade (antes valia para qualquer cupom com data).
+  const isVerified = !expired && seal.kind === 'verificado';
   const isExpiring = coupon.expiry && !expired && (new Date(coupon.expiry).getTime() - new Date().getTime() < 48 * 60 * 60 * 1000);
   const usageCount = useMemo(() => {
     const hash = coupon.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
@@ -101,9 +105,11 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
             </div>
 
             <div className="coupon-meta flex flex-wrap items-center gap-x-3.5 gap-y-2 text-[11px] text-[#aaa]">
-              <span className="coupon-meta-item flex items-center gap-1 valid text-[#2E7D32] font-semibold">
-                ✓ Verificado hoje
-              </span>
+              {sealLabel && (
+                <span className="coupon-meta-item flex items-center gap-1 valid text-[#2E7D32] font-semibold">
+                  ✓ {sealLabel}
+                </span>
+              )}
               {isExpiring && (
                 <span className="coupon-meta-item flex items-center gap-1 text-[#E65100] font-bold">
                   ⏰ Vence em breve

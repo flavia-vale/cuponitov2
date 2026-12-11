@@ -103,6 +103,9 @@ export interface PrerenderCoupon {
   expiry_text: string | null;
   status: boolean | null;
   updated_at: string | null;
+  /** Selo do cupom (migration 20261211160000; ausentes antes dela). */
+  verified_at?: string | null;
+  last_seen_at?: string | null;
 }
 
 export interface PrerenderCategory {
@@ -235,14 +238,23 @@ function notExpired(): string {
 
 const COUPON_COLUMNS =
   'id,code,title,description,discount,link,store,store_id,category,expiry,expiry_text,status,updated_at';
+// Colunas do selo só existem depois da migration 20261211160000: pedir sem ela devolve 400 e a página
+// viraria 404. Por isso tenta com o selo e, se vier `null`, refaz sem (comportamento de antes).
+const COUPON_COLUMNS_WITH_SEAL = `${COUPON_COLUMNS},verified_at,last_seen_at`;
+
+async function queryCoupons(path: (columns: string) => string): Promise<PrerenderCoupon[]> {
+  const withSeal = await tryQuery<PrerenderCoupon>(path(COUPON_COLUMNS_WITH_SEAL));
+  return withSeal ?? query<PrerenderCoupon>(path(COUPON_COLUMNS));
+}
 
 export async function fetchStoreCoupons(store: PrerenderStore, limit = 40): Promise<PrerenderCoupon[]> {
   // `coupons.store_id` é o UUID da loja (`stores.id`), não o `stores.store_id` (ID da rede
   // de afiliados, ex.: "17729"): comparar com ele dava 400 e a loja saía sem cupom no HTML.
   const filters = [`store.eq.${store.name}`];
   if (store.id) filters.push(`store_id.eq.${store.id}`);
-  return query<PrerenderCoupon>(
-    `coupons?or=(${filters.map(f => encodeURIComponent(f)).join(',')})&status=is.true&${notExpired()}&select=${COUPON_COLUMNS}&order=updated_at.desc&limit=${limit}`
+  return queryCoupons(
+    columns =>
+      `coupons?or=(${filters.map(f => encodeURIComponent(f)).join(',')})&status=is.true&${notExpired()}&select=${columns}&order=updated_at.desc&limit=${limit}`
   );
 }
 
@@ -252,8 +264,9 @@ export async function fetchCategory(slug: string): Promise<PrerenderCategory | n
 }
 
 export async function fetchCategoryCoupons(categoryName: string, limit = 40): Promise<PrerenderCoupon[]> {
-  return query<PrerenderCoupon>(
-    `coupons?category=eq.${encodeURIComponent(categoryName)}&status=is.true&${notExpired()}&select=${COUPON_COLUMNS}&order=updated_at.desc&limit=${limit}`
+  return queryCoupons(
+    columns =>
+      `coupons?category=eq.${encodeURIComponent(categoryName)}&status=is.true&${notExpired()}&select=${columns}&order=updated_at.desc&limit=${limit}`
   );
 }
 
@@ -307,8 +320,9 @@ export async function fetchCategories(limit = 40): Promise<PrerenderCategory[]> 
 }
 
 export async function fetchTopCoupons(limit = 40): Promise<PrerenderCoupon[]> {
-  return query<PrerenderCoupon>(
-    `coupons?status=is.true&${notExpired()}&select=${COUPON_COLUMNS}&order=is_featured.desc&order=updated_at.desc&limit=${limit}`
+  return queryCoupons(
+    columns =>
+      `coupons?status=is.true&${notExpired()}&select=${columns}&order=is_featured.desc&order=updated_at.desc&limit=${limit}`
   );
 }
 
