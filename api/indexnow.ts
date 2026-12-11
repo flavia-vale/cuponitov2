@@ -1,24 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
+import { absolute, sendIndexNow } from './_indexnowSend.js'
+
 // IndexNow: avisa Bing (o índice que o ChatGPT consulta), Yandex e Seznam na
 // hora em que uma URL muda, em vez de esperar o próximo rastreamento.
 // A chave é pública por definição — fica servida como arquivo .txt na raiz do site.
-const DEFAULT_KEY = '268bc9e2cdb8e7c8c38f2e8040e819cf'
-const HOST = 'www.cuponito.com.br'
-const BASE_URL = `https://${HOST}`
-const ENDPOINT = 'https://api.indexnow.org/IndexNow'
 const MAX_URLS = 100
-
-function absolute(pathOrUrl: string): string | null {
-  try {
-    const url = new URL(pathOrUrl, BASE_URL)
-    // só aceita URL do próprio host: o IndexNow rejeita host de terceiro
-    if (url.host !== HOST) return null
-    return url.toString()
-  } catch {
-    return null
-  }
-}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -27,7 +14,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  const key = process.env.INDEXNOW_KEY || DEFAULT_KEY
   const body = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body) ?? {}
   const rawUrls: unknown = body.urls
 
@@ -44,16 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({
-        host: HOST,
-        key,
-        keyLocation: `${BASE_URL}/${key}.txt`,
-        urlList: urls,
-      }),
-    })
+    const response = await sendIndexNow(urls)
 
     res.status(response.ok ? 200 : 502).json({
       submitted: urls.length,

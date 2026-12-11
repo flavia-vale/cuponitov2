@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 import { useUpdateSettings } from '@/hooks/useSettings';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { pingIndexNow } from '@/lib/indexnow';
 import {
   useDeleteWhatsappGroupPage,
   useSaveWhatsappGroupPage,
@@ -237,6 +238,10 @@ export function AdminWhatsappGroupsTab() {
         },
       });
       toast({ title: editing ? 'Página atualizada!' : 'Página criada!' });
+      // Avisa o Bing da página publicada (falha em silêncio: é só descoberta).
+      if (form.is_published) {
+        void pingIndexNow([pagePath({ slug: form.slug.trim(), page_type: hasColumn('page_type') ? form.page_type : null })]);
+      }
       cancelEdit();
     } catch (error) {
       toast({ title: 'Erro', description: (error as Error).message, variant: 'destructive' });

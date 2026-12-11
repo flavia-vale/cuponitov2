@@ -1,5 +1,7 @@
 import { escapeHtml } from './markdown';
 import { FLAVIA_VALE_LINKEDIN } from '../src/lib/authors';
+import { organizationSameAs } from '../src/lib/organization';
+import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
 
 export const SITE_URL = 'https://www.cuponito.com.br';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
@@ -136,12 +138,26 @@ export function breadcrumb(items: Array<{ name: string; url: string }>) {
   };
 }
 
+// Perfis extras da marca (site_settings `social_profiles`), carregados pelo middleware antes de renderizar.
+let panelSocialProfiles: string[] = [];
+export function setSocialProfiles(urls: string[]): void {
+  panelSocialProfiles = urls;
+}
+export function getSocialProfiles(): string[] {
+  return panelSocialProfiles;
+}
+
+// Mesmos perfis de sempre do React (orgSchema): o canal do WhatsApp. `sameAs` é getter: lê os perfis
+// do painel na hora de serializar ou de espalhar o objeto (`...CUPONITO_ORGANIZATION`).
 export const CUPONITO_ORGANIZATION = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: 'Cuponito',
   url: `${SITE_URL}/`,
   logo: DEFAULT_OG_IMAGE,
+  get sameAs(): string[] {
+    return organizationSameAs(panelSocialProfiles, [DEFAULT_CHANNEL_URL]);
+  },
 };
 
 /**

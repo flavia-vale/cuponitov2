@@ -10,16 +10,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useBlogAuthors } from '@/hooks/useBlog';
 import { useWhatsappGroupInfo, useWhatsappGroupPages } from '@/hooks/useWhatsappGroupPages';
 import { useLatestGroupOffers } from '@/hooks/useLatestGroupOffers';
+import { useGroupOfferStats } from '@/hooks/useGroupOfferStats';
 import { useSettings } from '@/hooks/useSettings';
-import { formatOfferText, latestOffersByGroup, newestDate, offerWhen, type GroupOffer } from '@/lib/groupOfferFeed';
+import { formatOfferText, latestOffersByGroup, newestDate, offerStatsByGroup, offerWhen, type GroupOffer } from '@/lib/groupOfferFeed';
 import { trackEvent } from '@/lib/analytics';
 import { currentGclid } from '@/lib/adClickId';
 import { authorProfileUrl, isFlavia } from '@/lib/authors';
 import { buildJoinTrackingHref } from '@/lib/groupJoinTracking';
 import { SITE_URL } from '@/lib/seo';
 import {
+  applyOfferStats,
   buildDirectorySections,
   DIRECTORY_PATH,
+  DIRECTORY_SORT_NOTE,
   firstContentImage,
   isDirectoryPage,
   parseGroupFaq,
@@ -115,11 +118,16 @@ export default function DirectoryPage() {
   const { data: authors } = useBlogAuthors();
   const author = useMemo(() => authors?.find(item => isFlavia(item.name)) ?? null, [authors]);
   const page = useMemo(() => pages?.find(item => isDirectoryPage(item) && item.is_published), [pages]);
-  const sections = useMemo(() => buildDirectorySections(pages ?? [], globalInfo), [pages, globalInfo]);
   const faq = useMemo(() => parseGroupFaq(page?.faq), [page]);
   const gclid = currentGclid();
   const { data: latestRows } = useLatestGroupOffers();
+  const { data: statsRows } = useGroupOfferStats();
   const { data: settings } = useSettings();
+  // Volume medido e ordem por ofertas da semana: a mesma função do HTML do servidor.
+  const { sections, hasStats } = useMemo(() => {
+    const stats = offerStatsByGroup(pages ?? [], settings?.global_links?.whatsapp_group ?? null, statsRows ?? []);
+    return applyOfferStats(buildDirectorySections(pages ?? [], globalInfo), stats);
+  }, [pages, globalInfo, settings, statsRows]);
   const latestOffers = useMemo(
     () => latestOffersByGroup(pages ?? [], settings?.global_links?.whatsapp_group ?? null, latestRows ?? []),
     [pages, settings, latestRows]
@@ -212,6 +220,7 @@ export default function DirectoryPage() {
           {sections.map(section => (
             <section key={section.name} className="mb-10">
               <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">{section.name}</h2>
+              {hasStats && <p className="mb-4 text-sm text-muted-foreground">{DIRECTORY_SORT_NOTE}</p>}
               <div className="grid gap-4 md:grid-cols-2">
                 {section.groups.map(group => (
                   <GroupCard key={group.slug} group={group} gclid={gclid} latest={latestOffers[group.slug]} />

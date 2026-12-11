@@ -1,5 +1,6 @@
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
+import { organizationSameAs } from '../src/lib/organization';
 import { relatedPosts } from '../src/lib/relatedPosts';
 import { categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
 import {
@@ -8,6 +9,7 @@ import {
   FLAVIA_VALE_PERSON,
   SITE_URL,
   breadcrumb,
+  getSocialProfiles,
   formatDatePtBr,
   renderHead,
   type HeadMeta,
@@ -46,6 +48,9 @@ import {
   TRUST_POST_PATH,
   seasonCountdown,
   type DirectorySection,
+  type GroupOfferStats,
+  DIRECTORY_SORT_NOTE,
+  applyOfferStats,
   groupCtaTitle,
   groupFactsSentence,
   groupTopicsLabel,
@@ -63,6 +68,7 @@ import { FLAVIA_VALE_LINKEDIN, authorPersonSchema, authorProfileUrl } from '../s
 import { buildOfferClickHref } from '../src/lib/offerClickTracking';
 import { rowOfferTitle, validOldPrice, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { buildJoinTrackingHref } from '../src/lib/groupJoinTracking';
+import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
 import { ACHADINHOS_PATH, formatOfferText, newestDate, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
 
 export interface FeaturedPost {
@@ -754,6 +760,17 @@ export interface DirectoryContext {
   author: PrerenderAuthor | null;
   /** slug do grupo → última oferta dele (view group_offers_latest). Vazio = sem a linha. */
   latestOffers?: Record<string, GroupOffer>;
+  /** slug do grupo → ofertas dos 7 dias (view group_offer_stats). Vazio = página como antes. */
+  stats?: Record<string, GroupOfferStats>;
+  now?: Date;
+}
+
+/** "última oferta em 11/12" (dia em Brasília, UTC-3 fixo: sem Intl no Edge); sem oferta → ''. */
+function lastOfferDay(offer: GroupOffer | undefined): string {
+  const time = offer?.sentAt ? Date.parse(offer.sentAt) : NaN;
+  if (Number.isNaN(time)) return '';
+  const local = new Date(time - 3 * 3_600_000);
+  return `última oferta em ${String(local.getUTCDate()).padStart(2, '0')}/${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 /** "Última oferta: 14h05 · Bicicleta ergométrica por R$ 489,90" (mesmo texto do React). */
@@ -769,7 +786,9 @@ function latestOfferLine(offer: GroupOffer | undefined): string {
 export function renderDirectoryPage(page: WhatsappGroupPageData, context: DirectoryContext, links: ChromeLinks): RenderedPage {
   const canonical = `${SITE_URL}${DIRECTORY_PATH}`;
   const faq = parseGroupFaq(page.faq);
-  const groups = context.sections.flatMap(section => section.groups);
+  // Volume medido e ordem por ofertas da semana (mesma função do React); sem medição, igual a antes.
+  const { sections, hasStats } = applyOfferStats(context.sections, context.stats ?? {}, context.now);
+  const groups = sections.flatMap(section => section.groups);
   // A lista muda quando sai oferta nos grupos: "atualizado em" é a mais recente das duas datas.
   const updatedAt = newestDate(page.updated_at, ...Object.values(context.latestOffers ?? {}).map(offer => offer.sentAt));
 
@@ -810,7 +829,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
           '@type': 'ListItem',
           position: index + 1,
           name: group.name,
-          description: [group.topics, group.volume].filter(Boolean).join(' · '),
+          description: [group.topics, group.volume, lastOfferDay(context.latestOffers?.[group.slug])].filter(Boolean).join(' · '),
           url: group.pagePath ? `${SITE_URL}${group.pagePath}` : `${canonical}#${group.slug}`,
         })),
       },
@@ -832,7 +851,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
     ],
   };
 
-  const sectionsHtml = context.sections
+  const sectionsHtml = sections
     .map(section => {
       const cards = section.groups
         .map(group => {
@@ -853,7 +872,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
           </div>`;
         })
         .join('');
-      return `<h2>${escapeHtml(section.name)}</h2>${cards}`;
+      return `<h2>${escapeHtml(section.name)}</h2>${hasStats ? `<p>${DIRECTORY_SORT_NOTE}</p>` : ''}${cards}`;
     })
     .join('');
 
@@ -1075,7 +1094,7 @@ export function renderAboutPage(links: ChromeLinks): RenderedPage {
           'Cupons de desconto atualizados diariamente para Amazon, Shopee e Mercado Livre.',
         founder: { '@id': FLAVIA_VALE_PERSON['@id'] },
         email: contactEmail,
-        sameAs: ['https://espelhagrupos.com.br/quem-somos'],
+        sameAs: organizationSameAs(getSocialProfiles(), ['https://espelhagrupos.com.br/quem-somos', DEFAULT_CHANNEL_URL]),
       },
       FLAVIA_VALE_PERSON,
       {

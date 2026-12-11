@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import type { Coupon } from '@/hooks/useCoupons';
 import { SITE_URL, categoryHeading } from '@/lib/seo';
 import { DEFAULT_CHANNEL_URL } from '@/lib/whatsappGroup';
+import { useSettings } from '@/hooks/useSettings';
+import { organizationSameAs, socialProfileUrls } from '@/lib/organization';
 import { authorPersonSchema, FLAVIA_VALE_LINKEDIN, type AuthorProfile } from '@/lib/authors';
 
 function fallbackValidThrough() {
@@ -89,6 +91,9 @@ function breadcrumbBlogList() {
 
 // ── Schemas base ─────────────────────────────────────────────────────────────
 
+// Perfis extras da marca (painel). Definidos no início do hook, antes de montar os schemas.
+let panelSocialProfiles: string[] = [];
+
 function orgSchema(name = 'Cuponito', url = SITE_URL) {
   return {
     "@context": "https://schema.org",
@@ -98,7 +103,7 @@ function orgSchema(name = 'Cuponito', url = SITE_URL) {
     description: "Cupons de desconto atualizados diariamente para Amazon, Shopee e Mercado Livre.",
     logo: `${SITE_URL}/og-default.png`,
     // Canal do WhatsApp é perfil estável da marca; convite de grupo expira.
-    sameAs: [DEFAULT_CHANNEL_URL],
+    sameAs: organizationSameAs(panelSocialProfiles, [DEFAULT_CHANNEL_URL]),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
@@ -128,10 +133,10 @@ function aboutOrgSchema() {
     ...orgSchema(),
     founder: FLAVIA_VALE_PERSON,
     email: 'contato@cuponito.com.br',
-    sameAs: [
+    sameAs: organizationSameAs(panelSocialProfiles, [
       "https://espelhagrupos.com.br/quem-somos",
       DEFAULT_CHANNEL_URL,
-    ],
+    ]),
   };
 }
 
@@ -337,6 +342,10 @@ const DEFAULT_JSON_LD_ROUTE: JsonLdRoute = { type: 'generic' };
 
 export function useJsonLd(route?: JsonLdRoute | null): object[] {
   const safeRoute = route ?? DEFAULT_JSON_LD_ROUTE;
+  const { data: settings } = useSettings();
+  const profiles = socialProfileUrls(settings?.social_profiles);
+  const profilesKey = profiles.join('|');
+  panelSocialProfiles = profiles;
 
   return useMemo(() => {
     switch (safeRoute.type) {
@@ -406,5 +415,5 @@ export function useJsonLd(route?: JsonLdRoute | null): object[] {
       default:
         return [orgSchema()];
     }
-  }, [safeRoute]);
+  }, [safeRoute, profilesKey]);
 }

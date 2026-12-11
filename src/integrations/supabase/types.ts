@@ -1324,7 +1324,15 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      group_offer_stats: {
+        Row: {
+          feed_slug: string | null
+          first_sent_at: string | null
+          last_sent_at: string | null
+          offers_7d: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       increment_blog_views: { Args: { post_id: string }; Returns: undefined }

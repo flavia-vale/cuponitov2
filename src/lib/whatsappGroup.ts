@@ -111,6 +111,10 @@ export interface DirectoryGroup {
   pagePath: string | null;
   /** O grupo tem canal do Telegram com as mesmas ofertas. */
   hasTelegram: boolean;
+  /** `sort_order` da página: desempata a ordem quando há volume medido. */
+  sortOrder?: number;
+  /** Ofertas dos últimos 7 dias (view `group_offer_stats`); null/ausente = sem medição. */
+  offers7d?: number | null;
 }
 
 export interface DirectorySection {
@@ -142,10 +146,80 @@ export function buildDirectorySections(
         volume: groupVolumeFact(info) ?? '',
         pagePath: page.is_published === false ? null : pagePath(page),
         hasTelegram: Boolean(safeTelegramUrl(page.telegram_url)),
+        sortOrder: page.sort_order,
       };
       sections.set(section, [...(sections.get(section) ?? []), group]);
     });
   return [...sections.entries()].map(([name, groups]) => ({ name, groups }));
+}
+
+/** Linha da view `group_offer_stats` (migration 20261211170000), já ligada à página do grupo. */
+export interface GroupOfferStats {
+  offers_7d: number;
+  first_sent_at: string | null;
+  last_sent_at?: string | null;
+}
+
+/** Frase fixa sob o título de cada seção quando os grupos estão ordenados pela medição (React e HTML do servidor). */
+export const DIRECTORY_SORT_NOTE = 'Ordenados pelo número de ofertas da última semana.';
+
+const WEEK_MS = 7 * 86_400_000;
+
+/**
+ * "cerca de N ofertas por dia" pela média de 7 dias. Menos de 1 por dia → "cerca de N ofertas por
+ * semana" (N = ofertas dos 7 dias). Sem 7 dias completos de arquivo, ou sem oferta, ou sem medição → null.
+ */
+export function computedOfferVolume(stats: GroupOfferStats | null | undefined, now: Date = new Date()): string | null {
+  if (!stats || !(stats.offers_7d > 0) || !stats.first_sent_at) return null;
+  const first = Date.parse(stats.first_sent_at);
+  if (Number.isNaN(first) || now.getTime() - first < WEEK_MS) return null;
+  const perDay = stats.offers_7d / 7;
+  if (perDay < 1) return `cerca de ${stats.offers_7d} ${stats.offers_7d === 1 ? 'oferta' : 'ofertas'} por semana`;
+  const rounded = Math.round(perDay);
+  return `cerca de ${rounded} ${rounded === 1 ? 'oferta' : 'ofertas'} por dia`;
+}
+
+/** Volume exibido: o medido vence o digitado no painel; sem nenhum dos dois, null (nunca inventar número). */
+export function displayOfferVolume(computed: string | null | undefined, manual: string | null | undefined): string | null {
+  return computed?.trim() || manual?.trim() || null;
+}
+
+/** Ordem dos cartões dentro da seção: mais ofertas na semana primeiro (sem medição por último), empate por `sort_order`. */
+export function sortDirectoryGroups<T extends { offers7d: number | null; sortOrder: number }>(groups: T[]): T[] {
+  return [...groups].sort(
+    (a, b) => (b.offers7d ?? -1) - (a.offers7d ?? -1) || a.sortOrder - b.sortOrder
+  );
+}
+
+/**
+ * Aplica a medição de ofertas às seções do diretório: volume medido no lugar do digitado e ordem por
+ * ofertas da semana. Sem nenhuma medição devolve as seções como vieram (a página sai igual à de antes).
+ * Mesma função no React e no prerender.
+ */
+export function applyOfferStats(
+  sections: DirectorySection[],
+  statsBySlug: Record<string, GroupOfferStats>,
+  now: Date = new Date()
+): { sections: DirectorySection[]; hasStats: boolean } {
+  const hasStats = Object.keys(statsBySlug).length > 0;
+  if (!hasStats) return { sections, hasStats };
+  return {
+    hasStats,
+    sections: sections.map(section => ({
+      ...section,
+      groups: sortDirectoryGroups(
+        section.groups.map(group => {
+          const stats = statsBySlug[group.slug];
+          return {
+            ...group,
+            offers7d: stats ? stats.offers_7d : null,
+            sortOrder: group.sortOrder ?? 0,
+            volume: displayOfferVolume(computedOfferVolume(stats, now), group.volume) ?? '',
+          };
+        })
+      ),
+    })),
+  };
 }
 
 /** Valor do `site_settings` mesclado com o padrão: chave faltando não pode sumir da página. */
@@ -188,7 +262,7 @@ export const GROUP_TRUST_FACTS: ReadonlyArray<{ label: string; value: string }> 
 /**
  * O que os grupos do Cuponito NÃO fazem (confirmado pela Flávia em 15/11/2026;
  * docs/faz-nao-faz-grupo-rascunho-2026-11-15.md). Fonte única: páginas de grupo,
- * páginas de ofertas (React e HTML do servidor) e `public/llms.txt`, que o
+ * páginas de ofertas (React e HTML do servidor) e `public/llms-reserva.txt (e o /llms.txt gerado por api/llms.ts)`, que o
  * `npm run seo:entrega` confere frase por frase. Mudou aqui, muda no llms.txt.
  */
 export const GROUP_DOES_NOT: ReadonlyArray<string> = [

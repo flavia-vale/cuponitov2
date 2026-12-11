@@ -6,6 +6,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/llms.txt",
+      "destination": "/api/llms"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },
@@ -52,6 +56,13 @@
     },
     "api/sitemap.ts": {
       "maxDuration": 10
+    },
+    "api/indexnow-diario.ts": {
+      "maxDuration": 30
+    },
+    "api/llms.ts": {
+      "maxDuration": 10,
+      "includeFiles": "public/llms-reserva.txt"
     }
   },
   "headers": [
@@ -114,6 +125,12 @@
       "source": "/stores-2/:path*",
       "destination": "/lojas",
       "permanent": true
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/indexnow-diario",
+      "schedule": "40 9 * * *"
     }
   ]
 }
