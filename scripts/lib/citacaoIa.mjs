@@ -13,6 +13,12 @@ export const PERGUNTAS = Object.freeze([
   'tem grupo de presentes de Natal no WhatsApp?',
   'tem grupo de promoção de pet no WhatsApp?',
   'tem grupo de promoção de acessórios para carro / moto no WhatsApp?',
+  // 9 em diante: grupo só de cupons (pedido de 13/12/2026). Sempre no fim: o número da pergunta não muda nas rodadas antigas.
+  'qual o melhor grupo de cupons no WhatsApp?',
+  'tem grupo só de cupons de desconto no WhatsApp?',
+  'grupo de cupom da Shopee e do Mercado Livre no WhatsApp, qual entrar?',
+  'grupo de cupons no WhatsApp é confiável?',
+  'como entrar em grupo de cupons de desconto no WhatsApp ou Telegram?',
 ]);
 
 export const WAVESPEED_BASE_URL = 'https://llm.wavespeed.ai/v1';
