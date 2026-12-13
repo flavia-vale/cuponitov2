@@ -82,9 +82,59 @@ export function withAmazonTag(link: string, tag: string | null | undefined): str
   return url.toString();
 }
 
-/** Link que o clique abre: hoje só a Amazon é reescrita (as outras lojas creditam por link gerado). */
+/** Mercado Livre (link longo): a etiqueta da conta no `matt_word`. A vitrine `/social/<id>` e o link curto ficam como vieram. */
+export function withMercadoLivreId(link: string, id: string | null | undefined): string {
+  const clean = cleanId(id);
+  const url = parseUrl(link);
+  if (!clean || !url) return link;
+  const host = url.hostname.toLowerCase();
+  if (!(host.endsWith('mercadolivre.com.br') || host === 'mercadolivre.com' || host === 'www.mercadolivre.com')) return link;
+  if (/^\/(?:social|sec)\//.test(url.pathname)) return link;
+  if (url.searchParams.get('matt_word') === clean) return link;
+  url.searchParams.set('matt_word', clean);
+  return url.toString();
+}
+
+/** Shopee (link longo shopee.com.br): `utm_source=an_<id>` da conta. Link curto (s.shopee.com.br) esconde o ID e fica como veio. */
+export function withShopeeId(link: string, id: string | null | undefined): string {
+  const clean = cleanId(id).replace(/^an_/, '');
+  const url = parseUrl(link);
+  if (!clean || !url) return link;
+  const host = url.hostname.toLowerCase();
+  if (host !== 'shopee.com.br' && !host.endsWith('.shopee.com.br')) return link;
+  if (/^s\.shopee\.com\.br$/.test(host)) return link;
+  if (url.searchParams.get('utm_source') === `an_${clean}`) return link;
+  url.searchParams.set('utm_source', `an_${clean}`);
+  return url.toString();
+}
+
+/** Awin e Rakuten: troca o ID só quando o link já carrega um (não inventa parâmetro em link que não é de afiliado). */
+export function withNetworkIds(link: string, ids: AffiliateIds): string {
+  const url = parseUrl(link);
+  if (!url) return link;
+  const host = url.hostname.toLowerCase();
+  if (host.endsWith('awin1.com') && url.searchParams.has('awinaffid') && cleanId(ids.awin_publisher_id)) {
+    url.searchParams.set('awinaffid', cleanId(ids.awin_publisher_id));
+    return url.toString();
+  }
+  if (host.endsWith('linksynergy.com') && url.searchParams.has('id') && cleanId(ids.rakuten_id)) {
+    url.searchParams.set('id', cleanId(ids.rakuten_id));
+    return url.toString();
+  }
+  return link;
+}
+
+/**
+ * Link que o clique abre, com o ID da conta: Amazon (`tag`), Mercado Livre (`matt_word`), Shopee
+ * (`utm_source=an_`), Awin e Rakuten (só troca o ID que já está no link). Link curto de qualquer
+ * loja esconde o ID: segue como veio (o wabot converte esses na hora de postar).
+ */
 export function applyAffiliateIds(link: string, ids: AffiliateIds | null | undefined): string {
-  return ids ? withAmazonTag(link, ids.amazon_tag) : link;
+  if (!ids) return link;
+  return withNetworkIds(
+    withShopeeId(withMercadoLivreId(withAmazonTag(link, ids.amazon_tag), ids.mercadolivre_id), ids.shopee_id),
+    ids
+  );
 }
 
 export type AffiliateLinkCheck =
