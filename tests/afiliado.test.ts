@@ -62,3 +62,31 @@ test('cupom vencido: filtro aceita sem validade ou validade de agora em diante',
   const agora = new Date('2026-12-11T12:00:00.000Z');
   assert.equal(notExpiredFilter(agora), 'expiry.is.null,expiry.gte.2026-12-11T12:00:00.000Z');
 });
+
+test('Mercado Livre: põe ou troca o matt_word da conta; vitrine e link curto ficam como vieram', () => {
+  const semId = new URL(applyAffiliateIds('https://www.mercadolivre.com.br/cupons?x=1', ids));
+  assert.equal(semId.searchParams.get('matt_word'), '475630078');
+  assert.equal(semId.searchParams.get('x'), '1');
+  const deOutro = new URL(applyAffiliateIds('https://produto.mercadolivre.com.br/MLB-1?matt_word=outra', ids));
+  assert.equal(deOutro.searchParams.get('matt_word'), '475630078');
+  const vitrine = 'https://www.mercadolivre.com.br/social/475630078?matt_word=475630078&matt_tool=78189201';
+  assert.equal(applyAffiliateIds(vitrine, ids), vitrine);
+  assert.equal(applyAffiliateIds('https://meli.la/2ZLbRqT', ids), 'https://meli.la/2ZLbRqT');
+  assert.equal(applyAffiliateIds('https://mercadolivre.com.br.golpe.com/x', ids), 'https://mercadolivre.com.br.golpe.com/x');
+});
+
+test('Shopee: utm_source da conta no link longo; link curto fica como veio', () => {
+  const novo = new URL(applyAffiliateIds('https://shopee.com.br/cupom?utm_source=an_999', ids));
+  assert.equal(novo.searchParams.get('utm_source'), 'an_18361340860');
+  assert.equal(new URL(applyAffiliateIds('https://shopee.com.br/x', ids)).searchParams.get('utm_source'), 'an_18361340860');
+  assert.equal(applyAffiliateIds('https://s.shopee.com.br/AbC123', ids), 'https://s.shopee.com.br/AbC123');
+});
+
+test('Awin: troca o ID só em link que já tem awinaffid; Rakuten vazio não mexe', () => {
+  const awin = new URL(applyAffiliateIds('https://www.awin1.com/cread.php?awinmid=1&awinaffid=111', ids));
+  assert.equal(awin.searchParams.get('awinaffid'), '2701264');
+  const semAfiliado = 'https://www.awin1.com/cread.php?awinmid=1';
+  assert.equal(applyAffiliateIds(semAfiliado, ids), semAfiliado);
+  const rakuten = 'https://click.linksynergy.com/deeplink?id=XRwbMNfUDPA';
+  assert.equal(applyAffiliateIds(rakuten, ids), rakuten);
+});

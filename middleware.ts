@@ -599,8 +599,12 @@ async function verifyOfferLink(link: string, groupSlug: string | null): Promise<
  */
 async function handleOfferClick(url: URL, request: Request, context?: MiddlewareContext): Promise<Response> {
   const parsed = parseOfferClickQuery(url.searchParams, request.headers.get('user-agent'), request.headers.get('cookie'));
-  const verified = parsed.link ? await verifyOfferLink(parsed.link, parsed.group_slug) : null;
-  const destination = verified && parsed.link ? parsed.link : `${SITE_URL}${parsed.page_path ?? ACHADINHOS_PATH}`;
+  const [verified, affiliateIds] = await Promise.all([
+    parsed.link ? verifyOfferLink(parsed.link, parsed.group_slug) : Promise.resolve(null),
+    fetchAffiliateIds(),
+  ]);
+  // O ID da conta no link da oferta (cupom ou produto), como no clique do cupom do site. Falha ao ler os IDs: o link segue como saiu no grupo.
+  const destination = verified && parsed.link ? applyAffiliateIds(parsed.link, affiliateIds) : `${SITE_URL}${parsed.page_path ?? ACHADINHOS_PATH}`;
 
   if (verified && !isLikelyBot(request.headers.get('user-agent'), request.headers.get('accept-language'))) {
     const { link: _link, ...row } = parsed;
