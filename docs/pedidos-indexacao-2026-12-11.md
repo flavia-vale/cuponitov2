@@ -29,7 +29,7 @@
 - `/grupo-whatsapp/cupons`
 
 Motivo: a migration `20261209120000_black_friday_no_passado` já está em produção e as páginas ganharam título, meta e texto novos.
-Pendente: `/ofertas/tv`, `/ofertas/ps5` e `/ofertas/whey` ainda têm "Black Friday" no FAQ, na meta ou no texto; reenviar ao Google e ao Bing depois de corrigir.
+Pendente: `/ofertas/tv`, `/ofertas/ps5` e `/ofertas/whey` tinham "Black Friday" no FAQ, na meta ou no texto. A migration `20261213120000_black_friday_restos_tv_ps5_whey` corrige; depois de rodar no Supabase, reenviar as três ao Google e ao Bing.
 
 ## Ainda não pedidos (prioridade)
 3. `/ofertas/whey` (as outras 10 `/ofertas/` foram pedidas em 13/12)
