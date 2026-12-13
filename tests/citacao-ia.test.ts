@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PERGUNTAS, classificar, lerResposta, montarPedido } from '../scripts/lib/citacaoIa.mjs';
 
-test('rodada de IA: as 8 perguntas do plano de 22/11, nenhuma com a marca', () => {
-  assert.equal(PERGUNTAS.length, 8);
+test('rodada de IA: as perguntas do plano de 22/11 e do grupo de cupons, nenhuma com a marca', () => {
+  assert.equal(PERGUNTAS.length, 13);
   for (const p of PERGUNTAS) assert.doesNotMatch(p, /cuponito/i);
 });
 
