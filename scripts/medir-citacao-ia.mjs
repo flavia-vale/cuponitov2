@@ -3,6 +3,7 @@
 //   WAVESPEED_API_KEY=... node scripts/medir-citacao-ia.mjs --saida=citacao.csv --json=citacao.json
 //   --ia=ws-busca          só uma IA (padrão: ws-busca,ws-memoria)
 //   --so=3                 só a pergunta 3, para testar
+//   --de=9                 da pergunta 9 até a última
 //   --teto-usd=0.5         para sozinha se o gasto passar disso (padrão 0,50)
 //   --estimar              mostra o teto de gasto e não chama nada
 import { writeFileSync } from 'node:fs';
@@ -19,7 +20,8 @@ const motores = String(arg('ia', 'ws-busca,ws-memoria')).split(',').map((s) => s
 const desconhecido = motores.filter((m) => !MOTORES[m]);
 if (desconhecido.length) { console.error(`IA desconhecida: ${desconhecido.join(', ')}`); process.exit(2); }
 const so = Number(arg('so', 0));
-const perguntas = so ? [PERGUNTAS[so - 1]].filter(Boolean) : [...PERGUNTAS];
+const de = Number(arg('de', 0));
+const perguntas = so ? [PERGUNTAS[so - 1]].filter(Boolean) : de ? PERGUNTAS.slice(de - 1) : [...PERGUNTAS];
 const teto = Number(arg('teto-usd', 0.5)) || 0.5;
 
 if (process.argv.includes('--estimar')) {

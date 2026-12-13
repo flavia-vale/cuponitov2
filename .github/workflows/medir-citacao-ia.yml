@@ -47,6 +47,8 @@ jobs:
           fi
           so=$(sed -n 's/^so=//p' "$pedido" 2>/dev/null | head -1)
           so_arg=(); [ "${{ github.event_name }}" = "push" ] && [ -n "$so" ] && so_arg=("--so=$so")
+          de=$(sed -n 's/^de=//p' "$pedido" 2>/dev/null | head -1)
+          [ "${{ github.event_name }}" = "push" ] && [ -n "$de" ] && so_arg+=("--de=$de")
           hora="$(TZ=America/Sao_Paulo date +%Hh%M)"
           node scripts/medir-citacao-ia.mjs --ia="$IAS" "${so_arg[@]}" --saida="saida/citacao-ia-$dia-$hora.csv" --json="saida/citacao-ia-$dia-$hora.json"
       - name: Comparar com a rodada anterior
