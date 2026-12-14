@@ -1,6 +1,6 @@
 import { escapeHtml } from './markdown';
 import { FLAVIA_VALE_LINKEDIN } from '../src/lib/authors';
-import { organizationSameAs } from '../src/lib/organization';
+import { LEGAL_ORGANIZATION_FIELDS, organizationSameAs } from '../src/lib/organization';
 import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
 
 export const SITE_URL = 'https://www.cuponito.com.br';
@@ -155,6 +155,7 @@ export const CUPONITO_ORGANIZATION = {
   name: 'Cuponito',
   url: `${SITE_URL}/`,
   logo: DEFAULT_OG_IMAGE,
+  ...LEGAL_ORGANIZATION_FIELDS,
   get sameAs(): string[] {
     return organizationSameAs(panelSocialProfiles, [DEFAULT_CHANNEL_URL]);
   },

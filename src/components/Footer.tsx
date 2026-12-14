@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { LEGAL_LINE } from '@/lib/organization';
 
 const Footer = () => {
   const { data: storeBrands } = useStoreBrands();
@@ -68,6 +69,7 @@ const Footer = () => {
 
       <div className="mx-auto mt-6 max-w-[1100px] border-t border-[#333] pt-4 text-center text-[11px] text-[#666]">
         © {new Date().getFullYear()} Cuponito · Todos os direitos reservados · Os preços e condições podem variar sem aviso prévio
+        <p className="mt-1">{LEGAL_LINE}</p>
       </div>
     </footer>
   );

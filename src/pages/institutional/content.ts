@@ -1,3 +1,5 @@
+import { LEGAL_ENTITY } from '../../lib/organization';
+
 export const howItWorksSteps = [
   'Busque a loja onde você quer comprar',
   'Escolha o cupom ou a oferta que mais te interessa',
@@ -103,6 +105,10 @@ export const termsSections = [
     title: 'Links de afiliados',
     content:
       'Alguns links podem gerar comissão para o Cuponito quando uma compra é concluída, sem custo adicional para você. Essa comissão ajuda a manter a curadoria e atualização dos descontos.',
+  },
+  {
+    title: 'Quem mantém o Cuponito',
+    content: `O Cuponito é uma marca da ${LEGAL_ENTITY.razaoSocial}, CNPJ ${LEGAL_ENTITY.cnpj}, com sede em ${LEGAL_ENTITY.cidade}/${LEGAL_ENTITY.uf}.`,
   },
   {
     title: 'Contato',
