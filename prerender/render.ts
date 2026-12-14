@@ -1,6 +1,6 @@
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
-import { organizationSameAs } from '../src/lib/organization';
+import { LEGAL_LINE, organizationSameAs } from '../src/lib/organization';
 import { relatedPosts } from '../src/lib/relatedPosts';
 import { categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
 import {
@@ -136,6 +136,7 @@ function chrome(
           <a href="${SITE_URL}/termos-de-uso">Termos de uso</a>
           <a href="${SITE_URL}/fale-conosco">Fale conosco</a>
         </nav>
+        <p>${LEGAL_LINE}</p>
       </footer>
     </div>`;
 }

@@ -3,7 +3,7 @@ import type { Coupon } from '@/hooks/useCoupons';
 import { SITE_URL, categoryHeading } from '@/lib/seo';
 import { DEFAULT_CHANNEL_URL } from '@/lib/whatsappGroup';
 import { useSettings } from '@/hooks/useSettings';
-import { organizationSameAs, socialProfileUrls } from '@/lib/organization';
+import { LEGAL_ORGANIZATION_FIELDS, organizationSameAs, socialProfileUrls } from '@/lib/organization';
 import { authorPersonSchema, FLAVIA_VALE_LINKEDIN, type AuthorProfile } from '@/lib/authors';
 
 function fallbackValidThrough() {
@@ -102,6 +102,7 @@ function orgSchema(name = 'Cuponito', url = SITE_URL) {
     url,
     description: "Cupons de desconto atualizados diariamente para Amazon, Shopee e Mercado Livre.",
     logo: `${SITE_URL}/og-default.png`,
+    ...LEGAL_ORGANIZATION_FIELDS,
     // Canal do WhatsApp é perfil estável da marca; convite de grupo expira.
     sameAs: organizationSameAs(panelSocialProfiles, [DEFAULT_CHANNEL_URL]),
     contactPoint: {
