@@ -23,7 +23,7 @@ Espelha Grupos: origem parada, robô desconectado ou feed desligado.
 
 | Defeito | Regra | Correção |
 |---|---|---|
-| "Visitar loja" abria o site puro quando a loja não é Amazon, Mercado Livre ou Shopee: sem afiliado e sem medição | clique que não paga | usa o link de afiliado de uma oferta da loja, pelo `/ir` (origem `store_visit`) |
+| "Visitar loja" não passava pelo `/ir`: clique sem medição. Se um dia o painel tiver o site puro de uma loja da Awin ou Lomadee, também iria sem afiliado (hoje nenhuma tem) | R14 | sem link que renda comissão, usa o de uma oferta da loja, pelo `/ir` (origem `store_visit`) |
 | Botão "Aproveitar oferta" da página de loja com classe CSS quebrada (`py-3rounded-lg`): fino e sem borda | — | corrigido |
 | Onde não há área de transferência (navegador dentro de outro app), copiar dava erro **antes** de abrir a loja | R14 | `src/lib/clipboard.ts`: a loja abre sempre |
 | Card de destaque da home dizia "Copiar e ir para loja" e não copiava | R20 | copia; sem código, o botão é "Aproveitar oferta" |
@@ -56,7 +56,13 @@ Espelha Grupos: origem parada, robô desconectado ou feed desligado.
 O link de afiliado só abre com clique da pessoa, em botão que diz que vai à loja. Abrir sozinho ou escondido (cookie
 stuffing) é proibido pelos programas e pode custar a conta.
 
-## 5. Dados para a próxima decisão
+## 5. Links de afiliado (banco, 21/12)
+
+190 cupons ativos: 92 da Awin com o ID da conta, 93 da Lomadee e 2 da Shopee em link curto (não dá para ver o ID daqui),
+Amazon e Mercado Livre recebem o ID no clique. **Um não rende:** "LOMADEE10", da Loja Lomadee, vai direto para
+vinhosjolimont.com.br. Trocar pelo link da Lomadee ou apagar.
+
+## 6. Dados para a próxima decisão
 
 Em ordem: (1) comissão por grupo, 30 dias; (2) membros por grupo; (3) Captação e cliques em oferta, 30 dias;
 (4) Search Console e Bing, 28 dias. Para páginas de janeiro: Planejador e Trends de "ar condicionado", "ventilador",
