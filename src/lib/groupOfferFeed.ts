@@ -199,6 +199,10 @@ const DECOR_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}
 // "anúncio"/"#anúncio" que o grupo põe no fim: a página já avisa dos links de afiliado.
 const AD_TAG_RE = /\s*#an[uú]ncio\b|\s+an[uú]ncio\s*$/gi;
 const ANY_PRICE_RE = new RegExp(String.raw`R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?`);
+// Variável do modelo de mensagem que saiu sem preencher ("{cupom}"): não diz nada a quem lê.
+const PLACEHOLDER_RE = /\{[a-z_]{2,30}\}/gi;
+// Assinatura do grupo no fim da mensagem, inteira ou cortada pelo limite do feed ("Gosta do nosso gr…").
+const GROUP_SIGNATURE_RE = /\s*Gosta(?: do n[\s\S]*| d?o?…\s*|…\s*)$/i;
 // Cupom cortado no fim ("Cupom:…"): sem o código, não serve para nada.
 const CUT_COUPON_RE = /\s*(?:🎟️\s*)?cupom:?\s*…\s*$/i;
 // "R$ 1.100,00", "R$49" ou, depois de "De:"/"Por:", só "499,00" (grupos que não escrevem o R$).
@@ -234,6 +238,11 @@ export function tidyOfferCase(text: string): string {
 
 const clean = (value: string) => value.replace(/\s+/g, ' ').replace(/^[\s,;:.\-–—|]+|[\s,;:.\-–—|]+$/g, '').trim();
 
+/** Texto da oferta sem o que é da mensagem, e não do produto: aviso de anúncio, `{cupom}` vazio e assinatura do grupo. */
+export function cleanOfferText(raw: string): string {
+  return String(raw ?? '').replace(AD_TAG_RE, ' ').replace(PLACEHOLDER_RE, ' ').replace(GROUP_SIGNATURE_RE, '');
+}
+
 /**
  * Texto do grupo ("CORRE, PREÇÃO ✅ BIKE ERGOMÉTRICA De R$ 1.100,00 🔥POR R$ 489,90 no Pix🔥 Loja Oficial")
  * → { title: "Bike ergométrica", oldPrice: "R$ 1.100,00", price: "R$ 489,90", priceNote: "no Pix",
@@ -241,10 +250,11 @@ const clean = (value: string) => value.replace(/\s+/g, ' ').replace(/^[\s,;:.\-�
  * o texto guardado não muda.
  */
 export function formatOfferText(raw: string): OfferDisplay {
-  const base = String(raw ?? '').replace(AD_TAG_RE, ' ');
-  // O gancho ("CORRE, PREÇÃO NA…") vem antes do primeiro ✅; o produto, depois.
-  const check = base.indexOf('✅');
-  const body = (check > 0 && check < base.length - 10 ? base.slice(check + 1) : base).replace(DECOR_RE, ' ');
+  const base = cleanOfferText(raw);
+  // O gancho ("CORRE, PREÇÃO NA…") vem antes do primeiro ✅ (ou 🛍️, no outro modelo); o produto, depois.
+  const mark = /✅|🛍️?/u.exec(base);
+  const check = mark?.index ?? -1;
+  const body = (mark && check > 0 && check < base.length - 10 ? base.slice(check + mark[0].length) : base).replace(DECOR_RE, ' ');
   const plain = clean(body.replace(/\s+/g, ' ').replace(LINK_CALL_RE, ''));
   const newMatch = NEW_PRICE_RE.exec(plain);
   const oldMatch = OLD_PRICE_RE.exec(plain);

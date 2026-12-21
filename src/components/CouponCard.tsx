@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
-import { Copy, ExternalLink, CheckCircle2, Zap, Clock, Eye } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, Clock, Eye } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
 import { trackEvent } from '@/lib/analytics';
 import type { Tables } from '@/integrations/supabase/types';
 import type { StoreBrand } from '@/lib/storeBranding';
@@ -25,10 +25,6 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const sealLabel = couponSealLabel(couponSeal(coupon));
   const isExpiring = coupon.expiry && new Date(coupon.expiry).toDateString() === new Date().toDateString();
-  const usageCount = useMemo(() => {
-    const hash = coupon.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    return (hash % 451) + 50;
-  }, [coupon.id]);
 
   const maskCode = (code: string | null) => {
     if (!code) return '';
@@ -39,7 +35,7 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
   const copyAndGo = () => {
     if (coupon.code) {
       trackEvent('coupon_copy', { source: 'coupon_card', store: coupon.store });
-      navigator.clipboard.writeText(coupon.code);
+      copyText(coupon.code);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
     }
     trackEvent('coupon_click', { source: 'coupon_card', store: coupon.store });
@@ -108,11 +104,6 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
             >
               {coupon.code ? 'Copiar e ir para a loja' : 'Aproveitar oferta'}
             </button>
-            
-            <div className="flex items-center justify-center gap-2 text-[10px] font-medium text-text-gray/60">
-              <Zap size={10} className="text-accent fill-accent" />
-              <span>Usado {usageCount} vezes hoje</span>
-            </div>
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Check, Eye, Clock, ShieldCheck } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { cn, isExpired } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
 import type { Tables } from '@/integrations/supabase/types';
 import {
   Dialog,
@@ -30,10 +31,6 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
   // Selo "Verificado" só com validação de verdade (antes valia para qualquer cupom com data).
   const isVerified = !expired && seal.kind === 'verificado';
   const isExpiring = coupon.expiry && !expired && (new Date(coupon.expiry).getTime() - new Date().getTime() < 48 * 60 * 60 * 1000);
-  const usageCount = useMemo(() => {
-    const hash = coupon.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    return (hash % 1901) + 100;
-  }, [coupon.id]);
 
   const maskCode = (code: string | null) => {
     if (!code) return '';
@@ -43,7 +40,7 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
 
   const handleAction = () => {
     if (isCode) {
-      navigator.clipboard.writeText(coupon.code || '');
+      copyText(coupon.code || '');
       setCopied(true);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
       setTimeout(() => setCopied(false), 2000);
@@ -142,7 +139,7 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
             ) : (
               <button 
                 onClick={handleAction}
-                className="activate-btn w-full bg-[#FF4D00] hover:bg-[#D83C00] text-white font-bold py-3rounded-lg text-xs transition-all"
+                className="activate-btn w-full bg-[#FF4D00] hover:bg-[#D83C00] text-white font-bold py-3 rounded-lg text-xs transition-all"
               >
                 Aproveitar oferta ↗
               </button>

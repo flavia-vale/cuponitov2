@@ -65,6 +65,7 @@ import {
   type WhatsappGroupPageData,
 } from '../src/lib/whatsappGroup';
 import { FLAVIA_VALE_LINKEDIN, authorPersonSchema, authorProfileUrl } from '../src/lib/authors';
+import { buildCouponClickHref } from '../src/lib/couponClickTracking';
 import { buildOfferClickHref } from '../src/lib/offerClickTracking';
 import { rowOfferTitle, validOldPrice, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { buildJoinTrackingHref } from '../src/lib/groupJoinTracking';
@@ -248,7 +249,7 @@ export function renderBlogPost(
           ${post.excerpt ? `<p>${escapeHtml(post.excerpt)}</p>` : ''}
           ${post.cover_image ? `<img src="${escapeHtml(post.cover_image)}" alt="${escapeHtml(post.title)}" />` : ''}
           ${markdownToHtml(post.content || '', { demoteHeadings: 1 })}
-          ${groupCta ? groupCtaSection('Receba as ofertas no WhatsApp', groupCta) : ''}
+          ${groupCta ? groupCtaSection('Cupons em tempo real no WhatsApp', groupCta) : ''}
           ${authorBox(author)}
           ${
             related.length > 0
@@ -282,7 +283,11 @@ function sameText(a?: string | null, b?: string | null): boolean {
   return (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
 }
 
-function couponListItems(coupons: PrerenderCoupon[], withStore = false): string {
+/**
+ * Cada cupom sai com o link medido do /ir, como no React: sem ele, quem toca antes de o
+ * JavaScript carregar não tem onde clicar (nenhuma página de loja tinha link para a loja).
+ */
+function couponListItems(coupons: PrerenderCoupon[], click: { origin: string; pagePath: string }, withStore = false): string {
   return coupons
     .map(coupon => {
       // Muitos cupons vêm do feed com a descrição igual ao título e com
@@ -291,6 +296,7 @@ function couponListItems(coupons: PrerenderCoupon[], withStore = false): string 
       const expiry = coupon.expiry_text?.trim();
       // Mesmo selo do React (src/lib/couponTrust.ts): só o que o banco sabe, nunca um selo fixo.
       const seal = couponSealLabel(couponSeal(coupon));
+      const href = coupon.link ? buildCouponClickHref({ couponId: coupon.id, ...click }) : null;
       const parts = [
         `<strong>${escapeHtml(coupon.title)}</strong>`,
         withStore && coupon.store ? `<span>${escapeHtml(coupon.store)}</span>` : '',
@@ -307,6 +313,7 @@ function couponListItems(coupons: PrerenderCoupon[], withStore = false): string 
             : `<span>${escapeHtml(expiry)}</span>`
           : '',
         seal ? `<span>${escapeHtml(seal)}</span>` : '',
+        href ? `<a href="${escapeHtml(href)}" rel="sponsored nofollow noopener">Aproveitar oferta</a>` : '',
       ].filter(Boolean);
       return `<li>${parts.join(' — ')}</li>`;
     })
@@ -419,7 +426,7 @@ export function renderStorePage(
           ${groupCta ? groupCtaSection(`Receba os cupons da ${store.name} no WhatsApp`, groupCta) : ''}
           ${
             coupons.length > 0
-              ? `<h2>Cupons ${escapeHtml(store.name)} ativos</h2><ul>${couponListItems(coupons)}</ul>`
+              ? `<h2>Cupons ${escapeHtml(store.name)} ativos</h2><ul>${couponListItems(coupons, { origin: 'html_store', pagePath: `/desconto/${store.slug}` })}</ul>`
               : `<p>Não há cupons ativos da ${escapeHtml(store.name)} neste momento. Veja <a href="${SITE_URL}/cupons">todos os cupons</a> ou <a href="${SITE_URL}/lojas">as outras lojas</a>.</p>`
           }
         </article>
@@ -678,7 +685,7 @@ export function renderOffersPage(
               itemListElement: offers.map((offer, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
-                name: offer.text,
+                name: formatOfferText(offer.text).title,
                 url: offer.link,
               })),
             },
@@ -960,7 +967,7 @@ export function renderAchadinhosPage(context: AchadinhosContext, links: ChromeLi
               itemListElement: offers.map((offer, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
-                name: offer.text,
+                name: formatOfferText(offer.text).title,
                 url: offer.link,
               })),
             },
@@ -1051,7 +1058,7 @@ export function renderCategoryPage(
           ${groupCta ? groupCtaSection('Receba cupons e achadinhos no WhatsApp', groupCta) : ''}
           ${
             coupons.length > 0
-              ? `<ul>${couponListItems(coupons)}</ul>`
+              ? `<ul>${couponListItems(coupons, { origin: 'html_category', pagePath: `/categoria/${category.slug}` })}</ul>`
               : `<p>Nenhum cupom ativo nesta categoria agora. Veja <a href="${SITE_URL}/cupons">todos os cupons</a>.</p>`
           }
         </article>
@@ -1383,7 +1390,7 @@ export function renderHomePage(data: HomeData): RenderedPage {
         ${groupLinks.length ? `<section><h2>Grupos de promoção no WhatsApp</h2><ul>${groupLinks}</ul></section>` : ''}
         ${
           data.coupons.length > 0
-            ? `<h2>Cupons em destaque</h2><ul>${couponListItems(data.coupons.slice(0, 12), true)}</ul>
+            ? `<h2>Cupons em destaque</h2><ul>${couponListItems(data.coupons.slice(0, 12), { origin: 'html_home', pagePath: '/' }, true)}</ul>
                <p><a href="${SITE_URL}/cupons">Ver todos os cupons</a></p>`
             : ''
         }
@@ -1462,7 +1469,7 @@ export function renderCouponsPage(
         <h1>Todos os cupons de desconto</h1>
         <p>${escapeHtml(description)}</p>
         ${updated ? `<p>Atualizado em <time datetime="${escapeHtml(updated)}">${formatDatePtBr(updated)}</time></p>` : ''}
-        ${coupons.length > 0 ? `<ul>${couponListItems(coupons, true)}</ul>` : '<p>Nenhum cupom ativo neste momento.</p>'}
+        ${coupons.length > 0 ? `<ul>${couponListItems(coupons, { origin: 'html_coupons', pagePath: '/cupons' }, true)}</ul>` : '<p>Nenhum cupom ativo neste momento.</p>'}
         ${categories.length > 0 ? `<h2>Por categoria</h2><ul>${categoryListItems(categories)}</ul>` : ''}
       </main>`,
     [

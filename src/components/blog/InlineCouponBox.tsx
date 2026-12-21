@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Copy, Check, ExternalLink } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
 
 export interface InlineCouponConfig {
   code?: string;
@@ -36,7 +37,7 @@ export function InlineCouponBox({ config }: Props) {
 
   const handleCopy = () => {
     if (code) {
-      navigator.clipboard.writeText(code);
+      copyText(code);
       setCopied(true);
       toast({ title: 'Código copiado!', description: 'Cole no carrinho para economizar.' });
       setTimeout(() => setCopied(false), 2500);

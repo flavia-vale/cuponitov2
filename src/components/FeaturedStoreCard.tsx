@@ -2,6 +2,8 @@ import StoreIcon from './StoreIcon';
 import type { Coupon } from '@/hooks/useCoupons';
 import type { StoreBrand } from '@/lib/storeBranding';
 import { trackEvent } from '@/lib/analytics';
+import { copyText } from '@/lib/clipboard';
+import { toast } from '@/hooks/use-toast';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
 
 interface FeaturedStoreCardProps {
@@ -13,6 +15,10 @@ const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
   const brandColor = storeBrand?.brand_color || '#94a3b8';
 
   const handleOpen = () => {
+    if (coupon.code) {
+      copyText(coupon.code);
+      toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
+    }
     trackEvent('coupon_click', { source: 'featured_store_card', store: coupon.store });
     window.open(couponOutboundHref(coupon, 'featured_store_card', window.location.pathname), '_blank', 'noopener');
   };
@@ -48,7 +54,7 @@ const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
       <button 
         className="mt-auto h-12 w-full rounded-2xl border-2 border-border font-bold text-foreground transition-all hover:bg-muted active:scale-[0.98]"
       >
-        Copiar e ir para loja
+        {coupon.code ? 'Copiar e ir para loja' : 'Aproveitar oferta'}
       </button>
     </div>
   );

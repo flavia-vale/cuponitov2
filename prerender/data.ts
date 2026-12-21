@@ -37,8 +37,33 @@ function credentials() {
 // (e, se ela veio de um redirect, o Search Console marca "Erro de redirecionamento").
 const QUERY_TIMEOUT_MS = 5000;
 
+// A resposta do middleware não passa pelo cache da Vercel: sem isto, cada visita refaz todas as
+// leituras. Guarda o texto por 1 minuto na memória do Edge (o JSON é refeito a cada leitura, então
+// ninguém altera a cópia guardada). Falha e resposta vazia nunca são guardadas.
+const READ_CACHE_MS = 60_000;
+const READ_CACHE_MAX = 300;
+const readCache = new Map<string, { body: string; until: number }>();
+
+function cachedRead(key: string): string | null {
+  const hit = readCache.get(key);
+  if (!hit) return null;
+  if (hit.until > Date.now()) return hit.body;
+  readCache.delete(key);
+  return null;
+}
+
+function rememberRead(key: string, body: string): void {
+  if (readCache.size >= READ_CACHE_MAX) {
+    const oldest = readCache.keys().next().value;
+    if (oldest !== undefined) readCache.delete(oldest);
+  }
+  readCache.set(key, { body, until: Date.now() + READ_CACHE_MS });
+}
+
 /** `null` = a requisição falhou; `[]` = respondeu, sem registros. */
 async function tryQuery<T>(path: string): Promise<T[] | null> {
+  const cached = cachedRead(path);
+  if (cached) return JSON.parse(cached) as T[];
   const { url, key } = credentials();
   try {
     const response = await fetch(`${url}/rest/v1/${path}`, {
@@ -50,8 +75,11 @@ async function tryQuery<T>(path: string): Promise<T[] | null> {
       signal: AbortSignal.timeout(QUERY_TIMEOUT_MS),
     });
     if (!response.ok) return null;
-    const rows = (await response.json()) as T[];
-    return Array.isArray(rows) ? rows : [];
+    const body = await response.text();
+    const rows = JSON.parse(body) as T[];
+    if (!Array.isArray(rows)) return [];
+    if (rows.length > 0) rememberRead(path, body);
+    return rows;
   } catch {
     return null;
   }
@@ -597,7 +625,8 @@ export async function recordOfferClick(row: OfferClickRow): Promise<boolean> {
  */
 export async function fetchArchivedOffers(feedSlug: string | null, terms: string[], limit = 40): Promise<GroupOffer[]> {
   if (!feedSlug) return [];
-  const since = new Date(Date.now() - OFFER_MAX_AGE_DAYS * 86_400_000).toISOString();
+  // Arredondado para a hora: com os milissegundos, cada visita seria uma leitura diferente e nunca viria da memória.
+  const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - OFFER_MAX_AGE_DAYS * 86_400_000).toISOString();
   const patterns = terms.map(archiveTermPattern).filter((p): p is string => Boolean(p));
   const filter = patterns.length ? `&or=(${patterns.map(p => `text_norm.ilike.${encodeURIComponent(p)}`).join(',')})` : '';
   const query = (columns: string) =>
@@ -617,13 +646,18 @@ export async function fetchArchivedOffers(feedSlug: string | null, terms: string
 export async function fetchGroupOffers(joinUrl: string | null): Promise<GroupOffer[]> {
   const feedUrl = offerFeedUrl(joinUrl);
   if (!feedUrl) return [];
+  const cached = cachedRead(feedUrl);
+  if (cached) return parseGroupOffers(JSON.parse(cached));
   try {
     const response = await fetch(feedUrl, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(OFFER_FEED_TIMEOUT_MS),
     });
     if (!response.ok) return [];
-    return parseGroupOffers(await response.json());
+    const body = await response.text();
+    const offers = parseGroupOffers(JSON.parse(body));
+    if (offers.length > 0) rememberRead(feedUrl, body);
+    return offers;
   } catch {
     return [];
   }

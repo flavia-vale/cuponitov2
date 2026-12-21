@@ -303,18 +303,15 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
       fetchAuthor(post.author_id),
       groupSlug ? fetchJoinPage(groupSlug) : Promise.resolve(null),
       groupSlug ? fetchGroupPage(groupSlug) : Promise.resolve(null),
-      groupSlug ? fetchGroupSettings() : Promise.resolve(null),
+      fetchGroupSettings(),
     ]);
-    // Post com grupo de nicho: botão desse grupo no fim do artigo, como no React.
-    const groupCta =
-      joinPage && groupSettings
-        ? {
-            page: joinPage,
-            joinUrl: buildJoinTrackingHref({ origin: 'html_blog_post', groupSlug: joinPage.slug, pagePath: `/blog/${post.slug}` }),
-            info: groupInfoForPage(groupSettings.info, joinPage),
-            learnMoreUrl: publishedPage ? pagePath(publishedPage) : groupPagePath(GROUP_HUB_SLUG),
-          }
-        : undefined;
+    // Botão no fim de todo post, como no React: o grupo do post ou, sem ele, o grupo geral.
+    const groupCta = {
+      page: joinPage,
+      joinUrl: buildJoinTrackingHref({ origin: 'html_blog_post', groupSlug: joinPage?.slug, pagePath: `/blog/${post.slug}` }),
+      info: groupInfoForPage(groupSettings.info, joinPage),
+      learnMoreUrl: publishedPage ? pagePath(publishedPage) : groupPagePath(GROUP_HUB_SLUG),
+    };
     return renderBlogPost(post, author, { stores, posts }, groupCta, allPosts);
   }
 
@@ -691,8 +688,7 @@ export default async function middleware(request: Request, context?: MiddlewareC
   }
 
   try {
-    const page = await renderRoute(pathname);
-    const shell = await loadShell(request.url);
+    const [page, shell] = await Promise.all([renderRoute(pathname), loadShell(request.url)]);
     // Sem casca não há como injetar: deixa o SPA responder como antes.
     if (!shell) return undefined;
 

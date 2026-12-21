@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
 import { trackEvent } from '@/lib/analytics';
 import type { Coupon } from '@/hooks/useCoupons';
 import type { StoreBrand } from '@/lib/storeBranding';
@@ -21,7 +22,7 @@ const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
     if (e) e.stopPropagation();
     if (coupon.code) {
       trackEvent('coupon_copy', { source: 'popular_coupon_item', store: coupon.store });
-      navigator.clipboard.writeText(coupon.code);
+      copyText(coupon.code);
       setCopied(true);
       toast({ title: 'Código copiado!', description: 'Use no carrinho para economizar.' });
       setTimeout(() => setCopied(false), 2000);

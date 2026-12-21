@@ -7,7 +7,8 @@ import FeaturedGuidesLinks from '@/components/blog/FeaturedGuidesLinks';
 import { useStoreCoupons } from '@/hooks/useStoreCoupons';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
 import { useAffiliateIds } from '@/hooks/useAffiliateIds';
-import { applyAffiliateIds } from '@/lib/affiliateIds';
+import { affiliateStoreUrl } from '@/lib/affiliateIds';
+import { couponOutboundHref } from '@/lib/couponClickTracking';
 import SEOHead from '@/components/SEOHead';
 import StoreCouponCard from '@/components/StoreCouponCard';
 import Footer from '@/components/Footer';
@@ -104,9 +105,13 @@ export default function StorePage() {
   }, [activeCoupons, filter]);
 
   const handleVisit = () => {
-    // Amazon: a tag da conta (painel) no lugar de qualquer outra, como no /ir.
-    const link = applyAffiliateIds(storeBrand?.website_url || storeCoupons[0]?.link || '/', affiliateIds ?? null);
-    window.open(link, '_blank', 'nofollow sponsored noopener noreferrer');
+    // Site da loja só se o link render comissão (Amazon, Mercado Livre, Shopee levam o ID da conta);
+    // senão, o link de afiliado de uma oferta da loja, medido pelo /ir. Sem nenhum dos dois, o site puro.
+    const coupon = storeCoupons.find(c => c.link && !c.code) ?? storeCoupons.find(c => c.link);
+    const link =
+      affiliateStoreUrl(storeBrand?.website_url, affiliateIds) ??
+      (coupon ? couponOutboundHref(coupon, 'store_visit', window.location.pathname) : storeBrand?.website_url || '/');
+    window.open(link, '_blank', 'noopener');
   };
 
   const isLoading = couponsLoading || storesLoading;
