@@ -10,6 +10,9 @@ import { useAffiliateIds } from '@/hooks/useAffiliateIds';
 import { affiliateStoreUrl } from '@/lib/affiliateIds';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
 import SEOHead from '@/components/SEOHead';
+import GroupOfferList from '@/components/GroupOfferList';
+import { useStoreOffers } from '@/hooks/useGroupOffers';
+import { storeOffersHeading } from '@/lib/storeOffers';
 import StoreCouponCard from '@/components/StoreCouponCard';
 import Footer from '@/components/Footer';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -62,6 +65,7 @@ export default function StorePage() {
   const { data: groupPages } = useWhatsappGroupPages();
   const { data: categories } = useCouponCategories();
   const groupInfo = useWhatsappGroupInfo();
+  const { data: storeOffers = [] } = useStoreOffers(storeBrand?.slug);
 
   const storeCoupons = useMemo(() => storeCouponsData ?? [], [storeCouponsData]);
 
@@ -223,6 +227,13 @@ export default function StorePage() {
                 >
                   Ver mais cupons ({filteredCoupons.length - visibleCount})
                 </button>
+              )}
+
+              {storeOffers.length > 0 && (
+                <section className="space-y-3 pt-2">
+                  <h2 className="text-lg font-bold text-[#1a1a1a]">{storeOffersHeading(storeName)}</h2>
+                  <GroupOfferList offers={storeOffers} origin="store_offer" />
+                </section>
               )}
 
               <Suspense fallback={null}>

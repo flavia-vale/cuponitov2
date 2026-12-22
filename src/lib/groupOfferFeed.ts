@@ -236,6 +236,11 @@ export function tidyOfferCase(text: string): string {
   }).replace(/([.!?]\s+)([a-zà-ÿ])/g, (_m, sep: string, ch: string) => sep + ch.toLocaleUpperCase('pt-BR'));
 }
 
+const priceValue = (value: string) => Number(value.replace(/[^\d,]/g, '').replace(',', '.'));
+/** "De R$ 23.490,00 por R$ 23,49" é erro da mensagem: mostrar o "de" anunciaria um desconto que não existe. */
+const believableOldPrice = (oldPrice: string, price: string) =>
+  priceValue(oldPrice) > priceValue(price) && priceValue(oldPrice) <= priceValue(price) * 20;
+
 const clean = (value: string) => value.replace(/\s+/g, ' ').replace(/^[\s,;:.\-–—|]+|[\s,;:.\-–—|]+$/g, '').trim();
 
 /** Texto da oferta sem o que é da mensagem, e não do produto: aviso de anúncio, `{cupom}` vazio e assinatura do grupo. */
@@ -285,7 +290,7 @@ export function formatOfferText(raw: string): OfferDisplay {
   const note = clean(newMatch[2] ?? '');
   return {
     title,
-    oldPrice: oldMatch && oldMatch.index < newMatch.index ? asReais(oldMatch[1]) : null,
+    oldPrice: oldMatch && oldMatch.index < newMatch.index && believableOldPrice(oldMatch[1], newMatch[1]) ? asReais(oldMatch[1]) : null,
     price: asReais(newMatch[1]),
     priceNote: note ? tidyOfferCase(note).replace(/^No pix$/i, 'no Pix').replace(/^À vista$/i, 'à vista') : null,
     details: details || null,

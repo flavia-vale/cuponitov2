@@ -2,6 +2,7 @@
 // A URL e a chave anônima são as mesmas que o navegador já usa (estão no
 // bundle do cliente), então servem de fallback quando o env não está setado.
 
+import { pickStoreOffers, STORE_OFFER_MAX_AGE_DAYS } from '../src/lib/storeOffers';
 import {
   mergeGroupInfo,
   type WhatsappGroupInfo,
@@ -60,6 +61,12 @@ function rememberRead(key: string, body: string): void {
   readCache.set(key, { body, until: Date.now() + READ_CACHE_MS });
 }
 
+let failures = 0;
+/** Leituras do banco que falharam até agora: se o número mudou, a página saiu incompleta. */
+export function readFailures(): number {
+  return failures;
+}
+
 /** `null` = a requisição falhou; `[]` = respondeu, sem registros. */
 async function tryQuery<T>(path: string): Promise<T[] | null> {
   const cached = cachedRead(path);
@@ -74,13 +81,18 @@ async function tryQuery<T>(path: string): Promise<T[] | null> {
       },
       signal: AbortSignal.timeout(QUERY_TIMEOUT_MS),
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      // 400/404 = coluna ou tabela ainda não migrada: quem chama já tem a alternativa.
+      if (response.status !== 400 && response.status !== 404) failures += 1;
+      return null;
+    }
     const body = await response.text();
     const rows = JSON.parse(body) as T[];
     if (!Array.isArray(rows)) return [];
     if (rows.length > 0) rememberRead(path, body);
     return rows;
   } catch {
+    failures += 1;
     return null;
   }
 }
@@ -629,14 +641,23 @@ export async function fetchArchivedOffers(feedSlug: string | null, terms: string
   const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - OFFER_MAX_AGE_DAYS * 86_400_000).toISOString();
   const patterns = terms.map(archiveTermPattern).filter((p): p is string => Boolean(p));
   const filter = patterns.length ? `&or=(${patterns.map(p => `text_norm.ilike.${encodeURIComponent(p)}`).join(',')})` : '';
-  const query = (columns: string) =>
-    `group_offers?feed_slug=eq.${encodeURIComponent(feedSlug)}&sent_at=gte.${encodeURIComponent(since)}${filter}` +
-    `&select=${columns}&order=sent_at.desc&limit=${limit}`;
+  return readArchive(`feed_slug=eq.${encodeURIComponent(feedSlug)}&sent_at=gte.${encodeURIComponent(since)}${filter}`, limit);
+}
+
+/** Ofertas recentes de uma loja (`amazon`, `shopee`…) em todos os grupos. Falha = vazio. */
+export async function fetchStoreOffers(feedStore: string | null): Promise<GroupOffer[]> {
+  if (!feedStore) return [];
+  const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - STORE_OFFER_MAX_AGE_DAYS * 86_400_000).toISOString();
+  return pickStoreOffers(await readArchive(`store=eq.${encodeURIComponent(feedStore)}&sent_at=gte.${encodeURIComponent(since)}`, 60));
+}
+
+async function readArchive(filter: string, limit: number): Promise<GroupOffer[]> {
+  const path = (columns: string) => `group_offers?${filter}&select=${columns}&order=sent_at.desc&limit=${limit}`;
   // `image_url` entrou em 22/11 (migration 20261122180000): sem a coluna ainda, lê sem a foto.
   const rows =
     (await tryQuery<{ text: string; link: string; store: string | null; sent_at: string | null; image_url?: string | null }>(
-      query('text,link,store,sent_at,image_url')
-    )) ?? (await tryQuery<{ text: string; link: string; store: string | null; sent_at: string | null }>(query('text,link,store,sent_at')));
+      path('text,link,store,sent_at,image_url')
+    )) ?? (await tryQuery<{ text: string; link: string; store: string | null; sent_at: string | null }>(path('text,link,store,sent_at')));
   return parseGroupOffers(
     { items: (rows ?? []).map(row => ({ text: row.text, link: row.link, store: row.store, sentAt: row.sent_at, image: 'image_url' in row ? row.image_url : null })) },
     limit

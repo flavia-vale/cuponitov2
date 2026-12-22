@@ -1,3 +1,4 @@
+import { storeOffersHeading } from '../src/lib/storeOffers';
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
 import { LEGAL_LINE, organizationSameAs } from '../src/lib/organization';
@@ -370,7 +371,9 @@ export function renderStorePage(
   links: ChromeLinks,
   groupCta?: StoreGroupCta,
   /** Slug da loja principal quando esta é duplicata (UUID no slug) e a principal existe. */
-  canonicalSlug?: string
+  canonicalSlug?: string,
+  /** Ofertas da loja que saíram nos grupos (vazio = bloco não aparece). */
+  offers: GroupOffer[] = []
 ): RenderedPage {
   const canonical = `${SITE_URL}/desconto/${canonicalSlug ?? store.slug}`;
   const description = storeMetaDescription(store);
@@ -428,6 +431,11 @@ export function renderStorePage(
             coupons.length > 0
               ? `<h2>Cupons ${escapeHtml(store.name)} ativos</h2><ul>${couponListItems(coupons, { origin: 'html_store', pagePath: `/desconto/${store.slug}` })}</ul>`
               : `<p>Não há cupons ativos da ${escapeHtml(store.name)} neste momento. Veja <a href="${SITE_URL}/cupons">todos os cupons</a> ou <a href="${SITE_URL}/lojas">as outras lojas</a>.</p>`
+          }
+          ${
+            offers.length > 0
+              ? `<h2>${escapeHtml(storeOffersHeading(store.name))}</h2><ul>${offerListItems(offers, { groupSlug: null, origin: 'html_store_offer', pagePath: `/desconto/${store.slug}` })}</ul>`
+              : ''
           }
         </article>
       </main>`,
