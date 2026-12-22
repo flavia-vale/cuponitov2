@@ -7,6 +7,10 @@ Régua: `bemcitado/docs/padrao-v2.md`. Medido em produção em 21/12: as 141 URL
 
 ## 1. Urgente: grupos sem oferta
 
+> **Correção (22/12):** a Flávia confirmou que os grupos estão ativos no WhatsApp. O que está vazio é a lista que o Link
+> Inteligente entrega ao site: Eletrodomésticos, Auto e Moto e Pet respondem 200 sem itens; `262/cupons` responde 404.
+> A lista só traz envios com sucesso das últimas 36 h para grupos ligados ao link. Causa em apuração no Espelha Grupos.
+
 Feed público de cada grupo em 21/12, 19h55 (Brasília):
 
 | Grupo | Ofertas no feed | Páginas afetadas |
@@ -37,7 +41,7 @@ Espelha Grupos: origem parada, robô desconectado ou feed desligado.
 
 ## 3. Falta a Flávia fazer
 
-1. Religar os grupos da seção 1.
+1. Descobrir por que as ofertas dos grupos da seção 1 não chegam ao site.
 2. Rodar no SQL Editor, nesta ordem: `20261123120000` (post do Dia das Mães, ainda no ar), `20261211130000`
    (ainda aparece "Netshoes WL" em 104 páginas) e `20261221120000` (data dos posts).
 3. No Espelha Grupos: o modelo de mensagem manda `{cupom}` sem preencher. O site agora esconde; conferir se aparece no WhatsApp.
