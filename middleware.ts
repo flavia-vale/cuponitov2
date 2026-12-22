@@ -31,6 +31,7 @@ import { applyAffiliateIds } from './src/lib/affiliateIds';
 import { HOME_OFFERS_PATH } from './src/lib/homeOfferRows';
 import { SITE_URL } from './prerender/html';
 import { buildPage, homeOfferRows, movedPermanently, offersForPage, safeDecode, temporarilyUnavailable } from './prerender/page';
+import { PAGE_FAILED_HEADER, pageFunctionUrl } from './prerender/pageFunction';
 import { isOffersPage, resolveJoinDestination, resolveJoinUrl } from './src/lib/whatsappGroup';
 import {
   isLikelyBot,
@@ -195,6 +196,39 @@ function offersJson(items: GroupOffer[]): Response {
   });
 }
 
+/** Mais que isto, a função travou: o middleware monta a página ele mesmo. */
+const PAGE_FUNCTION_TIMEOUT_MS = 5000;
+
+/**
+ * A página pela função api/pagina.ts, que fica no cache da Vercel (a resposta do middleware não
+ * fica: antes, cada visita refazia as leituras do banco). `null` = a função não respondeu o que
+ * se espera dela; `failed` = respondeu que o banco está fora, e tentar de novo aqui só demoraria.
+ */
+async function cachedPage(pathname: string, requestUrl: string): Promise<Response | 'failed' | null> {
+  try {
+    const response = await fetch(pageFunctionUrl(pathname, requestUrl), {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(PAGE_FUNCTION_TIMEOUT_MS),
+    });
+    if (response.headers.get(PAGE_FAILED_HEADER)) return 'failed';
+    if (response.headers.get('X-Prerendered') !== 'true') return null;
+    const location = response.headers.get('Location');
+    if (location) return movedPermanently(location);
+    return new Response(response.body, {
+      status: response.status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
+        'X-Prerendered': 'true',
+        // HIT/STALE/MISS do cache da Vercel, para conferir de fora se está funcionando.
+        'X-Pagina-Cache': response.headers.get('x-vercel-cache') ?? 'sem-cache',
+      },
+    });
+  } catch {
+    return null;
+  }
+}
+
 export default async function middleware(request: Request, context?: MiddlewareContext): Promise<Response | undefined> {
   const url = new URL(request.url);
   const { pathname } = url;
@@ -257,5 +291,7 @@ export default async function middleware(request: Request, context?: MiddlewareC
     return movedPermanently(`${SITE_URL}/lojas`);
   }
 
-  return buildPage(pathname, request.url);
+  const cached = await cachedPage(pathname, request.url);
+  if (cached === 'failed') return undefined;
+  return cached ?? buildPage(pathname, request.url);
 }

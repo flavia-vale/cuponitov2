@@ -47,6 +47,16 @@ Servir HTML diferente por user-agent é cloaking — não fazer, mesmo "só para
 O React monta com `createRoot().render()`, que substitui o conteúdo do container;
 trocar por `hydrateRoot` quebraria a página (erro de hidratação).
 
+### Página do servidor: `prerender/page.ts` + cache da Vercel
+`middleware.ts` pede a página a `api/pagina.ts` (guardada no cache; a resposta do middleware não fica) e, se ela falhar,
+monta com o mesmo `buildPage`. Rota nova entra no `matcher` **e** no `renderRoute` de `prerender/page.ts`. Nunca guardar
+404 nem página montada com leitura que falhou (`readFailures`). Confere pelo cabeçalho `X-Pagina-Cache`.
+No navegador, `src/lib/mountOverPrerendered.ts` segura o conteúdo do servidor até o React ter o que mostrar.
+
+### Link de afiliado — só com clique da pessoa
+A loja só abre com clique em botão que **diz** que vai à loja ("Ver código e ir à loja"). Abrir sozinho, escondido ou em
+clique que promete outra coisa é cookie stuffing: os programas proíbem e podem encerrar a conta.
+
 ### Botão do grupo de ofertas — SEMPRE pelo `/entrar`
 Todo link "Entrar no grupo" usa `buildJoinTrackingHref` (`src/lib/groupJoinTracking.ts`) ou
 `GroupJoinCTA`. O `/entrar` (middleware) grava a página de origem em `group_join_clicks` e

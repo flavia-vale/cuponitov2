@@ -44,14 +44,19 @@ Espelha Grupos: origem parada, robô desconectado ou feed desligado.
 4. `/ofertas/iphone` diz "só iPhone novo" e "cerca de 2 ofertas por semana", mas mostrava um iPhone 14 Pro Max **usado** e o
    grupo teve 17 ofertas no feed. Decidir: tirar usados do grupo ou mudar o texto.
 
-## 4. Propostas (sim ou não)
+## 4. Propostas A a D: aprovadas pela Flávia e feitas
 
-| # | Proposta | Por quê |
+| # | O que mudou | Como conferir |
 |---|---|---|
-| A | "Ver código" abre a loja pelo link de afiliado e deixa o código e o botão do grupo na aba do Cuponito | hoje a pessoa vê o código sem clicar no link: pode comprar sem comissão. E é o melhor momento de convidar para o grupo |
-| B | Páginas de loja (Amazon, Mercado Livre, Shopee) mostram as ofertas recentes dos grupos daquela loja | 57 das 66 têm 1 ou 2 cupons; Amazon e Mercado Livre têm 1, com o título "Ofertas do dia" |
-| C | Páginas no cache da Vercel e fim do "pisca" (o conteúdo aparece, some e volta quando o React carrega) | as duas perdem gente no celular; mexe na entrega do site, por isso separado |
-| D | Aviso no painel quando um grupo fica 24 h sem oferta | Eletrodomésticos parou no começo do mês |
+| A | Clicar no código copia, abre a loja pelo `/ir` e deixa na aba do Cuponito o código e o convite do grupo certo. Vale nos quatro cartões de cupom (`CouponCodeDialog.tsx`) | aba Captação: origem `coupon_modal`. Aba Cliques em cupom: `store_coupon_card`, `coupon_card`, `coupon_modal` |
+| B | `/desconto/amazon`, Mercado Livre e Shopee mostram até 8 ofertas que saíram nos grupos nos últimos 3 dias, com foto e preço, sem repetir produto. Menos de 3 = o bloco não aparece (`src/lib/storeOffers.ts`). Não muda a regra do noindex | aba Cliques em cupom: `store_offer` e `html_store_offer` |
+| C | A página é montada por `api/pagina.ts`, que fica no cache da Vercel (5 min; até 1 h, entrega a guardada e refaz por trás). O React monta invisível e só troca quando tem o que mostrar, no máximo em 2,5 s (`mountOverPrerendered.ts`) | cabeçalho `X-Pagina-Cache`: `HIT` ou `STALE` = veio do cache |
+| D | Aviso no painel (Dashboard, Cupons e Grupos) com os grupos há mais de 24 h sem oferta (`src/lib/groupSilence.ts`) | em 22/12 lista quatro: Eletrodomésticos, Só Cupons, Auto e Moto e Pet |
+
+Segurança da C: se a função falhar, o middleware monta a página como antes. Página incompleta (banco lento) e 404 não
+ficam guardados. **Consequência:** uma edição no painel pode levar alguns minutos para aparecer no HTML que o Google lê.
+
+Preço "de" mais de 20 vezes maior que o "por" é erro da mensagem ("De R$ 23.490,00 por R$ 23,49") e não aparece mais.
 
 O link de afiliado só abre com clique da pessoa, em botão que diz que vai à loja. Abrir sozinho ou escondido (cookie
 stuffing) é proibido pelos programas e pode custar a conta.
