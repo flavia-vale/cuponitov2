@@ -1,28 +1,21 @@
 import { useState } from 'react';
-import { Check, Eye, Clock, ShieldCheck } from 'lucide-react';
+import { Eye, ShieldCheck } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { cn, isExpired } from '@/lib/utils';
 import { copyText } from '@/lib/clipboard';
 import type { Tables } from '@/integrations/supabase/types';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import CouponCodeDialog from '@/components/CouponCodeDialog';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
 import { couponSeal, couponSealLabel } from '@/lib/couponTrust';
 
 interface Props {
   coupon: Tables<'coupons'>;
   isExpired?: boolean;
+  storeSlug?: string | null;
 }
 
-export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = false }: Props) {
+export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = false, storeSlug }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const isCode = !!coupon.code;
   const expired = isExpiredProp || isExpired(coupon.expiry);
   
@@ -41,9 +34,8 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
   const handleAction = () => {
     if (isCode) {
       copyText(coupon.code || '');
-      setCopied(true);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
-      setTimeout(() => setCopied(false), 2000);
+      setIsOpen(true);
     }
     window.open(couponOutboundHref(coupon, 'store_coupon_card', window.location.pathname), '_blank', 'noopener');
   };
@@ -117,25 +109,23 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
 
           <div className="coupon-action p-4 sm:p-[12px_16px_12px_0] flex flex-col items-center sm:items-end justify-center gap-2 sm:min-w-[180px]">
             {isCode ? (
-              <div className="w-full space-y-2">
-                <div 
-                  onClick={() => setIsOpen(true)}
-                  className="code-box flex items-center justify-between gap-0 border-2 border-dashed border-[#FF4D00] rounded-xl overflow-hidden group/code transition-colors hover:border-[#FF4D00]/70 cursor-pointer"
-                >
-                  <span className="code-text flex-1 font-mono text-sm font-bold text-[#FF4D00] py-2 px-2 text-center bg-[#FFF0EB] uppercase tracking-widest">
+              <button
+                type="button"
+                onClick={handleAction}
+                className="group/code w-full cursor-pointer space-y-2"
+              >
+                <span className="code-box flex items-center overflow-hidden rounded-xl border-2 border-dashed border-[#FF4D00]">
+                  <span className="code-text flex-1 bg-[#FFF0EB] px-2 py-2 text-center font-mono text-sm font-bold uppercase tracking-widest text-[#FF4D00]">
                     {maskCode(coupon.code)}
                   </span>
-                  <div className="bg-[#FF4D00] h-full px-3 flex items-center justify-center py-2">
-                    <Eye size={16} className="text-white" />
-                  </div>
-                </div>
-                <button 
-                  onClick={handleAction}
-                  className="go-btn w-full border-[1.5px] border-[#FF4D00] text-[#FF4D00] font-bold py-2.5 rounded-lg text-xs hover:bg-[#FF4D00] hover:text-white transition-all"
-                >
-                  Copiar e ir à loja ↗
-                </button>
-              </div>
+                  <span className="flex items-center justify-center bg-[#FF4D00] px-3 py-2">
+                    <Eye size={16} className="text-white" aria-hidden="true" />
+                  </span>
+                </span>
+                <span className="go-btn block w-full rounded-lg border-[1.5px] border-[#FF4D00] py-2.5 text-xs font-bold text-[#FF4D00] transition-all group-hover/code:bg-[#FF4D00] group-hover/code:text-white">
+                  Ver código e ir à loja ↗
+                </span>
+              </button>
             ) : (
               <button 
                 onClick={handleAction}
@@ -148,34 +138,7 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
         </div>
       </div>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-md text-center p-6 sm:p-8">
-          <DialogHeader className="flex flex-col items-center">
-            <DialogTitle className="text-xl font-bold">Cupom {coupon.store}</DialogTitle>
-            <DialogDescription className="text-sm font-medium pt-1">
-              {coupon.title}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="mt-6 space-y-6">
-            <div className="relative group">
-              <div className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#FF4D00] bg-[#FFF0EB] p-5">
-                <span className="font-mono text-2xl font-black uppercase tracking-widest text-[#FF4D00] break-all">
-                  {coupon.code}
-                </span>
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">Copie o código e cole no carrinho de compras.</p>
-            </div>
-
-            <Button 
-              onClick={handleAction}
-              className="w-full h-14 text-base font-bold rounded-xl bg-[#FF4D00] hover:bg-[#D83C00] text-white shadow-xl shadow-orange-500/20"
-            >
-              {copied ? 'Copiado!' : 'Copiar e ir à loja'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {isCode && <CouponCodeDialog coupon={coupon} storeSlug={storeSlug} open={isOpen} onOpenChange={setIsOpen} />}
     </>
   );
 }

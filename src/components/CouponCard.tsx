@@ -5,14 +5,7 @@ import { copyText } from '@/lib/clipboard';
 import { trackEvent } from '@/lib/analytics';
 import type { Tables } from '@/integrations/supabase/types';
 import type { StoreBrand } from '@/lib/storeBranding';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import CouponCodeDialog from '@/components/CouponCodeDialog';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
 import { couponSeal, couponSealLabel } from '@/lib/couponTrust';
 
@@ -37,14 +30,10 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
       trackEvent('coupon_copy', { source: 'coupon_card', store: coupon.store });
       copyText(coupon.code);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
+      setIsOpen(true);
     }
     trackEvent('coupon_click', { source: 'coupon_card', store: coupon.store });
     window.open(couponOutboundHref(coupon, 'coupon_card', window.location.pathname), '_blank', 'noopener');
-  };
-
-  const handleReveal = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsOpen(true);
   };
 
   return (
@@ -85,15 +74,16 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
 
           <div className="mt-4 space-y-3">
             {coupon.code ? (
-              <div 
-                className="coupon-code w-full flex items-center justify-between group/code transition-colors hover:border-primary cursor-pointer"
-                onClick={handleReveal}
+              <button
+                type="button"
+                className="coupon-code w-full flex items-center justify-between gap-2 group/code transition-colors hover:border-primary cursor-pointer"
+                onClick={copyAndGo}
               >
                 <span className="font-mono text-base uppercase tracking-widest">{maskCode(coupon.code)}</span>
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-primary">
-                  Ver código <Eye size={12} />
-                </div>
-              </div>
+                <span className="flex items-center gap-1 text-right text-[10px] font-bold uppercase text-primary">
+                  Ver código e ir à loja <Eye size={12} className="shrink-0" aria-hidden="true" />
+                </span>
+              </button>
             ) : (
               <div className="text-xs font-medium text-text-gray italic h-[46px] flex items-center">Oferta ativada pelo link</div>
             )}
@@ -108,41 +98,7 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
         </div>
       </div>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-md text-center p-6 sm:p-8">
-          <DialogHeader className="flex flex-col items-center">
-            <div className="h-16 w-16 mb-4 flex items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              {storeBrand?.logo_url ? (
-                <img src={storeBrand.logo_url} alt={`Logo da loja ${coupon.store}`} loading="lazy" width={40} height={40} className="h-10 w-10 object-contain" />
-              ) : (
-                <span className="text-3xl">{storeBrand?.icon_emoji || '🏷️'}</span>
-              )}
-            </div>
-            <DialogTitle className="text-xl font-bold">Cupom {coupon.store}</DialogTitle>
-            <DialogDescription className="text-sm font-medium pt-1">
-              {coupon.title}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="mt-6 space-y-6">
-            <div className="relative group">
-              <div className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary bg-primary/5 p-5">
-                <span className="font-mono text-2xl font-black uppercase tracking-widest text-primary break-all">
-                  {coupon.code}
-                </span>
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">Copie o código e cole no carrinho de compras.</p>
-            </div>
-
-            <Button 
-              onClick={copyAndGo}
-              className="w-full h-14 text-base font-bold rounded-xl shadow-xl shadow-primary/20"
-            >
-              Copiar e ir à loja
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {coupon.code && <CouponCodeDialog coupon={coupon} storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
     </>
   );
 };

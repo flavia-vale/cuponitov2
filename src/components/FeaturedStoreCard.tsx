@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import StoreIcon from './StoreIcon';
+import CouponCodeDialog from './CouponCodeDialog';
 import type { Coupon } from '@/hooks/useCoupons';
 import type { StoreBrand } from '@/lib/storeBranding';
 import { trackEvent } from '@/lib/analytics';
@@ -12,18 +14,21 @@ interface FeaturedStoreCardProps {
 }
 
 const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
+  const [isOpen, setIsOpen] = useState(false);
   const brandColor = storeBrand?.brand_color || '#94a3b8';
 
   const handleOpen = () => {
     if (coupon.code) {
       copyText(coupon.code);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
+      setIsOpen(true);
     }
     trackEvent('coupon_click', { source: 'featured_store_card', store: coupon.store });
     window.open(couponOutboundHref(coupon, 'featured_store_card', window.location.pathname), '_blank', 'noopener');
   };
 
   return (
+    <>
     <div 
       onClick={handleOpen}
       className="group relative flex cursor-pointer flex-col rounded-3xl border border-border bg-white p-5 transition-all hover:-translate-y-1 hover:shadow-xl"
@@ -57,6 +62,9 @@ const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
         {coupon.code ? 'Copiar e ir para loja' : 'Aproveitar oferta'}
       </button>
     </div>
+    {/* Fora do cartão: clique dentro do aviso não pode abrir a loja de novo. */}
+    {coupon.code && <CouponCodeDialog coupon={coupon} storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
+    </>
   );
 };
 

@@ -213,7 +213,7 @@ export default function StorePage() {
 
               <div className="space-y-2.5">
                 {isLoading ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />) :
-                  filteredCoupons.slice(0, visibleCount).map(coupon => <StoreCouponCard key={coupon.id} coupon={coupon} />)}
+                  filteredCoupons.slice(0, visibleCount).map(coupon => <StoreCouponCard key={coupon.id} coupon={coupon} storeSlug={slug} />)}
               </div>
 
               {!isLoading && filteredCoupons.length > visibleCount && (
