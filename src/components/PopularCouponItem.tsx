@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
 import { trackEvent } from '@/lib/analytics';
 import type { Coupon } from '@/hooks/useCoupons';
 import type { StoreBrand } from '@/lib/storeBranding';
 import StoreIcon from './StoreIcon';
+import CouponCodeDialog from './CouponCodeDialog';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
 
 interface Props {
@@ -15,14 +17,16 @@ interface Props {
 
 const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
   const [copied, setCopied] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const brandColor = storeBrand?.brand_color || '#94a3b8';
 
   const handleAction = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (coupon.code) {
       trackEvent('coupon_copy', { source: 'popular_coupon_item', store: coupon.store });
-      navigator.clipboard.writeText(coupon.code);
+      copyText(coupon.code);
       setCopied(true);
+      setIsOpen(true);
       toast({ title: 'Código copiado!', description: 'Use no carrinho para economizar.' });
       setTimeout(() => setCopied(false), 2000);
     }
@@ -33,6 +37,7 @@ const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
   const hasCode = Boolean(coupon.code);
 
   return (
+    <>
     <div 
       onClick={() => handleAction()}
       className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-white p-3 sm:p-4 transition-all hover:shadow-md hover:border-primary/20"
@@ -56,7 +61,7 @@ const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
       <button
         onClick={handleAction}
         className={cn(
-          "flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl w-14 h-14 sm:w-16 sm:h-16 text-[10px] font-black uppercase transition-all active:scale-95",
+          "flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl w-14 h-14 sm:w-16 sm:h-16 text-[10px] font-black uppercase leading-tight transition-all active:scale-95",
           copied
             ? "bg-green-50 text-green-600 border border-green-300"
             : "bg-[#ff5200] text-white hover:bg-[#e04a00]"
@@ -70,11 +75,14 @@ const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
         ) : (
           <>
             <ArrowRight size={16} />
-            <span>{hasCode ? 'Copiar' : 'Ir'}</span>
+            <span>{hasCode ? 'Copiar e ir' : 'Ir'}</span>
           </>
         )}
       </button>
     </div>
+    {/* Fora do cartão: clique dentro do aviso não pode abrir a loja de novo. */}
+    {hasCode && <CouponCodeDialog coupon={coupon} storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
+    </>
   );
 };
 

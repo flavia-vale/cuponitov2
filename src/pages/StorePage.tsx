@@ -7,8 +7,12 @@ import FeaturedGuidesLinks from '@/components/blog/FeaturedGuidesLinks';
 import { useStoreCoupons } from '@/hooks/useStoreCoupons';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
 import { useAffiliateIds } from '@/hooks/useAffiliateIds';
-import { applyAffiliateIds } from '@/lib/affiliateIds';
+import { affiliateStoreUrl } from '@/lib/affiliateIds';
+import { couponOutboundHref } from '@/lib/couponClickTracking';
 import SEOHead from '@/components/SEOHead';
+import GroupOfferList from '@/components/GroupOfferList';
+import { useStoreOffers } from '@/hooks/useGroupOffers';
+import { storeOffersHeading } from '@/lib/storeOffers';
 import StoreCouponCard from '@/components/StoreCouponCard';
 import Footer from '@/components/Footer';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -61,6 +65,7 @@ export default function StorePage() {
   const { data: groupPages } = useWhatsappGroupPages();
   const { data: categories } = useCouponCategories();
   const groupInfo = useWhatsappGroupInfo();
+  const { data: storeOffers = [] } = useStoreOffers(storeBrand?.slug);
 
   const storeCoupons = useMemo(() => storeCouponsData ?? [], [storeCouponsData]);
 
@@ -104,9 +109,13 @@ export default function StorePage() {
   }, [activeCoupons, filter]);
 
   const handleVisit = () => {
-    // Amazon: a tag da conta (painel) no lugar de qualquer outra, como no /ir.
-    const link = applyAffiliateIds(storeBrand?.website_url || storeCoupons[0]?.link || '/', affiliateIds ?? null);
-    window.open(link, '_blank', 'nofollow sponsored noopener noreferrer');
+    // Site da loja só se o link render comissão (Amazon, Mercado Livre, Shopee levam o ID da conta);
+    // senão, o link de afiliado de uma oferta da loja, medido pelo /ir. Sem nenhum dos dois, o site puro.
+    const coupon = storeCoupons.find(c => c.link && !c.code) ?? storeCoupons.find(c => c.link);
+    const link =
+      affiliateStoreUrl(storeBrand?.website_url, affiliateIds) ??
+      (coupon ? couponOutboundHref(coupon, 'store_visit', window.location.pathname) : storeBrand?.website_url || '/');
+    window.open(link, '_blank', 'noopener');
   };
 
   const isLoading = couponsLoading || storesLoading;
@@ -208,7 +217,7 @@ export default function StorePage() {
 
               <div className="space-y-2.5">
                 {isLoading ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />) :
-                  filteredCoupons.slice(0, visibleCount).map(coupon => <StoreCouponCard key={coupon.id} coupon={coupon} />)}
+                  filteredCoupons.slice(0, visibleCount).map(coupon => <StoreCouponCard key={coupon.id} coupon={coupon} storeSlug={slug} />)}
               </div>
 
               {!isLoading && filteredCoupons.length > visibleCount && (
@@ -218,6 +227,13 @@ export default function StorePage() {
                 >
                   Ver mais cupons ({filteredCoupons.length - visibleCount})
                 </button>
+              )}
+
+              {storeOffers.length > 0 && (
+                <section className="space-y-3 pt-2">
+                  <h2 className="text-lg font-bold text-[#1a1a1a]">{storeOffersHeading(storeName)}</h2>
+                  <GroupOfferList offers={storeOffers} origin="store_offer" />
+                </section>
               )}
 
               <Suspense fallback={null}>

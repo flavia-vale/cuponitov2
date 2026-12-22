@@ -49,9 +49,12 @@ export default function GroupOfferList({
       {offers.map(offer => {
         const time = offerWhen(offer.sentAt);
         const shown = formatOfferText(offer.text);
+        const href = buildOfferClickHref({ link: offer.link, groupSlug, origin, pagePath: pathname }) ?? offer.link;
         return (
           <li key={offer.link} className="flex gap-3 rounded-2xl border border-border bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
-            <OfferImage src={offer.image} alt={shown.title} />
+            <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true" className="shrink-0">
+              <OfferImage src={offer.image} alt={shown.title} />
+            </a>
             <div className="min-w-0 flex-1">
               <p className="mb-1 text-xs font-black uppercase tracking-wide text-[#ff5200]">
                 {storeLabel(offer.store)}
@@ -64,7 +67,11 @@ export default function GroupOfferList({
                   </>
                 )}
               </p>
-              <p className="line-clamp-2 text-sm font-bold leading-snug text-foreground md:text-base">{shown.title}</p>
+              <p className="line-clamp-2 text-sm font-bold leading-snug text-foreground md:text-base">
+                <a href={href} target="_blank" rel="sponsored nofollow noopener" className="hover:underline">
+                  {shown.title}
+                </a>
+              </p>
               {shown.price && (
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm">
                   {shown.oldPrice && <s className="text-muted-foreground">{shown.oldPrice}</s>}
@@ -74,10 +81,10 @@ export default function GroupOfferList({
               )}
               {shown.details && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{shown.details}</p>}
               <a
-                href={buildOfferClickHref({ link: offer.link, groupSlug, origin, pagePath: pathname }) ?? offer.link}
+                href={href}
                 target="_blank"
                 rel="sponsored nofollow noopener"
-                className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#ff5200] hover:underline"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#ff5200] hover:underline"
               >
                 Ver oferta <ExternalLink className="h-3.5 w-3.5" />
               </a>

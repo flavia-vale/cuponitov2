@@ -191,6 +191,17 @@ export function checkAffiliateLink(link: string | null | undefined, ids: Affilia
   return { status: 'fora', store: null };
 }
 
+/**
+ * O endereço da loja (painel) rende comissão? Só se, já com o ID da conta, for um link de afiliado.
+ * Site puro de loja da Awin, Rakuten ou Lomadee não carrega ID: quem chama usa o link de um cupom.
+ */
+export function affiliateStoreUrl(websiteUrl: string | null | undefined, ids: AffiliateIds | null | undefined): string | null {
+  if (!parseUrl(websiteUrl)) return null;
+  const link = applyAffiliateIds(String(websiteUrl).trim(), ids);
+  const { status } = checkAffiliateLink(link, ids ?? parseAffiliateIds(null));
+  return status === 'ok' || status === 'curto' ? link : null;
+}
+
 /** Aviso para o formulário do painel; null = nada a dizer. */
 export function affiliateLinkWarning(link: string | null | undefined, ids: AffiliateIds): string | null {
   if (!parseUrl(link)) return null;

@@ -3,6 +3,7 @@ import { ExternalLink, Copy } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
 
 export interface CtaConfig {
   title?: string;
@@ -33,7 +34,7 @@ const BlogCtaBanner = ({ config }: Props) => {
 
   const handleAction = () => {
     if (code) {
-      navigator.clipboard.writeText(code);
+      copyText(code);
       setCopied(true);
       toast({ title: 'Código copiado!', description: 'Use no carrinho para economizar.' });
       setTimeout(() => setCopied(false), 2000);

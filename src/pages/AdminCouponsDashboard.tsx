@@ -15,6 +15,7 @@ import { AdminMarketingObservabilityTab } from '@/components/admin/AdminMarketin
 import { AdminWhatsappGroupsTab } from '@/components/admin/AdminWhatsappGroupsTab';
 import { AdminGroupFunnelTab } from '@/components/admin/AdminGroupFunnelTab';
 import { AdminCouponClicksTab } from '@/components/admin/AdminCouponClicksTab';
+import { SilentGroupsNotice } from '@/components/admin/SilentGroupsNotice';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { RoleProtectedRoute } from '@/components/auth/RoleProtectedRoute';
 import { supabase } from '@/integrations/supabase/client';
@@ -42,6 +43,7 @@ export default function AdminCouponsDashboard() {
               <ArrowLeft className="h-3.5 w-3.5" /> Voltar ao site
             </Link>
 
+            {(activeTab === 'dashboard' || activeTab === 'cupons' || activeTab === 'grupo-whatsapp') && <SilentGroupsNotice />}
             {activeTab === 'dashboard' && <AdminDashboardTab stores={stores} />}
             {activeTab === 'lojas' && <AdminStoresTab stores={stores} refetchStores={refetchStores} />}
             {activeTab === 'seo' && <AdminSeoTab />}
