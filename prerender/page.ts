@@ -88,8 +88,8 @@ import {
 
 const SHELL_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
-  // 5 min no cache da Vercel; depois disso, até 1 h, entrega a guardada e refaz por trás.
-  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+  // 5 min no cache da Vercel; depois disso, até 24 h, entrega a guardada e refaz por trás.
+  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
   'X-Prerendered': 'true',
 };
 
