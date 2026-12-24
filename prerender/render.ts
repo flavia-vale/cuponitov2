@@ -3,7 +3,7 @@ import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
 import { LEGAL_LINE, organizationSameAs } from '../src/lib/organization';
 import { relatedPosts } from '../src/lib/relatedPosts';
-import { categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
+import { absoluteUrl, categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
 import {
   CUPONITO_ORGANIZATION,
   DEFAULT_OG_IMAGE,
@@ -193,6 +193,8 @@ export function renderBlogPost(
   allPosts: Array<Pick<PrerenderPost, 'title' | 'slug'>> = []
 ): RenderedPage {
   const canonical = `${SITE_URL}/blog/${post.slug}`;
+  // Capa salva como `/arquivo.png`: robô e rede social precisam do endereço completo.
+  const coverImage = absoluteUrl(post.cover_image);
   const related = relatedPosts(allPosts, post.slug);
   const publishedIso = post.published_at || post.created_at || null;
   const modifiedIso = post.updated_at || publishedIso;
@@ -204,7 +206,7 @@ export function renderBlogPost(
     description,
     canonical,
     ogType: 'article',
-    ogImage: post.cover_image || DEFAULT_OG_IMAGE,
+    ogImage: coverImage ?? DEFAULT_OG_IMAGE,
     publishedTime: publishedIso,
     modifiedTime: modifiedIso,
   };
@@ -224,7 +226,7 @@ export function renderBlogPost(
         dateModified: modifiedIso,
         author: authorPersonSchema(author),
         publisher: CUPONITO_ORGANIZATION,
-        ...(post.cover_image ? { image: post.cover_image } : {}),
+        ...(coverImage ? { image: coverImage } : {}),
       },
       breadcrumb([
         { name: 'Página Inicial', url: `${SITE_URL}/` },
@@ -406,7 +408,7 @@ export function renderStorePage(
         description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
         ...(latestUpdate ? { dateModified: latestUpdate } : {}),
       },
       CUPONITO_ORGANIZATION,
@@ -547,7 +549,7 @@ export function renderGroupPage(
         description: page.meta_description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
         ...(page.updated_at ? { dateModified: page.updated_at } : {}),
         ...(context.author ? { author: authorPersonSchema(context.author) } : {}),
       },
@@ -678,7 +680,7 @@ export function renderOffersPage(
         description: page.meta_description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
         ...(modified ? { dateModified: modified } : {}),
         ...(context.author ? { author: authorPersonSchema(context.author) } : {}),
       },
@@ -831,7 +833,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
         description: page.meta_description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
         ...(page.updated_at ? { dateModified: updatedAt ?? page.updated_at } : {}),
         ...(context.author ? { author: authorPersonSchema(context.author) } : {}),
         mainEntity: { '@id': `${canonical}#grupos` },
@@ -961,7 +963,7 @@ export function renderAchadinhosPage(context: AchadinhosContext, links: ChromeLi
         description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
         ...(newest ? { dateModified: newest } : {}),
       },
       CUPONITO_ORGANIZATION,
@@ -1045,7 +1047,7 @@ export function renderCategoryPage(
         description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
       },
       CUPONITO_ORGANIZATION,
       breadcrumb([
@@ -1459,7 +1461,7 @@ export function renderCouponsPage(
         description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
         ...(updated ? { dateModified: updated } : {}),
       },
       CUPONITO_ORGANIZATION,
@@ -1511,7 +1513,7 @@ export function renderStoresPage(stores: PrerenderStore[], links: ChromeLinks): 
         description,
         url: canonical,
         inLanguage: 'pt-BR',
-        isPartOf: { '@id': `${SITE_URL}/#organization` },
+        isPartOf: { '@id': `${SITE_URL}/#website` },
       },
       CUPONITO_ORGANIZATION,
       breadcrumb([

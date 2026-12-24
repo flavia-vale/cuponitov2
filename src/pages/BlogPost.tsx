@@ -16,7 +16,7 @@ import Footer from '@/components/Footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import SEOHead from '@/components/SEOHead';
 import { calcReadingTime } from '@/lib/blog';
-import { SITE_URL } from '@/lib/seo';
+import { absoluteUrl, SITE_URL } from '@/lib/seo';
 import { relatedPosts as pickRelatedPosts } from '@/lib/relatedPosts';
 
 export default function BlogPost() {
@@ -55,7 +55,7 @@ export default function BlogPost() {
         description={seoDesc}
         canonical={`${SITE_URL}/blog/${slug}`}
         ogType="article"
-        ogImage={post?.cover_image || undefined}
+        ogImage={absoluteUrl(post?.cover_image) ?? undefined}
         articlePublishedTime={post?.published_at || post?.created_at || undefined}
         articleModifiedTime={post?.updated_at || post?.published_at || post?.created_at || undefined}
         ogUpdatedTime={post?.updated_at || post?.published_at || post?.created_at || undefined}
@@ -68,7 +68,7 @@ export default function BlogPost() {
             datePublished: post.published_at || post.created_at,
             authorName: author?.name,
             author: author ?? undefined,
-            imageUrl: post.cover_image,
+            imageUrl: absoluteUrl(post.cover_image) ?? undefined,
           }
         } : { type: 'generic' }}
       />

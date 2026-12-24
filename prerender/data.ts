@@ -350,7 +350,8 @@ export async function fetchStoreByLegacySlug(
 const STORE_COLUMNS =
   'slug,name,description,meta_description,logo_url,store_id,website_url';
 
-export async function fetchAllStores(limit = 80): Promise<PrerenderStore[]> {
+/** Todas as lojas ativas. Sem `limit` a lista não é cortada: com 80, as do fim do alfabeto ficavam sem nenhum link. */
+export async function fetchAllStores(limit = 1000): Promise<PrerenderStore[]> {
   return query<PrerenderStore>(
     `stores?active=is.true&select=${STORE_COLUMNS}&order=name&limit=${limit}`
   );

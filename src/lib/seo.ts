@@ -1,5 +1,11 @@
 export const SITE_URL = 'https://www.cuponito.com.br';
 
+/** Imagem salva como `/arquivo.png` com o endereço completo (robô e rede social não resolvem o relativo). */
+export function absoluteUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return url.startsWith('/') && !url.startsWith('//') ? `${SITE_URL}${url}` : url;
+}
+
 // A sincronização com a Lomadee cria lojas repetidas com o UUID colado no fim do slug
 // (`cupom-desconto-loja-lomadee-6fe8dae4-…`). A página "de verdade" é a de slug sem o UUID;
 // as repetidas apontam o canonical para ela e ficam fora do sitemap.
