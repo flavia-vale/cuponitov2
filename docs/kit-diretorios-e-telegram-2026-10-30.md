@@ -28,6 +28,18 @@ Inteligente passar para o próximo, o link do diretório precisa ser trocado (o 
 | **Promo Tênis** (criar, seção 3) | — | Esportes / Moda / Promoções |
 | **Promo TV** (criar, seção 3) | — | Tecnologia / Promoções |
 
+**Grupos de 26/12** (Promo Natal e Promo Presentes deixaram de existir; não cadastrar):
+
+| Grupo | Convite | Categoria |
+|---|---|---|
+| Promo Ferramentas | pendente (o link ainda não tinha grupo em 26/12) | Ferramentas / Promoções |
+| Promo Agro | https://chat.whatsapp.com/JEdj7l3THYM8ErrbLG87bn | Agro / Promoções |
+| Promo Impressora 3D | https://chat.whatsapp.com/JZK3BagwBHjHbcZmwNP6zS | Tecnologia / Promoções |
+
+- Ferramentas: `Promoções de parafusadeira, furadeira, lavadora e kits de ferramentas. Só admins postam. Grátis.`
+- Agro: `Promoções de roçadeira, motosserra, pulverizador e itens para sítio. Só admins postam. Grátis.`
+- Impressora 3D: `Promoções de impressora 3D, filamento PLA e PETG, resina e peças. Só admins postam. Grátis.`
+
 Regras para todos (campo "regras" ou "descrição"): só os administradores postam · grátis ·
 sem pedido de Pix ou de dados · links das lojas oficiais · pode haver link de afiliado.
 
