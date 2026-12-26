@@ -6,16 +6,6 @@ export function absoluteUrl(url: string | null | undefined): string | null {
   return url.startsWith('/') && !url.startsWith('//') ? `${SITE_URL}${url}` : url;
 }
 
-// A sincronização com a Lomadee cria lojas repetidas com o UUID colado no fim do slug
-// (`cupom-desconto-loja-lomadee-6fe8dae4-…`). A página "de verdade" é a de slug sem o UUID;
-// as repetidas apontam o canonical para ela e ficam fora do sitemap.
-const STORE_DUPLICATE_SUFFIX = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Slug da loja principal: o mesmo slug sem o UUID de duplicata (se não tem, devolve o próprio). */
-export function primaryStoreSlug(slug: string): string {
-  return slug.replace(STORE_DUPLICATE_SUFFIX, '');
-}
-
 export function getLatestUpdatedLabel(
   items: Array<{ updated_at?: string | null }> | null | undefined,
   locale = 'pt-BR'
@@ -42,6 +32,7 @@ export function getLatestUpdatedLabel(
 // Uma função só para o React e o HTML do servidor (antes o React dizia "até 80% OFF", tirado em
 // 12/11 por não valer para toda loja). Abaixo de 110 caracteres, completa com fatos do site.
 const META_MIN = 110;
+const META_MAX = 160;
 const clean = (value: string | null | undefined) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const withPeriod = (value: string) => (/[.!?…]$/.test(value) ? value : `${value}.`);
 
@@ -58,11 +49,53 @@ export function categoryHeading(name: string | null | undefined): string {
   return CATEGORY_HEADINGS[label.toLowerCase()] ?? `Cupons de ${label}`;
 }
 
+/**
+ * Descrição dentro do que a busca mostra (até 160). Prefere parar no fim de uma frase; sem frase que
+ * caiba com tamanho bom, corta entre palavras. Vale para toda página: `renderHead` e `SEOHead`.
+ */
+export function fitMetaDescription(value: string | null | undefined): string {
+  const text = clean(value);
+  if (text.length <= META_MAX) return text;
+  const sentences = text.slice(0, META_MAX).match(/^.*[.!?](?=\s|$)/)?.[0] ?? '';
+  if (sentences.length >= META_MIN) return sentences;
+  const cut = text.slice(0, META_MAX - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:–—-]+$/, '')}…`;
+}
+
+/** Descrição curta demais ganha uma frase com fatos do site; a que já tem tamanho fica como está. */
+function completeMeta(own: string, tail: string): string {
+  return own.length >= META_MIN ? own : `${withPeriod(own)} ${tail}`;
+}
+
+export const COUPONS_META_DESCRIPTION =
+  'Lista atualizada de cupons de desconto verificados para as maiores lojas do Brasil, com código, validade e o link da loja oficial.';
+export const BLOG_META_DESCRIPTION =
+  'Guias e comparativos do Cuponito sobre cupons, ofertas e grupos de WhatsApp, para comprar mais barato ou divulgar como afiliado.';
+export const ABOUT_META_DESCRIPTION =
+  'Conheça a história do Cuponito e nossa missão de encontrar cupons testados e descontos bons no Brasil, no site e nos grupos de WhatsApp.';
+
+/** Post: a descrição do painel; se for curta, o resumo do post; se os dois forem curtos, completa. */
+export function postMetaDescription(post: { meta_description?: string | null; excerpt?: string | null }): string {
+  const own = clean(post.meta_description);
+  const excerpt = clean(post.excerpt);
+  if (own.length >= META_MIN) return own;
+  const base = excerpt.length > own.length ? excerpt : own;
+  return base ? completeMeta(base, 'Guia do Cuponito, com os cupons ativos no site.') : '';
+}
+
+/** Página de grupo ou de ofertas: o texto do painel, completado quando é curto. */
+export function groupMetaDescription(value: string | null | undefined): string {
+  const own = clean(value);
+  return own ? completeMeta(own, 'Entrada grátis pelo Cuponito.') : own;
+}
+
 /** Loja: a descrição do painel quando tem tamanho; senão o texto padrão (≈150 caracteres). */
 export function storeMetaDescription(store: { name: string; meta_description?: string | null; description?: string | null }): string {
   const own = clean(store.meta_description) || clean(store.description);
   if (own.length >= META_MIN) return own;
-  return `Cupom de desconto ${clean(store.name)} hoje: cupons verificados e atualizados pela equipe do Cuponito, com o link da loja oficial e as ofertas no WhatsApp.`;
+  const text = (rest: string) => `Cupom de desconto ${clean(store.name)} hoje: cupons verificados e atualizados pela equipe do Cuponito, ${rest}`;
+  const full = text('com o link da loja oficial e as ofertas no WhatsApp.');
+  return full.length <= META_MAX ? full : text('com o link da loja oficial.');
 }
 
 /** Categoria: o texto do painel, completado quando é curto. */

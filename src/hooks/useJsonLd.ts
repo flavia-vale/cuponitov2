@@ -196,14 +196,6 @@ function websiteSchema() {
     name: "Cuponito",
     url: SITE_URL,
     description: "Cupons de desconto atualizados diariamente para Amazon, Shopee e Mercado Livre.",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/cupons?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 

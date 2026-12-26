@@ -156,7 +156,7 @@ rodada de ChatGPT de 22/11 e painel de Captação/Search Console resumido nos pl
 
 | Item | O que mudou |
 |---|---|
-| Lomadee duplicada | Loja com UUID no slug passa a ter o canonical na loja principal (`primaryStoreSlug` em `src/lib/seo.ts`, no HTML do servidor e no React) e sai do sitemap quando a principal existe |
+| Lomadee duplicada | Loja com UUID no slug passa a ter o canonical na loja principal (`primaryStoreSlug` em `src/lib/liveStores.ts`, no HTML do servidor e no React) e sai do sitemap quando a principal existe |
 | Títulos de categoria | "Geral" e "Ofertas no link" viram "Cupons de desconto gerais" e "Ofertas com desconto direto no link" (título, H1, JSON-LD, meta); as demais seguem "Cupons de <nome>" |
 | Links internos | Todo post do blog passa a mostrar "Continue economizando" com 4 posts, em ordem circular (`src/lib/relatedPosts.ts`), no servidor e no React: nenhum post fica com menos de 4 entradas |
 | Dia das Mães | Migration `20261123120000_arquiva_post_dia_das_maes.sql` volta o post para rascunho (não apaga) |

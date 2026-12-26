@@ -6,6 +6,8 @@ import Header from '@/components/Header';
 import FeaturedGuidesLinks from '@/components/blog/FeaturedGuidesLinks';
 import { useStoreCoupons } from '@/hooks/useStoreCoupons';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { useLiveStores } from '@/hooks/useLiveStores';
+import { isGenericStoreName, neighborStores, primaryStoreSlug } from '@/lib/liveStores';
 import { useAffiliateIds } from '@/hooks/useAffiliateIds';
 import { affiliateStoreUrl } from '@/lib/affiliateIds';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
@@ -21,7 +23,7 @@ import StoreIcon from '@/components/StoreIcon';
 import StoreQuickAccessCard from '@/components/StoreQuickAccessCard';
 import { useWhatsappGroupInfo, useWhatsappGroupPages } from '@/hooks/useWhatsappGroupPages';
 import { useCouponCategories } from '@/hooks/useCouponCategories';
-import { primaryStoreSlug, storeMetaDescription } from '@/lib/seo';
+import { storeMetaDescription } from '@/lib/seo';
 import {
   GROUP_HUB_SLUG,
   groupCtaTitle,
@@ -118,6 +120,9 @@ export default function StorePage() {
     window.open(link, '_blank', 'noopener');
   };
 
+  const { stores: liveStoreBrands } = useLiveStores();
+  const otherStores = neighborStores(liveStoreBrands, slug ?? '');
+
   const isLoading = couponsLoading || storesLoading;
 
   return (
@@ -128,7 +133,7 @@ export default function StorePage() {
         canonical={`https://www.cuponito.com.br/desconto/${canonicalSlug}`}
         ogImage={storeBrand?.logo_url || undefined}
         jsonLdRoute={{ type: 'store', storeName, slug: slug!, coupons: filteredCoupons }}
-        robots={!isLoading && activeCoupons.length === 0 ? 'noindex, follow' : undefined}
+        robots={!isLoading && (activeCoupons.length === 0 || isGenericStoreName(storeBrand?.name)) ? 'noindex, follow' : undefined}
       />
       
       <Header />
@@ -244,6 +249,25 @@ export default function StorePage() {
                   learnMoreHref={groupPage ? pagePath(groupPage) : groupPagePath(GROUP_HUB_SLUG)}
                 />
               </Suspense>
+
+              {otherStores.length > 0 && (
+                <nav aria-label="Cupons de outras lojas" className="space-y-3 pt-2">
+                  <h2 className="text-lg font-bold text-[#1a1a1a]">Cupons de outras lojas</h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {otherStores.map(store => (
+                      <li key={store.id}>
+                        <Link
+                          to="/desconto/$slug"
+                          params={{ slug: store.slug }}
+                          className="block rounded-[20px] border border-[#ddd] bg-white px-4 py-2.5 text-xs font-medium text-[#1a1a1a] transition-colors hover:border-[#FF4D00] hover:text-[#FF4D00]"
+                        >
+                          {store.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
 
               <FeaturedGuidesLinks className="mt-2" />
 

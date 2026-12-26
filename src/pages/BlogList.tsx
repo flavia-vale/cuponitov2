@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/EmptyState';
 import SEOHead from '@/components/SEOHead';
+import { BLOG_META_DESCRIPTION } from '@/lib/seo';
 import { trackEvent } from '@/lib/analytics';
 
 export default function BlogList() {
@@ -57,7 +58,7 @@ export default function BlogList() {
     <div className="min-h-screen overflow-x-hidden bg-[#f5f3ef]">
       <SEOHead
         title="Blog Cuponito — Guias e Dicas para Economizar | Cuponito"
-        description="Guias, comparativos e cupons embutidos para você comprar mais barato. Atualizado diariamente pela equipe Cuponito."
+        description={BLOG_META_DESCRIPTION}
         canonical="https://www.cuponito.com.br/blog"
         jsonLdRoute={{ type: 'blog-list' }}
       />

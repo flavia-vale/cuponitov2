@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
+import { groupMetaDescription } from '@/lib/seo';
 import GroupJoinCTA from '@/components/GroupJoinCTA';
 import GroupOfferList from '@/components/GroupOfferList';
 import AuthorBox from '@/components/blog/AuthorBox';
@@ -95,7 +96,7 @@ export default function OffersPage({ slug }: { slug: string }) {
     <div className="min-h-screen overflow-x-hidden bg-[#f8f9fa] font-sans">
       <SEOHead
         title={page.title}
-        description={page.meta_description}
+        description={groupMetaDescription(page.meta_description)}
         canonical={`${SITE_URL}${pagePath(page)}`}
         ogImage={firstContentImage(page.content) ?? undefined}
         ogUpdatedTime={modified ?? undefined}

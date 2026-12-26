@@ -3,7 +3,18 @@ import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
 import { LEGAL_LINE, organizationSameAs } from '../src/lib/organization';
 import { relatedPosts } from '../src/lib/relatedPosts';
-import { absoluteUrl, categoryHeading, categoryMetaDescription, storeMetaDescription } from '../src/lib/seo';
+import {
+  ABOUT_META_DESCRIPTION,
+  absoluteUrl,
+  BLOG_META_DESCRIPTION,
+  categoryHeading,
+  categoryMetaDescription,
+  COUPONS_META_DESCRIPTION,
+  groupMetaDescription,
+  postMetaDescription,
+  storeMetaDescription,
+} from '../src/lib/seo';
+import { isGenericStoreName } from '../src/lib/liveStores';
 import {
   CUPONITO_ORGANIZATION,
   DEFAULT_OG_IMAGE,
@@ -199,7 +210,7 @@ export function renderBlogPost(
   const publishedIso = post.published_at || post.created_at || null;
   const modifiedIso = post.updated_at || publishedIso;
   const description =
-    post.meta_description || post.excerpt || markdownToPlainText(post.content || '');
+    postMetaDescription(post) || markdownToPlainText(post.content || '');
 
   const meta: HeadMeta = {
     title: post.meta_title || `${post.title} | Blog Cuponito`,
@@ -375,7 +386,9 @@ export function renderStorePage(
   /** Slug da loja principal quando esta é duplicata (UUID no slug) e a principal existe. */
   canonicalSlug?: string,
   /** Ofertas da loja que saíram nos grupos (vazio = bloco não aparece). */
-  offers: GroupOffer[] = []
+  offers: GroupOffer[] = [],
+  /** Outras lojas com cupom (`neighborStores`): é o que tira as lojas de só receberem link de /lojas. */
+  otherStores: PrerenderStore[] = []
 ): RenderedPage {
   const canonical = `${SITE_URL}/desconto/${canonicalSlug ?? store.slug}`;
   const description = storeMetaDescription(store);
@@ -395,7 +408,7 @@ export function renderStorePage(
     modifiedTime: latestUpdate,
     // Loja sem cupom ativo é página fina: continua no ar, mas fora do índice (e do sitemap).
     // O Google deixou 75 páginas assim em "Detectada, mas não indexada" (09/11).
-    ...(coupons.length === 0 ? { robots: 'noindex, follow' } : {}),
+    ...(coupons.length === 0 || isGenericStoreName(store.name) ? { robots: 'noindex, follow' } : {}),
   };
 
   const schema = {
@@ -439,6 +452,7 @@ export function renderStorePage(
               ? `<h2>${escapeHtml(storeOffersHeading(store.name))}</h2><ul>${offerListItems(offers, { groupSlug: null, origin: 'html_store_offer', pagePath: `/desconto/${store.slug}` })}</ul>`
               : ''
           }
+          ${otherStores.length > 0 ? `<h2>Cupons de outras lojas</h2><ul>${storeListItems(otherStores)}</ul>` : ''}
         </article>
       </main>`,
     [
@@ -446,7 +460,8 @@ export function renderStorePage(
       { name: 'Lojas', url: `${SITE_URL}/lojas` },
       { name: store.name, url: canonical },
     ],
-    { ...links, stores: links.stores.filter(other => other.slug !== store.slug).slice(0, 6) }
+    // As lojas já saem no corpo; repetir no rodapé é ruído.
+    { ...links, stores: otherStores.length > 0 ? [] : links.stores.filter(other => other.slug !== store.slug).slice(0, 6) }
   );
 
   return { head: renderHead(meta, [schema]), body };
@@ -527,7 +542,7 @@ export function renderGroupPage(
 
   const meta: HeadMeta = {
     title: page.title,
-    description: page.meta_description,
+    description: groupMetaDescription(page.meta_description),
     canonical,
     modifiedTime: page.updated_at,
     ogImage: firstContentImage(page.content) ?? undefined,
@@ -659,7 +674,7 @@ export function renderOffersPage(
 
   const meta: HeadMeta = {
     title: page.title,
-    description: page.meta_description,
+    description: groupMetaDescription(page.meta_description),
     canonical,
     modifiedTime: modified,
     ogImage: firstContentImage(page.content) ?? undefined,
@@ -812,7 +827,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
 
   const meta: HeadMeta = {
     title: page.title,
-    description: page.meta_description,
+    description: groupMetaDescription(page.meta_description),
     canonical,
     modifiedTime: updatedAt ?? page.updated_at,
     ogImage: firstContentImage(page.content) ?? undefined,
@@ -1094,8 +1109,7 @@ export const ABOUT_ESPELHA_GRUPOS_PARAGRAPHS = [
 
 export function renderAboutPage(links: ChromeLinks): RenderedPage {
   const canonical = `${SITE_URL}/quem-somos`;
-  const description =
-    'Conheça a história do Cuponito e nossa missão de encontrar cupons testados e descontos bons no Brasil.';
+  const description = ABOUT_META_DESCRIPTION;
 
   const meta: HeadMeta = {
     title: 'Quem somos nós | Cuponito',
@@ -1372,14 +1386,6 @@ export function renderHomePage(data: HomeData): RenderedPage {
         inLanguage: 'pt-BR',
         description,
         publisher: { '@id': `${SITE_URL}/#organization` },
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: `${SITE_URL}/cupons?q={search_term_string}`,
-          },
-          'query-input': 'required name=search_term_string',
-        },
       },
       { ...CUPONITO_ORGANIZATION, founder: { '@id': FLAVIA_VALE_PERSON['@id'] } },
       breadcrumb([{ name: 'Página Inicial', url: canonical }]),
@@ -1416,7 +1422,7 @@ export function renderHomePage(data: HomeData): RenderedPage {
 
         ${
           data.categories.length > 0
-            ? `<h2>Categorias</h2><ul>${categoryListItems(data.categories.slice(0, 12))}</ul>`
+            ? `<h2>Categorias</h2><ul>${categoryListItems(data.categories)}</ul>`
             : ''
         }
 
@@ -1440,8 +1446,7 @@ export function renderCouponsPage(
   links: ChromeLinks
 ): RenderedPage {
   const canonical = `${SITE_URL}/cupons`;
-  const description =
-    'Lista atualizada de cupons de desconto verificados para as maiores lojas do Brasil.';
+  const description = COUPONS_META_DESCRIPTION;
   const updated = latestUpdate(coupons);
 
   const meta: HeadMeta = {
@@ -1556,8 +1561,7 @@ export function renderBlogListPage(
   links: ChromeLinks
 ): RenderedPage {
   const canonical = `${SITE_URL}/blog`;
-  const description =
-    'Guias e comparativos do Cuponito sobre cupons, ofertas e ferramentas para quem divulga como afiliado.';
+  const description = BLOG_META_DESCRIPTION;
   const updated = latestUpdate(posts);
 
   const meta: HeadMeta = {

@@ -16,7 +16,7 @@ import Footer from '@/components/Footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import SEOHead from '@/components/SEOHead';
 import { calcReadingTime } from '@/lib/blog';
-import { absoluteUrl, SITE_URL } from '@/lib/seo';
+import { absoluteUrl, SITE_URL, postMetaDescription } from '@/lib/seo';
 import { relatedPosts as pickRelatedPosts } from '@/lib/relatedPosts';
 
 export default function BlogPost() {
@@ -46,7 +46,7 @@ export default function BlogPost() {
   const seoTitle = post
     ? (post.meta_title || `${post.title} | Blog Cuponito`)
     : `${slug?.replace(/-/g, ' ')} | Blog Cuponito`;
-  const seoDesc = post?.meta_description || post?.excerpt || 'Confira este artigo no blog do Cuponito.';
+  const seoDesc = (post && postMetaDescription(post)) || 'Confira este artigo no blog do Cuponito.';
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white">

@@ -4,7 +4,7 @@
 
 import { ACHADINHOS_FEED_PATH, formatOfferText, type GroupOffer } from './groupOfferFeed';
 import { HOME_ROW_MIN, pickRowOffers } from './homeOfferRows';
-import { primaryStoreSlug } from './seo';
+import { primaryStoreSlug } from './liveStores';
 
 /** Preço muda rápido: só as ofertas dos últimos 3 dias. */
 export const STORE_OFFER_MAX_AGE_DAYS = 3;

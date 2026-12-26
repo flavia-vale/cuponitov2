@@ -9,6 +9,7 @@ import {
   type WhatsappGroupPageData,
 } from '../src/lib/whatsappGroup';
 import { notExpiredFilter } from '../src/lib/couponValidity';
+import { featuredFirst, liveCategories, liveStores, type LiveCouponRef } from '../src/lib/liveStores';
 import { socialProfileUrls } from '../src/lib/organization';
 import { parseAffiliateIds, type AffiliateIds } from '../src/lib/affiliateIds';
 import type { JoinClickRow } from '../src/lib/groupJoinTracking';
@@ -128,6 +129,7 @@ export interface PrerenderStore {
   logo_url: string | null;
   store_id: string | null;
   website_url: string | null;
+  is_featured?: boolean | null;
 }
 
 export interface PrerenderCoupon {
@@ -312,9 +314,7 @@ export async function fetchCategoryCoupons(categoryName: string, limit = 40): Pr
 }
 
 export async function fetchFeaturedStores(limit = 12): Promise<PrerenderStore[]> {
-  return query<PrerenderStore>(
-    `stores?active=is.true&select=id,slug,name,description,meta_description,logo_url,store_id,website_url&order=is_featured.desc&order=name&limit=${limit}`
-  );
+  return featuredFirst(await fetchLiveStores(), limit);
 }
 
 /**
@@ -348,13 +348,41 @@ export async function fetchStoreByLegacySlug(
 // ── Home e listagens ─────────────────────────────────────────────────────────
 
 const STORE_COLUMNS =
-  'slug,name,description,meta_description,logo_url,store_id,website_url';
+  'id,slug,name,description,meta_description,logo_url,store_id,website_url,is_featured';
 
-/** Todas as lojas ativas. Sem `limit` a lista não é cortada: com 80, as do fim do alfabeto ficavam sem nenhum link. */
-export async function fetchAllStores(limit = 1000): Promise<PrerenderStore[]> {
-  return query<PrerenderStore>(
-    `stores?active=is.true&select=${STORE_COLUMNS}&order=name&limit=${limit}`
-  );
+const LIVE_COUPON_PAGE = 1000;
+const LIVE_COUPON_MAX_PAGES = 5;
+// O cache de leitura usa o caminho como chave: com a hora cheia de minuto, as páginas do mesmo minuto o reaproveitam.
+const minuteNow = () => new Date(Math.floor(Date.now() / 60_000) * 60_000);
+
+/** Loja e categoria de cada cupom ativo. `null` = não deu para ler tudo: quem chama não esconde nada. */
+async function fetchLiveCouponRefs(): Promise<LiveCouponRef[] | null> {
+  const rows: LiveCouponRef[] = [];
+  const filter = `or=(${encodeURIComponent(notExpiredFilter(minuteNow()))})`;
+  for (let page = 0; page < LIVE_COUPON_MAX_PAGES; page += 1) {
+    const batch = await tryQuery<LiveCouponRef>(
+      `coupons?status=is.true&${filter}&select=store,store_id,category&order=id&limit=${LIVE_COUPON_PAGE}&offset=${page * LIVE_COUPON_PAGE}`
+    );
+    if (!batch) return null;
+    rows.push(...batch);
+    if (batch.length < LIVE_COUPON_PAGE) return rows;
+  }
+  return null;
+}
+
+/** Lojas ativas com cupom, em ordem de nome (regra em src/lib/liveStores.ts). */
+export async function fetchLiveStores(): Promise<PrerenderStore[]> {
+  const [stores, coupons] = await Promise.all([
+    query<PrerenderStore>(`stores?active=is.true&select=${STORE_COLUMNS}&order=name&limit=1000`),
+    fetchLiveCouponRefs(),
+  ]);
+  return liveStores(stores, coupons);
+}
+
+/** Categorias com cupom ativo, para as listas de links (a sem cupom é `noindex`). */
+export async function fetchLiveCategories(limit = 40): Promise<PrerenderCategory[]> {
+  const [categories, coupons] = await Promise.all([fetchCategories(), fetchLiveCouponRefs()]);
+  return liveCategories(categories, coupons).slice(0, limit);
 }
 
 export async function fetchCategories(limit = 40): Promise<PrerenderCategory[]> {
