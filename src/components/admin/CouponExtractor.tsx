@@ -82,7 +82,7 @@ export function CouponExtractor({ stores, onSuccess, onCancel }: CouponExtractor
               code: code,
               discount: discountMatch[0],
               description: line,
-              expiry_text: '31/12/2025',
+              expiry_text: '',
               link: currentGlobalLink,
               store: detectedStore,
               category: code ? defaultCategory : 'Ofertas no link',
@@ -110,7 +110,7 @@ export function CouponExtractor({ stores, onSuccess, onCancel }: CouponExtractor
           code: code,
           discount: mainDiscount,
           description: lines.slice(0, 4).join(' '),
-          expiry_text: '31/12/2025',
+          expiry_text: '',
           link: linkMatch ? linkMatch[0] : '',
           store: detectedStore,
           category: code ? defaultCategory : 'Ofertas no link',
@@ -126,7 +126,7 @@ export function CouponExtractor({ stores, onSuccess, onCancel }: CouponExtractor
           code: codeMatch[1],
           discount: '',
           description: rawText.substring(0, 100),
-          expiry_text: '31/12/2025',
+          expiry_text: '',
           link: currentGlobalLink,
           store: detectedStore,
           category: defaultCategory,
@@ -313,7 +313,7 @@ export function CouponExtractor({ stores, onSuccess, onCancel }: CouponExtractor
 
           <div className="flex justify-between items-center pt-6 border-t border-border">
             <Button variant="outline" className="gap-2 rounded-xl" onClick={() => setExtracted([...extracted, {
-              title: '', code: '', discount: '', description: '', expiry_text: '31/12/2025', link: detectedLink, store: defaultStore, category: defaultCategory
+              title: '', code: '', discount: '', description: '', expiry_text: '', link: detectedLink, store: defaultStore, category: defaultCategory
             }])}>
               <PlusCircle className="h-4 w-4" /> Adicionar Outro
             </Button>

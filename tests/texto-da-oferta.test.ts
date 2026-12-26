@@ -36,3 +36,21 @@ test('"Visitar loja" só usa o site da loja quando ele rende comissão', () => {
   assert.match(affiliateStoreUrl('https://www.awin1.com/cread.php?awinmid=2&awinaffid=9', ids) ?? '', /awinaffid=1/);
   assert.equal(affiliateStoreUrl('', ids), null);
 });
+
+// Textos reais do arquivo de ofertas em 26/12/2026: o site publicava o preço ANTIGO como atual.
+test('"R$ X → R$ Y" e "❌ R$ X ✅ R$ Y": o preço atual é o segundo', () => {
+  assert.deepEqual(formatOfferText('🏷️ Bettdow Projetor 4k 28000 Lumens Full 🧐 TÁ VALENDO A PENA DEMAIS! 💰 R$ 1.999,00 → R$ 1.899,04 (-5% OFF)'), {
+    title: 'Bettdow Projetor 4k 28000 Lumens Full', oldPrice: 'R$ 1.999,00', price: 'R$ 1.899,04', priceNote: null, details: null,
+  });
+  assert.deepEqual(formatOfferText('🔥 Calminex Pomada Uso Veterinário 100g ❌ R$ 65,15 ✅ R$ 50,35 Frete Grátis'), {
+    title: 'Calminex Pomada Uso Veterinário 100g', oldPrice: 'R$ 65,15', price: 'R$ 50,35', priceNote: null, details: 'Frete Grátis',
+  });
+  // Preço que subiu, ou "antigo" absurdo: sem desconto falso.
+  assert.equal(formatOfferText('🏷️ Cabo USB 💰 R$ 10,00 → R$ 12,00').oldPrice, null);
+});
+
+test('valor de desconto de cupom não vira preço', () => {
+  for (const text of ['🔥 Cupom Shopee 🎟 R$ 70 OFF em R$ 399: 70D3D3SC0NT0', 'DIA DE CUPONS NA SHOPEE 🎟️ Cupons até R$ 80 OFF']) {
+    assert.equal(formatOfferText(text).price, null, text);
+  }
+});

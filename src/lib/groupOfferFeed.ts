@@ -209,6 +209,15 @@ const CUT_COUPON_RE = /\s*(?:🎟️\s*)?cupom:?\s*…\s*$/i;
 const PRICE = String.raw`(?:R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?|(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})`;
 const OLD_PRICE_RE = new RegExp(String.raw`\bDe:?\s*(${PRICE})`, 'i');
 const NEW_PRICE_RE = new RegExp(String.raw`\bPOR:?\s*(${PRICE})((?:\s+(?:no|à|a)\s+(?:Pix|vista|prazo))?(?:\s*\([^)]{1,30}\))?)`, 'i');
+// "R$ 1.999,00 → R$ 1.899,04" e "❌ R$ 680,00 ✅ R$ 285,00": antigo e novo lado a lado, sem "De/Por".
+const REAIS = String.raw`R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?`;
+const PRICE_PAIR_RE = new RegExp(String.raw`(?:❌\s*(${REAIS})\s*✅|(${REAIS})\s*(?:→|➡\uFE0F?|->|=>))\s*(${REAIS})`, 'u');
+// "🏷️ Produto 🧐 TÁ VALENDO A PENA! 💰 …": o produto vai do 🏷️ até o próximo emoji; o resto é gancho.
+const TAGGED_TITLE_RE = /🏷\uFE0F?\s*([^\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]{3,})/u;
+// "(-5% OFF)" logo depois do preço repete o que o "de → por" já mostra.
+const PERCENT_OFF_RE = /^\s*\(?-?\d{1,2}%\s*OFF\)?/i;
+// "R$ 70 OFF em R$ 399": valor do desconto do cupom, não preço de produto.
+const DISCOUNT_AFTER_RE = /^\s*(?:de\s+)?(?:off|desconto|desc|abaixo)\b/i;
 // "Link para comprar:" e parecidos, que sobram quando o link sai do texto.
 const LINK_CALL_RE = /\s*(?:link\s+(?:para|pra)\s+comprar|compre\s+aqui|link)\s*:?\s*$/i;
 // "R$ 1229,00" (sem ponto de milhar) → "R$ 1.229,00".
@@ -256,6 +265,20 @@ export function cleanOfferText(raw: string): string {
  */
 export function formatOfferText(raw: string): OfferDisplay {
   const base = cleanOfferText(raw);
+  const pair = PRICE_PAIR_RE.exec(base);
+  if (pair) {
+    const before = base.slice(0, pair.index);
+    const strip = (value: string) => clean(value.replace(DECOR_RE, ' '));
+    const oldValue = pair[1] ?? pair[2];
+    const after = strip(base.slice(pair.index + pair[0].length).replace(PERCENT_OFF_RE, '').replace(CUT_COUPON_RE, '').replace(LINK_CALL_RE, ''));
+    return {
+      title: tidyOfferCase(strip(TAGGED_TITLE_RE.exec(before)?.[1] ?? before)) || 'Oferta',
+      oldPrice: believableOldPrice(oldValue, pair[3]) ? asReais(oldValue) : null,
+      price: asReais(pair[3]),
+      priceNote: null,
+      details: after ? tidyOfferCase(after) : null,
+    };
+  }
   // O gancho ("CORRE, PREÇÃO NA…") vem antes do primeiro ✅ (ou 🛍️, no outro modelo); o produto, depois.
   const mark = /✅|🛍️?/u.exec(base);
   const check = mark?.index ?? -1;
@@ -271,7 +294,7 @@ export function formatOfferText(raw: string): OfferDisplay {
       return { title: tidyOfferCase(clean(plain.slice(0, oldMatch.index))) || tidyOfferCase(clean(plain)), oldPrice: null, price: null, priceNote: null, details: null };
     }
     const loose = ANY_PRICE_RE.exec(plain);
-    if (!loose || loose.index < 3) {
+    if (!loose || loose.index < 3 || DISCOUNT_AFTER_RE.test(plain.slice(loose.index + loose[0].length))) {
       return { title: tidyOfferCase(clean(plain)), oldPrice: null, price: null, priceNote: null, details: null };
     }
     const rest = clean(plain.slice(loose.index + loose[0].length).replace(CUT_COUPON_RE, ''));

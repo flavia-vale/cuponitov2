@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
+import { couponValidity } from './validade.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,16 +14,6 @@ function slugify(text: string): string {
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
-}
-
-function rollingExpiry(): { iso: string; text: string } {
-  const d = new Date()
-  d.setUTCDate(d.getUTCDate() + 1)
-  d.setUTCHours(23, 59, 59, 999)
-  return {
-    iso: d.toISOString(),
-    text: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' })
-  }
 }
 
 function determineCategory(promo: any, storeName: string): string {
@@ -184,7 +175,7 @@ serve(async (req) => {
 
             if (!store) continue
 
-            const rolling = rollingExpiry()
+            const validity = couponValidity(promo)
             const couponData = {
               awin_promotion_id: String(promo.promotionId ?? promo.id),
               store_id: store.id,
@@ -196,12 +187,10 @@ serve(async (req) => {
               code: promo.voucher?.code ?? promo.voucherCode ?? null,
               type: promo.type ?? 'voucher',
               link: promo.urlTracking ?? promo.url ?? '',
-              expiry: promo.endDate ? new Date(promo.endDate).toISOString() : rolling.iso,
-              expiry_text: promo.endDate
-                ? new Date(promo.endDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' })
-                : rolling.text,
+              expiry: validity.iso,
+              expiry_text: validity.text,
               start_date: promo.startDate ? new Date(promo.startDate).toISOString() : null,
-              status: true,
+              status: !validity.expired,
               updated_at: new Date().toISOString(),
               category: determineCategory(promo, advertiser.name ?? account.name)
             }
@@ -227,8 +216,8 @@ serve(async (req) => {
                   terms: couponData.terms,
                   code: couponData.code,
                   link: couponData.link,
-                  expiry: rolling.iso,
-                  expiry_text: rolling.text,
+                  expiry: couponData.expiry,
+                  expiry_text: couponData.expiry_text,
                   start_date: couponData.start_date,
                   status: couponData.status,
                   updated_at: couponData.updated_at,

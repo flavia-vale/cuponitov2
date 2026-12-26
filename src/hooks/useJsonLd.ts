@@ -6,10 +6,6 @@ import { useSettings } from '@/hooks/useSettings';
 import { LEGAL_ORGANIZATION_FIELDS, organizationSameAs, socialProfileUrls } from '@/lib/organization';
 import { authorPersonSchema, FLAVIA_VALE_LINKEDIN, type AuthorProfile } from '@/lib/authors';
 
-function fallbackValidThrough() {
-  return `${new Date().getFullYear()}-12-31`;
-}
-
 // ── Breadcrumbs ──────────────────────────────────────────────────────────────
 
 function breadcrumbHome() {
@@ -249,7 +245,6 @@ function collectionPageSchema(name: string, description: string, path: string) {
 }
 
 function couponItemList(listName: string, coupons: Coupon[]) {
-  const fallback = fallbackValidThrough();
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -265,7 +260,7 @@ function couponItemList(listName: string, coupons: Coupon[]) {
         seller: { "@type": "Organization", name: c.store },
         priceCurrency: "BRL",
         price: "0",
-        validThrough: c.expiry || fallback,
+        ...(c.expiry ? { validThrough: c.expiry } : {}),
         availability: "https://schema.org/InStock",
       },
     })),
