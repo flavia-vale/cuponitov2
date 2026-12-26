@@ -5,6 +5,8 @@ import FeaturedGuidesLinks from '@/components/blog/FeaturedGuidesLinks';
 import SEOHead from '@/components/SEOHead';
 import { getLatestUpdatedLabel } from '@/lib/seo';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { useLiveStores } from '@/hooks/useLiveStores';
+import { isGenericStoreName } from '@/lib/liveStores';
 import { useCoupons } from '@/hooks/useCoupons';
 import PartnerStoreCard from '@/components/PartnerStoreCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,16 +18,18 @@ const Footer = lazy(() => import('@/components/Footer'));
 
 export default function LojasPage() {
   const [search, setSearch] = useState('');
-  const { data: storeBrands, isLoading } = useStoreBrands();
+  const { data: storeBrands } = useStoreBrands();
+  const { stores: liveStoreBrands, isLoading } = useLiveStores();
   const { data: coupons } = useCoupons();
 
   const lastUpdatedLabel = useMemo(() => getLatestUpdatedLabel(coupons), [coupons]);
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase().trim();
-    if (!term) return storeBrands ?? [];
-    return (storeBrands ?? []).filter(s => s.name.toLowerCase().includes(term));
-  }, [storeBrands, search]);
+    if (!term) return liveStoreBrands;
+    // Quem busca pelo nome acha também a loja sem cupom agora: a página dela oferece o grupo.
+    return (storeBrands ?? []).filter(s => !isGenericStoreName(s.name) && s.name.toLowerCase().includes(term));
+  }, [storeBrands, liveStoreBrands, search]);
 
   const couponCountMap = useMemo(() => {
     const map: Record<string, number> = {};

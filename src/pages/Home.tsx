@@ -10,6 +10,8 @@ import SEOHead from '@/components/SEOHead';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCoupons } from '@/hooks/useCoupons';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { useLiveStores } from '@/hooks/useLiveStores';
+import { featuredFirst } from '@/lib/liveStores';
 import { useSettings } from '@/hooks/useSettings';
 import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { getMonthYear, isExpired, isStale, sortCoupons } from '@/lib/utils';
@@ -26,7 +28,8 @@ const PartnerStoreCard = lazy(() => import('@/components/PartnerStoreCard'));
 
 export default function Home() {
   const { data: coupons, isLoading: couponsLoading } = useCoupons();
-  const { data: storeBrands, isLoading: storesLoading } = useStoreBrands();
+  const { data: storeBrands } = useStoreBrands();
+  const { stores: liveStoreBrands, isLoading: storesLoading } = useLiveStores();
   const { data: settings } = useSettings();
   const { data: couponCategories = [] } = useCouponCategories();
   const monthYear = getMonthYear();
@@ -59,11 +62,7 @@ export default function Home() {
     return remaining.filter(c => c.category === activeCategory).slice(0, 5);
   }, [validCoupons, featuredCoupons, activeCategory]);
 
-  const featuredStores = useMemo(() => {
-    const starred = (storeBrands ?? []).filter(s => s.is_featured);
-    const pool = starred.length > 0 ? starred : (storeBrands ?? []);
-    return pool.slice(0, 6);
-  }, [storeBrands]);
+  const featuredStores = featuredFirst(liveStoreBrands, 6);
 
   const storeBrandMap = useMemo(() => {
     const map: Record<string, any> = {};

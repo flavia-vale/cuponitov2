@@ -4,6 +4,7 @@ import { Route } from '@/routes/cupons';
 import Header from '@/components/Header';
 import FeaturedGuidesLinks from '@/components/blog/FeaturedGuidesLinks';
 import SEOHead from '@/components/SEOHead';
+import { COUPONS_META_DESCRIPTION } from '@/lib/seo';
 import { useCoupons } from '@/hooks/useCoupons';
 import { useStoreBrands } from '@/hooks/useStoreBrands';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -68,7 +69,7 @@ export default function CuponsPage() {
     <div className="min-h-screen bg-[#f8f9fa]">
       <SEOHead
         title="Cupons de Desconto Verificados {month_year} | Cuponito"
-        description="Encontre cupons e ofertas verificados das melhores lojas. Códigos atualizados hoje — Amazon, Shopee, Mercado Livre e muito mais."
+        description={COUPONS_META_DESCRIPTION}
         canonical="https://www.cuponito.com.br/cupons"
         jsonLdRoute={{ type: 'cupons' }}
       />

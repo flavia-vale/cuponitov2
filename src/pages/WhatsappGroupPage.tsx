@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
+import { groupMetaDescription } from '@/lib/seo';
 import GroupJoinCTA from '@/components/GroupJoinCTA';
 import GroupOfferList from '@/components/GroupOfferList';
 import { useGroupOffers } from '@/hooks/useGroupOffers';
@@ -112,7 +113,7 @@ export default function WhatsappGroupPage({ slug = GROUP_HUB_SLUG }: WhatsappGro
     <div className="min-h-screen overflow-x-hidden bg-[#f8f9fa] font-sans">
       <SEOHead
         title={page.title}
-        description={page.meta_description}
+        description={groupMetaDescription(page.meta_description)}
         canonical={canonical}
         ogImage={firstContentImage(page.content) ?? undefined}
         ogUpdatedTime={page.updated_at}

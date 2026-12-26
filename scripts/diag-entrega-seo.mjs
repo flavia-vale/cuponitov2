@@ -8,6 +8,7 @@
 //    (sem executar JavaScript)
 // 3. as URLs do site antigo redirecionam 301
 // 4. o "o que o grupo não faz" do llms.txt e da página do grupo é igual ao da fonte única
+// 5. descrição entre 110 e 160, sem `query-input` e nenhuma loja do sitemap presa a um link só
 
 const DEFAULT_HOST = 'https://www.cuponito.com.br';
 const OAI_UA = 'Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)';
@@ -40,6 +41,8 @@ async function mapLimit(items, limit, worker) {
 
 const { host } = parseArgs(process.argv.slice(2));
 let failures = 0;
+/** URL do sitemap → HTML servido. */
+const pages = new Map();
 
 // ── 1. sitemap sem 404 ───────────────────────────────────────────────────────
 console.log(`1. Varredura do sitemap de ${host}`);
@@ -49,6 +52,7 @@ if (!sitemapResponse.ok) {
   failures += 1;
 } else {
   const xml = await sitemapResponse.text();
+  // Lido de novo na parte 5, para não pedir as páginas duas vezes.
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].trim());
   console.log(`   ${urls.length} URLs no sitemap`);
   // A Vercel responde 403 "Forbidden" a rajadas do mesmo IP (proteção de taxa),
@@ -58,6 +62,7 @@ if (!sitemapResponse.ok) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         const response = await fetch(url, { headers: { 'User-Agent': OAI_UA }, redirect: 'manual' });
+        if (response.status === 200) pages.set(url, await response.text());
         if (response.status === 200 || attempt === 1) return { url, status: response.status };
       } catch (error) {
         if (attempt === 1) return { url, status: 0, error: error.message };
@@ -174,6 +179,38 @@ console.log('\n4. "O que o grupo não faz" igual ao da fonte única');
         console.log(`   FALHA ${path} — ${error.message}`);
       }
     }
+  }
+}
+
+// ── 5. descrição, JSON-LD e links internos ───────────────────────────────────
+console.log('\n5. Descrições, JSON-LD e links internos');
+{
+  const origin = new URL(host).origin;
+  const problems = [];
+  const inbound = new Map();
+  for (const [url, html] of pages) {
+    const path = new URL(url).pathname;
+    const description = (html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '').replace(/&[a-z#0-9]+;/g, '.');
+    if (description.length < 110 || description.length > 160) problems.push(`descrição com ${description.length} caracteres: ${path}`);
+    if (html.includes('query-input')) problems.push(`JSON-LD com query-input: ${path}`);
+    const targets = new Set(
+      [...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].map(match => {
+        const target = new URL(match[1].replace(/&amp;/g, '&'), url);
+        return target.origin === origin || target.origin === DEFAULT_HOST ? target.pathname : null;
+      })
+    );
+    for (const target of targets) if (target && target !== path) inbound.set(target, (inbound.get(target) ?? 0) + 1);
+  }
+  for (const url of pages.keys()) {
+    const path = new URL(url).pathname;
+    if (path.startsWith('/desconto/') && (inbound.get(path) ?? 0) < 2) problems.push(`loja com ${inbound.get(path) ?? 0} link(s) interno(s): ${path}`);
+  }
+  for (const problem of problems.slice(0, 20)) console.log(`   ${problem}`);
+  if (problems.length > 0) {
+    failures += 1;
+    console.log(`   FALHA: ${problems.length} problema(s)`);
+  } else {
+    console.log(`   OK: ${pages.size} páginas`);
   }
 }
 

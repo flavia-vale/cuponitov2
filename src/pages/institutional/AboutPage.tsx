@@ -1,3 +1,4 @@
+import { ABOUT_META_DESCRIPTION } from '@/lib/seo';
 import InstitutionalLayout from './InstitutionalLayout';
 import { FLAVIA_VALE_LINKEDIN } from '@/lib/authors';
 import {
@@ -12,7 +13,7 @@ export default function AboutPage() {
   return (
     <InstitutionalLayout
       title="Quem somos nós"
-      description="Conheça a história do Cuponito e nossa missão de encontrar cupons testados e descontos bons no Brasil."
+      description={ABOUT_META_DESCRIPTION}
       canonical="https://www.cuponito.com.br/quem-somos"
       jsonLdRoute={{ type: 'about' }}
     >

@@ -2,6 +2,7 @@ import { escapeHtml } from './markdown';
 import { FLAVIA_VALE_LINKEDIN } from '../src/lib/authors';
 import { LEGAL_ORGANIZATION_FIELDS, organizationSameAs } from '../src/lib/organization';
 import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
+import { fitMetaDescription } from '../src/lib/seo';
 
 export const SITE_URL = 'https://www.cuponito.com.br';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
@@ -47,7 +48,8 @@ const PRERENDER_STYLE = `<style>
   </style>`;
 
 /** Tags de <head> que precisam existir no HTML do servidor (sem JavaScript). */
-export function renderHead(meta: HeadMeta, jsonLd: unknown[]): string {
+export function renderHead(input: HeadMeta, jsonLd: unknown[]): string {
+  const meta = { ...input, description: fitMetaDescription(input.description) };
   const image = meta.ogImage || DEFAULT_OG_IMAGE;
   const ogType = meta.ogType || 'website';
 

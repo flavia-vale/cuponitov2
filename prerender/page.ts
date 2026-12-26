@@ -3,7 +3,6 @@
 // quando a função falha): os dois devolvem o MESMO HTML.
 
 import {
-  fetchAllStores,
   fetchAuthor,
   fetchAuthorByName,
   fetchCategories,
@@ -15,6 +14,8 @@ import {
   fetchFeaturedPosts,
   fetchRecentPosts,
   fetchFeaturedStores,
+  fetchLiveCategories,
+  fetchLiveStores,
   fetchArchivedOffers,
   fetchGroupOffers,
   fetchHomeRowPages,
@@ -67,7 +68,7 @@ import {
 } from '../src/lib/groupOfferFeed';
 import { FLAVIA_VALE_NAME } from '../src/lib/authors';
 import { feedStoreForSlug } from '../src/lib/storeOffers';
-import { primaryStoreSlug } from '../src/lib/seo';
+import { neighborStores, primaryStoreSlug } from '../src/lib/liveStores';
 import {
   renderAboutPage,
   renderAchadinhosPage,
@@ -269,7 +270,7 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
     if (!store) return null;
     const [coupons, stores, posts, groupPages, groupSettings, categories, offers] = await Promise.all([
       fetchStoreCoupons(store),
-      fetchFeaturedStores(8),
+      fetchLiveStores(),
       fetchFeaturedPosts(3),
       fetchGroupPages(),
       fetchGroupSettings(),
@@ -285,7 +286,7 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
       // O botão passa pelo /entrar (mede a página); o destino é resolvido lá, com a mesma regra.
       joinUrl: buildJoinTrackingHref({ origin: 'html_store', groupSlug: groupPage?.slug, pagePath: `/desconto/${store.slug}` }),
       info: groupInfoForPage(groupSettings.info, groupPage),
-    }, canonicalSlug, offers);
+    }, canonicalSlug, offers, neighborStores(stores, store.slug));
   }
 
   if (pathname === DIRECTORY_PATH || pathname === `${DIRECTORY_PATH}/`) {
@@ -410,8 +411,8 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
   if (/^\/$/.test(pathname)) {
     const [coupons, stores, categories, posts, seo, groupPages, offerRows] = await Promise.all([
       fetchTopCoupons(20),
-      fetchAllStores(12),
-      fetchCategories(12),
+      fetchFeaturedStores(12),
+      fetchLiveCategories(),
       fetchPublishedPosts(5),
       fetchHomeSeo(),
       fetchGroupPages(),
@@ -423,7 +424,7 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
   if (/^\/cupons\/?$/.test(pathname)) {
     const [coupons, categories, stores, posts] = await Promise.all([
       fetchTopCoupons(60),
-      fetchCategories(),
+      fetchLiveCategories(),
       fetchFeaturedStores(6),
       fetchFeaturedPosts(3),
     ]);
@@ -431,7 +432,7 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
   }
 
   if (/^\/lojas\/?$/.test(pathname)) {
-    const [stores, posts] = await Promise.all([fetchAllStores(), fetchFeaturedPosts(3)]);
+    const [stores, posts] = await Promise.all([fetchLiveStores(), fetchFeaturedPosts(3)]);
     return renderStoresPage(stores, { stores: [], posts });
   }
 

@@ -39,6 +39,29 @@ export function lomadeeChannelShortUrl(channels: unknown, channelId: string | nu
   return null;
 }
 
+// ── Nome da loja ─────────────────────────────────────────────────────────────
+// Quando a busca da marca falhava, a loja era gravada como "Loja Lomadee" e ficava assim para sempre
+// (três lojas diferentes com o mesmo nome, visto em 24/12/2026). Agora a oferta espera a próxima
+// sincronização, e a loja que já está com o nome de reserva é corrigida quando a marca responder.
+// Mesma lista de `isGenericStoreName` (src/lib/liveStores.ts).
+const GENERIC_STORE_NAME = /^(loja lomadee|lomadee teste)$/i;
+
+function realName(name: unknown): string | null {
+  const text = String(name ?? '').trim();
+  return text && !GENERIC_STORE_NAME.test(text) ? text : null;
+}
+
+/** Nome a usar e se a loja do banco precisa ser renomeada. `name` nulo = ainda não sabemos quem é. */
+export function resolveLomadeeStoreName(
+  brandName: unknown,
+  savedName: unknown
+): { name: string | null; rename: boolean } {
+  const saved = realName(savedName);
+  if (saved) return { name: saved, rename: false };
+  const brand = realName(brandName);
+  return { name: brand, rename: Boolean(brand && savedName) };
+}
+
 function httpsGetJson(url: string, headers: Record<string, string> = {}, maxRedirects = 5): Promise<{ ok: boolean; status: number; text: string; finalUrl: string; redirects: string[] }> {
   const redirects: string[] = [];
   const attempt = (currentUrl: string, left: number): Promise<{ ok: boolean; status: number; text: string; finalUrl: string; redirects: string[] }> =>
@@ -226,7 +249,7 @@ export default async function handler(req: any, res: any): Promise<void> {
       }
     } catch { }
 
-    const stats = { inserted: 0, updated: 0, skipped: 0, stores_created: 0, skipped_no_url: 0, skipped_no_store: 0, skipped_db_error: 0, shortener_errors: 0, offer_types: {} as Record<string, number>, sample_errors: [] as string[], sample_payload: null as any, started_page: resumePage, last_page: resumePage, partial: false };
+    const stats = { inserted: 0, updated: 0, skipped: 0, stores_created: 0, skipped_no_url: 0, skipped_no_store: 0, skipped_no_name: 0, stores_renamed: 0, skipped_db_error: 0, shortener_errors: 0, offer_types: {} as Record<string, number>, sample_errors: [] as string[], sample_payload: null as any, started_page: resumePage, last_page: resumePage, partial: false };
     const errors: string[] = [];
     let page = resumePage;
     let hasMore = true;
@@ -273,7 +296,7 @@ export default async function handler(req: any, res: any): Promise<void> {
               const { ok: brandOk, text: brandText } = await httpsGetJson(`${baseUrl}/affiliate/brands/${orgId}`, apiHeaders);
               if (brandOk) {
                 const brandData = JSON.parse(brandText);
-                brandCache[orgId] = { name: brandData.data?.name ?? 'Loja Lomadee', logo: brandData.data?.logo ?? '' };
+                if (brandData.data?.name) brandCache[orgId] = { name: brandData.data.name, logo: brandData.data.logo ?? '' };
               }
             } catch { }
           })
@@ -287,16 +310,30 @@ export default async function handler(req: any, res: any): Promise<void> {
             const orgId = campaign.organizationId;
             if (!orgId) { stats.skipped++; continue; }
 
-            let brandName = 'Loja Lomadee';
-            let brandLogo = '';
-            if (brandCache[orgId]) { brandName = brandCache[orgId].name; brandLogo = brandCache[orgId].logo; }
+            const brandLogo: string = brandCache[orgId]?.logo ?? '';
+            let brandName = '';
 
             // Registro de loja (sem filtros de habilitação por enquanto)
             let storeDbId: string | null = null;
             try {
-              const storeRows = await db.select<{ id: string }>('stores', `store_id=eq.${orgId}&select=id`);
+              const storeRows = await db.select<{ id: string; name: string }>('stores', `store_id=eq.${orgId}&select=id,name`);
+              const resolved = resolveLomadeeStoreName(brandCache[orgId]?.name, storeRows[0]?.name);
+              if (!resolved.name) { stats.skipped_no_name++; stats.skipped++; continue; }
+              brandName = resolved.name;
               if (storeRows.length > 0) {
                 storeDbId = storeRows[0].id;
+                if (resolved.rename) {
+                  // O endereço antigo também era genérico ("cupom-desconto-loja-lomadee"): troca junto.
+                  const slug = `cupom-desconto-${slugify(brandName)}`;
+                  const data = { name: brandName, ...(brandLogo ? { logo_url: brandLogo } : {}) };
+                  try {
+                    await db.update('stores', { ...data, slug }, `id=eq.${storeDbId}`);
+                  } catch {
+                    // Já existe loja com esse endereço: fica como repetida dela.
+                    await db.update('stores', { ...data, slug: `${slug}-${orgId}` }, `id=eq.${storeDbId}`);
+                  }
+                  stats.stores_renamed++;
+                }
               } else {
                 const slug = `cupom-desconto-${slugify(brandName)}`;
                 try {
@@ -426,6 +463,8 @@ export default async function handler(req: any, res: any): Promise<void> {
             brands_cached: Object.keys(brandCache).length,
             skipped_no_url: stats.skipped_no_url,
             skipped_no_store: stats.skipped_no_store,
+            skipped_no_name: stats.skipped_no_name,
+            stores_renamed: stats.stores_renamed,
             skipped_db_error: stats.skipped_db_error,
             shortener_errors: stats.shortener_errors,
             offer_types: stats.offer_types,

@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useJsonLd, type JsonLdRoute } from '@/hooks/useJsonLd';
 import { getMonthYear } from '@/lib/utils';
-import { SITE_URL } from '@/lib/seo';
+import { SITE_URL, fitMetaDescription } from '@/lib/seo';
 
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 
@@ -37,7 +37,7 @@ const SEOHead = ({
   const monthYear = getMonthYear();
 
   const finalTitle = title.replace('{month_year}', monthYear);
-  const finalDescription = description.replace('{month_year}', monthYear);
+  const finalDescription = fitMetaDescription(description.replace('{month_year}', monthYear));
   const finalImage = ogImage ?? DEFAULT_OG_IMAGE;
 
   return (

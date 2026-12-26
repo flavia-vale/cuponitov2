@@ -1,17 +1,12 @@
-import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useStoreBrands } from '@/hooks/useStoreBrands';
+import { useLiveStores } from '@/hooks/useLiveStores';
+import { featuredFirst } from '@/lib/liveStores';
 import { LEGAL_LINE } from '@/lib/organization';
 
 const Footer = () => {
-  const { data: storeBrands } = useStoreBrands();
+  const { stores } = useLiveStores();
 
-  const popularStores = useMemo(() => {
-    const brands = storeBrands ?? [];
-    const featured = brands.filter((b) => b.is_featured);
-    const pool = featured.length > 0 ? featured : brands;
-    return pool.slice(0, 4);
-  }, [storeBrands]);
+  const popularStores = featuredFirst(stores, 4);
 
   return (
     <footer className="mt-10 bg-[#1a1a1a] px-5 py-[30px]">
