@@ -27,6 +27,15 @@ para deixar o pedido mais curto — mas não substitui os dados acima. Sem os da
 
 ---
 
+## 💰 IA PAGA: PERGUNTAR ANTES (regra da Flávia, 26/12/2026)
+
+Nunca chamar IA ou API que gasta dinheiro (WaveSpeed, Gemini, geração de imagem/vídeo, medição de citação por IA
+com `scripts/lib/citacaoIa.mjs` etc.) sem o OK da Flávia **antes**. Vale também para teste, valor de centavos e
+credencial já conectada. Pedir dizendo: o que vai rodar, quantas chamadas, custo estimado e a opção grátis.
+O OK vale só para aquela rodada; nova rodada = novo pedido.
+
+---
+
 ## 🚨 REGRAS DE BANCO — NÃO VIOLAR
 
 ### `useCoupons.ts` — NUNCA adicionar join com `stores`
