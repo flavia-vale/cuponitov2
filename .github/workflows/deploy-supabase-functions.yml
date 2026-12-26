@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'supabase/functions/**'
+      - 'supabase/config.toml'
+      - 'scripts/publicar-funcoes.sh'
       - '.github/workflows/deploy-supabase-functions.yml'
   workflow_dispatch:
     inputs:
@@ -13,58 +15,82 @@ on:
         required: false
         type: string
 
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
 concurrency:
   group: deploy-supabase-functions
   cancel-in-progress: false
+
+env:
+  TITULO_DO_AVISO: 'Publicação das funções do Supabase falhou'
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: jyvmrkykukialdbcebei
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
+      # Versão fixa: com `latest`, uma versão nova passou a exigir confirmação e quebrou a publicação.
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
 
-      - name: Determina funções a deployar
+      - name: Determina funções a publicar
         id: fns
+        env:
+          FUNCAO: ${{ inputs.function_name }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ -n "${{ github.event.inputs.function_name }}" ]; then
-              echo "fns=${{ github.event.inputs.function_name }}" >> "$GITHUB_OUTPUT"
-              echo "Selecionada manualmente: ${{ github.event.inputs.function_name }}"
-            else
-              all=$(ls supabase/functions/ | tr '\n' ' ')
-              echo "Dispatch sem função específica — deployando todas: $all"
-              echo "fns=$all" >> "$GITHUB_OUTPUT"
-            fi
-            exit 0
-          fi
-          # Push: deploya apenas funções tocadas no commit
-          changed=$(git diff --name-only HEAD^ HEAD -- 'supabase/functions/' | awk -F/ '{print $3}' | sort -u | tr '\n' ' ')
-          if [ -z "$changed" ]; then
-            echo "Nenhuma função alterada neste push."
-            echo "fns=" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -n "$FUNCAO" ]; then fns="$FUNCAO"; else fns=$(ls supabase/functions/ | tr '\n' ' '); fi
           else
-            echo "Funções alteradas: $changed"
-            echo "fns=$changed" >> "$GITHUB_OUTPUT"
+            # Desde a última publicação que deu certo, não só deste commit: o que falhou antes entra junto.
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-supabase-functions.yml/runs?event=push&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+            if [ -z "$base" ] || ! git merge-base --is-ancestor "$base" HEAD; then base=HEAD^; fi
+            echo "Comparando com $base"
+            fns=$(git diff --name-only "$base" HEAD -- 'supabase/functions/' | awk -F/ 'NF > 3 {print $3}' | sort -u | tr '\n' ' ')
           fi
+          echo "Funções a publicar: ${fns:-nenhuma}"
+          echo "fns=$(echo "$fns" | xargs)" >> "$GITHUB_OUTPUT"
 
-      - name: Deploy
+      - name: Publica
         if: steps.fns.outputs.fns != ''
+        env:
+          FNS: ${{ steps.fns.outputs.fns }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: jyvmrkykukialdbcebei
+        run: bash scripts/publicar-funcoes.sh $FNS
+
+      - name: Avisa que falhou
+        if: failure()
+        env:
+          FNS: ${{ steps.fns.outputs.fns }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          for fn in ${{ steps.fns.outputs.fns }}; do
-            echo "::group::Deploy $fn"
-            supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_REF"
-            echo "::endgroup::"
+          texto="A publicação falhou depois de 3 tentativas. O site segue no ar com a versão anterior das funções.
+
+          Funções desta rodada: ${FNS:-não identificadas}
+          Detalhes: $EXECUCAO
+
+          A próxima publicação tenta estas de novo e fecha este aviso se der certo."
+          aberto=$(gh issue list --state open --search "in:title \"$TITULO_DO_AVISO\"" --json number --jq '.[0].number // empty')
+          if [ -n "$aberto" ]; then gh issue comment "$aberto" --body "$texto"; else gh issue create --title "$TITULO_DO_AVISO" --body "$texto"; fi
+
+      # Só no push: ele publica tudo que estava pendente. Uma função avulsa não prova que o resto saiu.
+      - name: Fecha o aviso
+        if: success() && github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          for n in $(gh issue list --state open --search "in:title \"$TITULO_DO_AVISO\"" --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Resolvido: a publicação seguinte deu certo."
           done

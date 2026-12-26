@@ -1,1 +1,36 @@
 project_id = "jyvmrkykukialdbcebei"
+
+# Estado de produção em 26/12/2026: todas aceitam chamada sem JWT (cron, painel e sync-dispatcher).
+# Fica escrito aqui para a publicação não mudar isso sem querer. Função nova precisa da sua linha (tests/publicar-funcoes.test.ts).
+[functions.awin-integrations]
+verify_jwt = false
+
+[functions.enrich-store]
+verify_jwt = false
+
+[functions.expire-coupons]
+verify_jwt = false
+
+[functions.recategorize-coupons]
+verify_jwt = false
+
+[functions.scan-coupon-sources]
+verify_jwt = false
+
+[functions.sync-awin]
+verify_jwt = false
+
+[functions.sync-awin-others]
+verify_jwt = false
+
+[functions.sync-casas-bahia]
+verify_jwt = false
+
+[functions.sync-dispatcher]
+verify_jwt = false
+
+[functions.sync-lomadee]
+verify_jwt = false
+
+[functions.sync-rakuten]
+verify_jwt = false
