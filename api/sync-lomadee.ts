@@ -161,14 +161,60 @@ function slugify(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
-function rollingExpiry(): { iso: string; text: string } {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + 1);
-  d.setUTCHours(23, 59, 59, 999);
+// CÓPIA de supabase/functions/sync-awin/validade.ts (a função da Vercel não importa de lá). Os testes
+// rodam os mesmos casos nas duas: mudou uma, mude a outra.
+export interface CouponValidity {
+  /** Validade real (ISO) ou null quando a rede não informa. */
+  iso: string | null
+  /** "31/12/2026" ou '' (a coluna `expiry_text` não aceita nulo). */
+  text: string
+  expired: boolean
+}
+
+function parseDate(value: unknown): Date | null {
+  if (typeof value !== 'string' || !value.trim()) return null
+  const raw = value.trim()
+  // Só o dia, sem hora: vale até o fim dele em Brasília (em UTC viraria a véspera).
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T23:59:59-03:00` : raw)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+const TEXT_DEADLINE = /v[aá]lid[oa]s?\s+(?:s[oó]\s+)?at[eé]\s+(?:o\s+)?(?:dia\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\d/])/i
+
+/** "Válido até 20/09!" no texto → fim desse dia. Sem ano, vale o primeiro 20/09 depois do início; sem início, null. */
+function textDeadline(text: string, start: Date | null): Date | null {
+  const match = TEXT_DEADLINE.exec(text)
+  if (!match) return null
+  const day = Number(match[1])
+  const month = Number(match[2])
+  if (day < 1 || day > 31 || month < 1 || month > 12) return null
+  const endOf = (year: number) =>
+    new Date(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T23:59:59-03:00`)
+  let date: Date
+  if (match[3]) date = endOf(match[3].length === 2 ? 2000 + Number(match[3]) : Number(match[3]))
+  else if (start) {
+    date = endOf(start.getUTCFullYear())
+    if (date < start) date = endOf(start.getUTCFullYear() + 1)
+  } else return null
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+/** A menor entre a data da rede e a escrita no próprio cupom. Nenhuma → sem validade, nunca uma inventada. */
+export function couponValidity(
+  coupon: { endDate?: unknown; startDate?: unknown; title?: string | null; description?: string | null },
+  now: Date = new Date()
+): CouponValidity {
+  const dates = [
+    parseDate(coupon.endDate),
+    textDeadline(`${coupon.title ?? ''} ${coupon.description ?? ''}`, parseDate(coupon.startDate)),
+  ].filter((date): date is Date => date !== null)
+  if (dates.length === 0) return { iso: null, text: '', expired: false }
+  const date = dates.reduce((a, b) => (a < b ? a : b))
   return {
-    iso: d.toISOString(),
-    text: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
-  };
+    iso: date.toISOString(),
+    text: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
+    expired: date < now,
+  }
 }
 
 function determineCategory(title: string, description: string, categoryName: string): string {
@@ -387,8 +433,12 @@ export default async function handler(req: any, res: any): Promise<void> {
 
             const code: string | null = campaign.code ?? null;
             const promotionId = `lomadee_${campaign.id}`;
-            const expiryDate = campaign.period?.endAt ? new Date(campaign.period.endAt) : null;
-            const rolling = rollingExpiry();
+            const validity = couponValidity({
+              endDate: campaign.period?.endAt,
+              startDate: campaign.period?.startAt,
+              title: campaign.name,
+              description: campaign.description,
+            });
 
             const couponData = {
               store_id: storeDbId,
@@ -398,12 +448,10 @@ export default async function handler(req: any, res: any): Promise<void> {
               code,
               discount: '', // Lomadee não fornece desconto em %
               link: linkUrl,
-              expiry: expiryDate ? expiryDate.toISOString() : rolling.iso,
-              expiry_text: expiryDate
-                ? expiryDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' })
-                : rolling.text,
+              expiry: validity.iso,
+              expiry_text: validity.text,
               start_date: campaign.period?.startAt ? new Date(campaign.period.startAt).toISOString() : null,
-              status: true,
+              status: !validity.expired,
               category: determineCategory(campaign.name ?? '', campaign.description ?? '', campaign.categories?.join(' ') ?? ''),
               updated_at: new Date().toISOString(),
               awin_promotion_id: promotionId,
@@ -419,8 +467,8 @@ export default async function handler(req: any, res: any): Promise<void> {
                 await db.update('coupons', {
                   title: couponData.title, description: couponData.description,
                   code: couponData.code, link: couponData.link,
-                  expiry: rolling.iso,
-                  expiry_text: rolling.text,
+                  expiry: couponData.expiry,
+                  expiry_text: couponData.expiry_text,
                   status: couponData.status,
                   updated_at: couponData.updated_at, store: couponData.store, store_id: couponData.store_id,
                 }, `awin_promotion_id=eq.${promotionId}`);
