@@ -2,6 +2,23 @@
 
 Lista viva: o Claude acrescenta itens a cada entrega. Marque `[x]` quando fizer.
 
+## 🆕 Promo Ferramentas, Promo Agro e Promo Impressora 3D (26/12)
+
+- [x] Link Inteligente: `262/promo-ferramentas` abre o convite (conferido em 26/12).
+- [ ] SQL Editor, já: `20261226120000_natal_e_presentes_no_grupo_geral.sql` (os botões de Natal e Presentes davam 404).
+- [ ] Mesclar o PR e, com os três links abrindo o WhatsApp, rodar `20261226130000_promo_ferramentas_agro_impressora_3d.sql`.
+- [ ] n1: pôr os três links no fim de `SMART_LINK_PUBLIC_FEED` e tirar `262/promo-natal` e `262/promo-presentes`.
+- [ ] Trocar a descrição de todos os grupos pelo texto de `docs/descricao-grupos-whatsapp.md`.
+- [ ] Cadastrar os três nos diretórios (`docs/kit-diretorios-e-telegram-2026-10-30.md`, "Grupos de 26/12").
+- [ ] Search Console, depois das migrations, pedir indexação de:
+  - https://www.cuponito.com.br/ofertas/ferramentas
+  - https://www.cuponito.com.br/ofertas/impressora-3d
+  - https://www.cuponito.com.br/ofertas/agro
+  - https://www.cuponito.com.br/grupos-de-promocao
+  - https://www.cuponito.com.br/grupo-whatsapp
+- [ ] Mandar o Planejador de agro e impressora 3D: as páginas saíram só com o autocompletar do Google.
+- [ ] Claude, depois das migrations: IndexNow das URLs acima e das duas de Natal, `seo:entrega`, `seo:robos` e rodada de IA (`de=14`).
+
 ## 🔝 Fila única de reindexação (15/11) — substitui as listas de reindexação abaixo
 
 Junta os pedidos que estavam abertos (10/10, 18/10, 12/11 e 13/11). Conferido em 15/11: todas

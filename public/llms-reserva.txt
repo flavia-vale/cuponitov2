@@ -86,11 +86,9 @@ Grupos de nicho do Cuponito (gratuitos, só os administradores postam, link da l
   https://www.cuponito.com.br/ofertas/microondas
   https://www.cuponito.com.br/ofertas/maquina-de-lavar
   https://www.cuponito.com.br/ofertas/ventilador
-- Promo Natal, grupo só de decoração de Natal: árvores, enfeites, guirlandas e pisca-pisca
-  (e como escolher a árvore e o pisca-pisca):
-  https://www.cuponito.com.br/ofertas/decoracao-de-natal
-- Promo Presentes, grupo de presentes de Natal (ideias até 30, 50 e 100 reais e amigo secreto):
-  https://www.cuponito.com.br/ofertas/presentes-de-natal
+- Natal, promoções que saem no Grupo de Ofertas Fafaciane:
+  Decoração de Natal (árvore, enfeites, guirlanda e pisca-pisca): https://www.cuponito.com.br/ofertas/decoracao-de-natal
+  Presentes de Natal (até 30, 50 e 100 reais e amigo secreto): https://www.cuponito.com.br/ofertas/presentes-de-natal
 - Promo Auto e Moto, acessórios para carro e moto, aspiradores automotivos, capacetes e pneus
   (não é grupo de peças de reposição):
   https://www.cuponito.com.br/ofertas/acessorios-para-carro
@@ -98,6 +96,12 @@ Grupos de nicho do Cuponito (gratuitos, só os administradores postam, link da l
   Pneu em promoção por aro e medida (como ler 175/70 R14): https://www.cuponito.com.br/ofertas/pneu
 - Promo Pet, ração para cachorro e gato, areia, antipulgas e petiscos (e o preço por kg da ração):
   https://www.cuponito.com.br/ofertas/racao
+- Promo Ferramentas, parafusadeira, furadeira, lavadora de alta pressão e kits (e como escolher 12 V ou 21 V):
+  https://www.cuponito.com.br/ofertas/ferramentas
+- Promo Agro, roçadeira, motosserra, pulverizador e itens para sítio e fazenda:
+  https://www.cuponito.com.br/ofertas/agro
+- Promo Impressora 3D, impressora 3D, filamento PLA e PETG, resina e acessórios (e o preço por kg do filamento):
+  https://www.cuponito.com.br/ofertas/impressora-3d
 - Casa, promoções que saem nos grupos do Cuponito:
   Sofá em promoção (como medir, retrátil, de canto): https://www.cuponito.com.br/ofertas/sofa
   Colchão de casal e de solteiro em promoção (medidas e densidade): https://www.cuponito.com.br/ofertas/colchao

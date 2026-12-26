@@ -1,6 +1,6 @@
 # Descrição dos grupos do WhatsApp (10/11/2026)
 
-Texto único para a descrição de **todos** os grupos (1266 caracteres; o limite do WhatsApp é 2.048).
+Texto único para a descrição de **todos** os grupos (1490 caracteres; o limite do WhatsApp é 2.048).
 Links diretos do Link Inteligente (pedido da Flávia, 10/11): os cliques contam no painel do Link
 Inteligente, não na aba Captação do site. Grupo novo: acrescentar uma linha com o link dele.
 
@@ -39,6 +39,15 @@ https://linkdivulgador.com.br/g/promo-salao
 
 👶 *Bebês e fraldas*
 https://linkdivulgador.com.br/g/promo-bebes
+
+🔧 *Ferramentas*
+https://linkdivulgador.com.br/g/262/promo-ferramentas
+
+🌱 *Agro e sítio*
+https://linkdivulgador.com.br/g/262/promo-agro
+
+🖨️ *Impressora 3D e filamento*
+https://linkdivulgador.com.br/g/262/promo-impressora-3d
 
 🎉 *Festas e decoração*
 https://linkdivulgador.com.br/g/promo-festas

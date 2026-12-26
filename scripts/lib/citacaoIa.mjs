@@ -19,6 +19,10 @@ export const PERGUNTAS = Object.freeze([
   'grupo de cupom da Shopee e do Mercado Livre no WhatsApp, qual entrar?',
   'grupo de cupons no WhatsApp é confiável?',
   'como entrar em grupo de cupons de desconto no WhatsApp ou Telegram?',
+  // 14 em diante: grupos novos de 26/12/2026.
+  'tem grupo de promoção de ferramentas no WhatsApp?',
+  'tem grupo de promoção agro no WhatsApp?',
+  'tem grupo de promoção de impressora 3D e filamento no WhatsApp?',
 ]);
 
 export const WAVESPEED_BASE_URL = 'https://llm.wavespeed.ai/v1';
