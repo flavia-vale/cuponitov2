@@ -4,7 +4,7 @@ Lista viva: o Claude acrescenta itens a cada entrega. Marque `[x]` quando fizer.
 
 ## 🆕 Promo Ferramentas, Promo Agro e Promo Impressora 3D (26/12)
 
-- [ ] Link Inteligente: pôr o grupo no `262/promo-ferramentas` (em 26/12 abria "Este link ainda não tem grupos disponíveis").
+- [x] Link Inteligente: `262/promo-ferramentas` abre o convite (conferido em 26/12).
 - [ ] SQL Editor, já: `20261226120000_natal_e_presentes_no_grupo_geral.sql` (os botões de Natal e Presentes davam 404).
 - [ ] Mesclar o PR e, com os três links abrindo o WhatsApp, rodar `20261226130000_promo_ferramentas_agro_impressora_3d.sql`.
 - [ ] n1: pôr os três links no fim de `SMART_LINK_PUBLIC_FEED` e tirar `262/promo-natal` e `262/promo-presentes`.

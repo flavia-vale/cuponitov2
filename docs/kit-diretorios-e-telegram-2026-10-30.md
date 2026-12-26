@@ -32,7 +32,7 @@ Inteligente passar para o próximo, o link do diretório precisa ser trocado (o 
 
 | Grupo | Convite | Categoria |
 |---|---|---|
-| Promo Ferramentas | pendente (o link ainda não tinha grupo em 26/12) | Ferramentas / Promoções |
+| Promo Ferramentas | https://chat.whatsapp.com/HF28ZyJpI5g4On77tMUPK9 | Ferramentas / Promoções |
 | Promo Agro | https://chat.whatsapp.com/JEdj7l3THYM8ErrbLG87bn | Agro / Promoções |
 | Promo Impressora 3D | https://chat.whatsapp.com/JZK3BagwBHjHbcZmwNP6zS | Tecnologia / Promoções |
 
