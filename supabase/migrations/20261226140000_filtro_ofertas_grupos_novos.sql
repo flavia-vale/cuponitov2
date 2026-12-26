@@ -5,7 +5,7 @@ UPDATE public.whatsapp_group_pages AS p
 SET offer_terms = v.termos, updated_at = now()
 FROM (VALUES
   ('ferramentas',   'ferramenta,parafusadeira,furadeira,esmerilhadeira,lixadeira,politriz,martelete,lavadora de alta,jogo de chaves,chave combinada,chave de impacto,alicate,broca,disco corte,discos corte,serra circular,serra tico,motosserra,motoserra,trena,soquete,catraca,compressor,makita,dewalt,vonder'),
-  ('agro',          'country,botina,rodeio,rocadeira,motosserra,motoserra,pulverizador,cerca eletrica,eletrificador,horse,cavalo,sela,racao,sitio,fazenda,trator,arame,enxada,bomba de agua,chapeu,starlink,gado,adubo'),
+  ('agro',          'country,botina,rodeio,rocadeira,motosserra,motoserra,pulverizador,cerca eletrica,eletrificador,horse,cavalo,nelore,racao para,sitio,fazenda,trator,arame,enxada,bomba de agua,chapeu,starlink,adubo'),
   ('impressora-3d', 'impressora 3d,impressao 3d,filamento,petg,resina uv,resina 3d,bambu lab,creality,elegoo,anycubic')
 ) AS v(slug, termos)
 WHERE p.slug = v.slug;
