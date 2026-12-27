@@ -10,6 +10,20 @@ tênis/celular/black friday" citando gruposwhats.app, gruposbrasil.com.br e tele
 "anti-robô" ou exigem conta com e-mail confirmado. Burlar essas travas não é aceitável. Com este kit,
 cada cadastro leva cerca de 2 minutos: copiar e colar.
 
+## 0. Comece por aqui: 5 grupos prontos para colar (27/12/2026)
+
+Convites conferidos em 27/12. O nome começa com "Cuponito" para a IA ligar o grupo à marca: o ChatGPT já citou o
+Promo Pet por um diretório, mas a ficha não dizia Cuponito. Se um convite lotar, trocar a ficha.
+Ordem: GruposWhats, GruposBrasil e GruposZap (seção 2).
+
+| # | Nome | Convite | Descrição curta (até 100 caracteres) |
+|---|---|---|---|
+| 1 | Cuponito Promo Tech Nerd: Peças de PC e Games | https://chat.whatsapp.com/J3J0RcYyy78691zhuHk8Ww | Cuponito: promoções de peças de PC, placa de vídeo, notebook, PS5 e jogos. Só admins postam. Grátis. |
+| 2 | Cuponito Promo Celular | https://chat.whatsapp.com/C0jKflJv0xBJH52k8RiC6V | Cuponito: promoções de celular com link da loja oficial. Cerca de 10 por dia. Só admins postam. |
+| 3 | Cuponito Promo Tênis | https://chat.whatsapp.com/CVxckP8IYcp9qRHumDe7YT | Cuponito: tênis em promoção, feminino e masculino, corrida e academia. Só admins postam. Grátis. |
+| 4 | Cuponito Promo Pet | https://chat.whatsapp.com/GpAs8QrUKnj6oc1mDTlpid | Cuponito: ração e produtos para cachorro e gato em promoção. Só admins postam. Grátis. |
+| 5 | Cuponito Ofertas e Achadinhos | https://chat.whatsapp.com/KQDPKjjbcMjEDNJBjxuXhZ | Cuponito: achadinhos da Shopee, Mercado Livre, Amazon, Magalu e Shein. Só admins postam. Grátis. |
+
 ## 1. Os grupos (links conferidos em 30/10)
 
 Os diretórios só aceitam o convite direto (`chat.whatsapp.com`), não o Link Inteligente. Os convites
@@ -50,11 +64,11 @@ caracteres (limite do GruposZap).
 
 **Promo Tech Nerd — Promoção de PC, Peças e Games**
 - Curta: `Promoções de placa de vídeo, peças de PC, notebook, PS5, jogos e TV. Só admins postam. Grátis.`
-- Longa: `Grupo de promoções de tecnologia do Cuponito (cuponito.com.br). Cerca de 200 ofertas por dia de placa de vídeo, peças de PC, notebook gamer, monitor, PS5, jogos e TV, com o preço do momento e o link da loja oficial. Só os administradores postam. Entrada grátis. Na Black Friday, as ofertas de TV, PS5 e notebook saem aqui primeiro.`
+- Longa: `Grupo de promoções de tecnologia do Cuponito (cuponito.com.br). Cerca de 70 ofertas por dia de placa de vídeo, peças de PC, notebook gamer, monitor, PS5, jogos e TV, com o preço do momento e o link da loja oficial. Só os administradores postam. Entrada grátis.`
 
 **Promo Celular — Promoção de Celular**
-- Curta: `Promoções de celular com preço e link da loja oficial. Cerca de 5 por dia. Só admins postam.`
-- Longa: `Grupo de promoção de celular do Cuponito (cuponito.com.br). Cerca de 5 ofertas de celular por dia, só as que valem a pena, com o preço do momento e o link da loja oficial. Só os administradores postam. Entrada grátis. Na Black Friday, as ofertas de celular saem aqui.`
+- Curta: `Promoções de celular com preço e link da loja oficial. Cerca de 10 por dia. Só admins postam.`
+- Longa: `Grupo de promoção de celular do Cuponito (cuponito.com.br). Cerca de 10 ofertas de celular por dia, com o preço do momento e o link da loja oficial. Só os administradores postam. Entrada grátis.`
 
 **Promo iPhone — iPhone em Promoção**
 - Curta: `Aviso quando um iPhone novo cai de preço, com o link da loja oficial. Só admins postam.`
