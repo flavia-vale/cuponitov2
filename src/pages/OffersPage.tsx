@@ -15,6 +15,7 @@ import { useGroupOffers } from '@/hooks/useGroupOffers';
 import { useWhatsappGroupInfo, useWhatsappGroupPages } from '@/hooks/useWhatsappGroupPages';
 import { authorProfileUrl, isFlavia } from '@/lib/authors';
 import { filterOffersByTerms, parseOfferTerms, recentOffers } from '@/lib/groupOfferFeed';
+import { newestOfferDate, offersHeading, OFFERS_BEFORE_GROUP } from '@/lib/offerRanking';
 import { SITE_URL } from '@/lib/seo';
 import {
   GROUP_DOES_NOT,
@@ -58,7 +59,7 @@ export default function OffersPage({ slug }: { slug: string }) {
     () => recentOffers(filterOffersByTerms(feed ?? [], parseOfferTerms(page?.offer_terms))),
     [feed, page]
   );
-  const newest = offers.find(offer => offer.sentAt)?.sentAt ?? null;
+  const newest = newestOfferDate(offers);
   const modified = [newest, page?.updated_at].filter((date): date is string => Boolean(date)).sort().pop() ?? null;
   const updatedAt = formatUpdatedAt(modified);
 
@@ -109,7 +110,7 @@ export default function OffersPage({ slug }: { slug: string }) {
         </Link>
 
         <article className="rounded-[2rem] border border-border bg-white p-6 shadow-sm md:p-10">
-          <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-[#ff5200]">Ofertas de hoje</p>
+          <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-[#ff5200]">{offersHeading(offers)}</p>
           <h1 className="mb-3 text-3xl font-black tracking-tight text-foreground md:text-5xl">{page.h1}</h1>
           <p className="mb-6 text-sm text-muted-foreground">
             {author && (
@@ -131,6 +132,22 @@ export default function OffersPage({ slug }: { slug: string }) {
 
           <p className="mb-6 text-base leading-relaxed text-muted-foreground md:text-lg">{page.intro}</p>
 
+          <section className="mb-6">
+            <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">{offersHeading(offers)}</h2>
+            {offersLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            ) : offers.length > 0 ? (
+              <GroupOfferList offers={offers.slice(0, OFFERS_BEFORE_GROUP)} groupSlug={page.slug} origin="offers_page_offer" />
+            ) : (
+              <p className="text-muted-foreground">
+                As ofertas aparecem aqui assim que saem no grupo. Para receber na hora, entre no grupo.
+              </p>
+            )}
+          </section>
+
           <GroupJoinCTA
             compact
             title={ctaTitle}
@@ -138,8 +155,16 @@ export default function OffersPage({ slug }: { slug: string }) {
             groupSlug={page.slug}
             source="offers_page_top"
             context={page.slug}
-            className="mb-3"
+            className="my-6"
           />
+
+          {offers.length > OFFERS_BEFORE_GROUP && (
+            <section className="mb-6">
+              <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">Mais ofertas</h2>
+              <GroupOfferList offers={offers.slice(OFFERS_BEFORE_GROUP)} groupSlug={page.slug} origin="offers_page_offer" returnInvite={false} />
+            </section>
+          )}
+
           <p className="mb-10 text-xs text-muted-foreground sm:text-sm">
             {GROUP_TRUST_FACTS.map(fact => `${fact.label}: ${fact.value}.`).join(' ')}{' '}
             {GROUP_DOES_NOT.join(' ')}{' '}
@@ -147,22 +172,6 @@ export default function OffersPage({ slug }: { slug: string }) {
               É confiável? Veja como conferir
             </a>
           </p>
-
-          <section className="mb-10">
-            <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">Ofertas de hoje</h2>
-            {offersLoading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-              </div>
-            ) : offers.length > 0 ? (
-              <GroupOfferList offers={offers} groupSlug={page.slug} origin="offers_page_offer" />
-            ) : (
-              <p className="text-muted-foreground">
-                As ofertas de hoje aparecem aqui assim que saem no grupo. Para receber na hora, entre no grupo.
-              </p>
-            )}
-          </section>
 
           <div className="prose prose-sm max-w-none md:prose-base prose-headings:font-black prose-headings:text-[#1a1a1a] prose-a:font-bold prose-a:text-[#ff5200] prose-a:no-underline hover:prose-a:underline prose-img:w-full prose-img:rounded-2xl">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{page.content}</ReactMarkdown>

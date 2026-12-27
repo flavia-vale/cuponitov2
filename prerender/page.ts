@@ -66,6 +66,7 @@ import {
   recentOffers,
   type GroupOffer,
 } from '../src/lib/groupOfferFeed';
+import { rankPageOffers } from '../src/lib/offerRanking';
 import { FLAVIA_VALE_NAME } from '../src/lib/authors';
 import { feedStoreForSlug } from '../src/lib/storeOffers';
 import { neighborStores, primaryStoreSlug } from '../src/lib/liveStores';
@@ -169,18 +170,22 @@ const INSTITUTIONAL_ROUTES: Record<string, InstitutionalPage> = {
   '/termos-de-uso': 'terms',
 };
 
+/** Lidas do arquivo antes de ordenar: com 40, os acessórios das últimas horas tiravam o produto principal. */
+const OFFER_CANDIDATES = 160;
+
 /**
  * Ofertas de uma página de ofertas: feed ao vivo (40 mais recentes do grupo) + arquivo dos
  * últimos 30 dias (`group_offers`), filtrados pelos termos da página. Grupo grande (~200 por dia)
- * deixa de esvaziar a página de produto que não saiu nas últimas horas.
+ * deixa de esvaziar a página de produto que não saiu nas últimas horas. Ordem: `rankPageOffers`.
  */
 export async function offersForPage(page: WhatsappGroupPageData, joinUrl: string): Promise<GroupOffer[]> {
   const terms = parseOfferTerms(page.offer_terms);
   const [live, archived] = await Promise.all([
     fetchGroupOffers(joinUrl),
-    fetchArchivedOffers(offerFeedSlug(joinUrl), terms),
+    fetchArchivedOffers(offerFeedSlug(joinUrl), terms, OFFER_CANDIDATES),
   ]);
-  return mergeOffers(recentOffers(filterOffersByTerms(live, terms)), archived);
+  const candidates = mergeOffers(recentOffers(filterOffersByTerms(live, terms)), archived, OFFER_CANDIDATES);
+  return rankPageOffers(candidates, { pageSlug: page.slug, offerTerms: page.offer_terms });
 }
 
 /** Prazo de cada faixa e do conjunto: a home e o JSON saem sem elas antes de esperar um grupo lento. */

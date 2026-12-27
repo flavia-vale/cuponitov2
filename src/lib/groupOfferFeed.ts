@@ -158,11 +158,21 @@ const STORE_LABELS: Record<string, string> = {
   lomadee: 'Loja parceira',
 };
 
-export function storeLabel(store: string | null | undefined): string {
+export function storeLabel(store: string | null | undefined, text?: string): string {
   // "amazon+amazon" (mensagem com dois links): vale a loja do primeiro.
   const key = String(store ?? '').split('+')[0].trim().toLowerCase();
   if (!key || key === 'unknown' || key === 'nolink') return 'Oferta';
+  // A Awin junta várias lojas; quando a mensagem diz que é KaBuM!, vale o nome dela.
+  if (key === 'awin' && /kabum/i.test(text ?? '')) return 'KaBuM!';
   return STORE_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+/** Texto do botão da oferta: diz a loja que vai abrir ("Ver no Mercado Livre"). */
+export function offerButtonLabel(store: string | null | undefined, text?: string): string {
+  const label = storeLabel(store, text);
+  if (label === 'Oferta') return 'Ver oferta';
+  if (label === 'Loja parceira') return 'Ver na loja';
+  return `Ver ${/^(?:Mercado Livre|Magalu|AliExpress)$/.test(label) ? 'no' : 'na'} ${label}`;
 }
 
 const SAO_PAULO_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -214,7 +224,7 @@ export interface OfferDisplay {
 }
 
 // Emojis de enfeite das mensagens (🔥 ✅ 🎟️ 👉…): somem da página, a informação fica no texto.
-const DECOR_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+const DECOR_RE = /[\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
 // "anúncio"/"#anúncio" que o grupo põe no fim: a página já avisa dos links de afiliado.
 const AD_TAG_RE = /\s*#an[uú]ncio\b|\s+an[uú]ncio\s*$/gi;
 const ANY_PRICE_RE = new RegExp(String.raw`R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?`);
@@ -232,13 +242,24 @@ const NEW_PRICE_RE = new RegExp(String.raw`\bPOR:?\s*(${PRICE})((?:\s+(?:no|à|a
 const REAIS = String.raw`R\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?`;
 const PRICE_PAIR_RE = new RegExp(String.raw`(?:❌\s*(${REAIS})\s*✅|(${REAIS})\s*(?:→|➡\uFE0F?|->|=>))\s*(${REAIS})`, 'u');
 // "🏷️ Produto 🧐 TÁ VALENDO A PENA! 💰 …": o produto vai do 🏷️ até o próximo emoji; o resto é gancho.
-const TAGGED_TITLE_RE = /🏷\uFE0F?\s*([^\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]{3,})/u;
+const TAGGED_TITLE_RE = /🏷\uFE0F?\s*([^\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]{3,})/u;
+// O mesmo modelo com um preço só ("🏷️ Produto ⏰ NÃO DEIXA PRA DEPOIS! 💰 R$ 99"): tira o gancho entre o nome e o 💰.
+const TAGGED_HOOK_RE = /(🏷\uFE0F?\s*[^\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]{3,})[^💰]*💰/u;
+// Caracteres invisíveis que alguns grupos põem entre as letras.
+const INVISIBLE_RE = /[\u{200B}\u{200C}\u{200E}\u{200F}\u{2060}-\u{2064}\u{FEFF}]/gu;
 // "(-5% OFF)" logo depois do preço repete o que o "de → por" já mostra.
 const PERCENT_OFF_RE = /^\s*\(?-?\d{1,2}%\s*OFF\)?/i;
 // "R$ 70 OFF em R$ 399": valor do desconto do cupom, não preço de produto.
 const DISCOUNT_AFTER_RE = /^\s*(?:de\s+)?(?:off|desconto|desc|abaixo)\b/i;
+// Rodapé das mensagens copiadas de outros grupos ("✅ Link do produto: 🔔 BOT DE ALERTAS:", "Link: [KABUM] 📢 Anúncio",
+// "Confira aqui Grupos de promoções…"): não é do produto. No feed o texto vem cortado, daí o "…".
+const FOREIGN_FOOTER_RE = /(\S[\s\S]{9,}?)\s*(?:✅\s*)?(?:link(?:\s+do\s+produto)?\s*:\s*(?:\[[^\]]*(?:\]|$)|🔔|📢|https?:|$)|confira aqui\s*(?:grupos? de|$)|grupos de promoç|🔔\s*bot de alertas|🔥?\s*ofertas boas merecem|⚠\uFE0F?\s*preço e estoque sujeitos)[\s\S]*$/iu;
+// "[KaBuM!] Produto": a loja já aparece na linha de cima.
+const STORE_TAG_RE = /^([^\p{L}\p{N}[]*)\[(?:amazon|shopee|kabum!?|magalu|mercado livre|aliexpress)\]\s*/iu;
+// "em até 10x de R$ 459,90": valor da parcela, não preço antigo.
+const INSTALLMENT_RE = /(\b\d{1,2}x)\s+de\s+R\$\s?[\d.]+(?:,\d{2})?/gi;
 // "Link para comprar:" e parecidos, que sobram quando o link sai do texto.
-const LINK_CALL_RE = /\s*(?:link\s+(?:para|pra)\s+comprar|compre\s+aqui|link)\s*:?\s*$/i;
+const LINK_CALL_RE = /\s*(?:link\s+(?:para|pra)\s+comprar|compre(?:\s+aqui)?|link)\s*:?\s*$/i;
 // "R$ 1229,00" (sem ponto de milhar) → "R$ 1.229,00".
 const withThousands = (value: string) => value.replace(/^(\d{4,})(?=,|$)/, int => int.replace(/\B(?=(\d{3})+$)/g, '.'));
 const asReais = (value: string) => `R$ ${withThousands(value.replace(/^R\$\s?/, ''))}`;
@@ -264,7 +285,7 @@ export function tidyOfferCase(text: string): string {
   }).replace(/([.!?]\s+)([a-zà-ÿ])/g, (_m, sep: string, ch: string) => sep + ch.toLocaleUpperCase('pt-BR'));
 }
 
-const priceValue = (value: string) => Number(value.replace(/[^\d,]/g, '').replace(',', '.'));
+export const priceValue = (value: string) => Number(value.replace(/[^\d,]/g, '').replace(',', '.'));
 /** "De R$ 23.490,00 por R$ 23,49" é erro da mensagem: mostrar o "de" anunciaria um desconto que não existe. */
 const believableOldPrice = (oldPrice: string, price: string) =>
   priceValue(oldPrice) > priceValue(price) && priceValue(oldPrice) <= priceValue(price) * 20;
@@ -273,7 +294,8 @@ const clean = (value: string) => value.replace(/\s+/g, ' ').replace(/^[\s,;:.\-�
 
 /** Texto da oferta sem o que é da mensagem, e não do produto: aviso de anúncio, `{cupom}` vazio e assinatura do grupo. */
 export function cleanOfferText(raw: string): string {
-  return String(raw ?? '').replace(AD_TAG_RE, ' ').replace(PLACEHOLDER_RE, ' ').replace(GROUP_SIGNATURE_RE, '');
+  return String(raw ?? '').replace(INVISIBLE_RE, '').replace(AD_TAG_RE, ' ').replace(PLACEHOLDER_RE, ' ').replace(GROUP_SIGNATURE_RE, '').replace(FOREIGN_FOOTER_RE, '$1')
+    .replace(STORE_TAG_RE, '$1').replace(INSTALLMENT_RE, '$1');
 }
 
 /**
@@ -283,7 +305,7 @@ export function cleanOfferText(raw: string): string {
  * o texto guardado não muda.
  */
 export function formatOfferText(raw: string): OfferDisplay {
-  const base = cleanOfferText(raw);
+  const base = cleanOfferText(raw).replace(TAGGED_HOOK_RE, '$1 ');
   const pair = PRICE_PAIR_RE.exec(base);
   if (pair) {
     const before = base.slice(0, pair.index);
@@ -298,8 +320,8 @@ export function formatOfferText(raw: string): OfferDisplay {
       details: after ? tidyOfferCase(after) : null,
     };
   }
-  // O gancho ("CORRE, PREÇÃO NA…") vem antes do primeiro ✅ (ou 🛍️, no outro modelo); o produto, depois.
-  const mark = /✅|🛍️?/u.exec(base);
+  // O gancho ("CORRE, PREÇÃO NA…") vem antes do primeiro ✅ (ou 🛍️ e 🐝, em outros modelos); o produto, depois.
+  const mark = /✅|🛍️?|🐝/u.exec(base);
   const check = mark?.index ?? -1;
   const body = (mark && check > 0 && check < base.length - 10 ? base.slice(check + mark[0].length) : base).replace(DECOR_RE, ' ');
   const plain = clean(body.replace(/\s+/g, ' ').replace(LINK_CALL_RE, ''));
@@ -316,9 +338,9 @@ export function formatOfferText(raw: string): OfferDisplay {
     if (!loose || loose.index < 3 || DISCOUNT_AFTER_RE.test(plain.slice(loose.index + loose[0].length))) {
       return { title: tidyOfferCase(clean(plain)), oldPrice: null, price: null, priceNote: null, details: null };
     }
-    const rest = clean(plain.slice(loose.index + loose[0].length).replace(CUT_COUPON_RE, ''));
+    const rest = clean(plain.slice(loose.index + loose[0].length).replace(CUT_COUPON_RE, '').replace(LINK_CALL_RE, ''));
     return {
-      title: tidyOfferCase(clean(plain.slice(0, loose.index))),
+      title: tidyOfferCase(clean(plain.slice(0, loose.index).replace(/\s*Preço:?\s*(?:R\$\s*)?$/i, ''))),
       oldPrice: null,
       price: asReais(loose[0]),
       priceNote: null,

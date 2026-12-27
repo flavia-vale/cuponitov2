@@ -1,3 +1,4 @@
+import { newestOfferDate, offersHeading, OFFERS_BEFORE_GROUP } from '../src/lib/offerRanking';
 import { storeOffersHeading } from '../src/lib/storeOffers';
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
@@ -82,7 +83,7 @@ import { buildOfferClickHref } from '../src/lib/offerClickTracking';
 import { rowOfferTitle, validOldPrice, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { buildJoinTrackingHref } from '../src/lib/groupJoinTracking';
 import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
-import { ACHADINHOS_PATH, formatOfferText, newestDate, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
+import { ACHADINHOS_PATH, formatOfferText, newestDate, offerButtonLabel, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
 
 export interface FeaturedPost {
   title: string;
@@ -522,9 +523,9 @@ function offerListItems(offers: GroupOffer[], click: { groupSlug: string | null;
           }`
         : '';
       const details = shown.details ? ` · ${escapeHtml(shown.details)}` : '';
-      return `<li style="overflow:hidden">${image}<strong>${escapeHtml(storeLabel(offer.store))}</strong>${
+      return `<li style="overflow:hidden">${image}<strong>${escapeHtml(storeLabel(offer.store, offer.text))}</strong>${
         time ? ` · <time datetime="${escapeHtml(offer.sentAt ?? '')}">${time}</time>` : ''
-      } — <strong>${escapeHtml(shown.title)}</strong>${price}${details} <a href="${escapeHtml(buildOfferClickHref({ link: offer.link, ...click }) ?? offer.link)}" rel="sponsored nofollow noopener">Ver oferta</a></li>`;
+      } — <strong>${escapeHtml(shown.title)}</strong>${price}${details} <a href="${escapeHtml(buildOfferClickHref({ link: offer.link, ...click }) ?? offer.link)}" rel="sponsored nofollow noopener">${escapeHtml(offerButtonLabel(offer.store, offer.text))}</a></li>`;
     })
     .join('');
 }
@@ -669,7 +670,7 @@ export function renderOffersPage(
   const faq = parseGroupFaq(page.faq);
   const offers = context.offers ?? [];
   const { info, joinUrl } = context;
-  const newest = offers.find(offer => offer.sentAt)?.sentAt ?? null;
+  const newest = newestOfferDate(offers);
   const modified = [newest, page.updated_at].filter((date): date is string => Boolean(date)).sort().pop() ?? null;
 
   const meta: HeadMeta = {
@@ -746,6 +747,8 @@ export function renderOffersPage(
     .map(item => `<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`)
     .join('');
 
+  const offerClick = { groupSlug: page.slug, origin: 'html_offers_page_offer', pagePath: pagePath(page) };
+
   const body = chrome(
     `
       <main>
@@ -756,16 +759,21 @@ export function renderOffersPage(
             ${modified ? `· Atualizado em <time datetime="${escapeHtml(modified)}">${formatDatePtBr(modified)}</time>` : ''}
           </p>
           <p>${escapeHtml(page.intro)}</p>
+          ${
+            offers.length > 0
+              ? `<h2>${offersHeading(offers)}</h2><ul>${offerListItems(offers.slice(0, OFFERS_BEFORE_GROUP), offerClick)}</ul>`
+              : `<p>As ofertas aparecem aqui assim que saem no grupo. Para receber na hora, entre no grupo.</p>`
+          }
           <h2>${ctaTitle}</h2>
           <p>${escapeHtml(groupFactsSentence(info))}</p>
           ${join}
+          ${
+            offers.length > OFFERS_BEFORE_GROUP
+              ? `<h2>Mais ofertas</h2><ul>${offerListItems(offers.slice(OFFERS_BEFORE_GROUP), offerClick)}</ul>`
+              : ''
+          }
           <p>${GROUP_TRUST_FACTS.map(fact => `${escapeHtml(fact.label)}: ${escapeHtml(fact.value)}.`).join(' ')} ${GROUP_DOES_NOT.map(item => escapeHtml(item)).join(' ')} <a href="${SITE_URL}${TRUST_POST_PATH}">É confiável? Veja como conferir</a></p>
           ${seasonDateFact(info) ? `<ul>${seasonDateFact(info)}</ul>` : ''}
-          ${
-            offers.length > 0
-              ? `<h2>Ofertas de hoje</h2><ul>${offerListItems(offers, { groupSlug: page.slug, origin: 'html_offers_page_offer', pagePath: pagePath(page) })}</ul>`
-              : `<p>As ofertas de hoje aparecem aqui assim que saem no grupo. Para receber na hora, entre no grupo.</p>`
-          }
           ${markdownToHtml(page.content || '')}
           ${faqHtml ? `<h2>Perguntas frequentes</h2>${faqHtml}` : ''}
           ${join}
