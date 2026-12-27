@@ -20,6 +20,7 @@ import {
   archiveTermPattern,
   OFFER_MAX_AGE_DAYS,
   offerFeedUrl,
+  OFFICIAL_LINK_FILTER,
   parseGroupOffers,
   type GroupOffer,
 } from '../src/lib/groupOfferFeed';
@@ -681,7 +682,7 @@ export async function fetchStoreOffers(feedStore: string | null): Promise<GroupO
 }
 
 async function readArchive(filter: string, limit: number): Promise<GroupOffer[]> {
-  const path = (columns: string) => `group_offers?${filter}&select=${columns}&order=sent_at.desc&limit=${limit}`;
+  const path = (columns: string) => `group_offers?${filter}&${OFFICIAL_LINK_FILTER}&select=${columns}&order=sent_at.desc&limit=${limit}`;
   // `image_url` entrou em 22/11 (migration 20261122180000): sem a coluna ainda, lê sem a foto.
   const rows =
     (await tryQuery<{ text: string; link: string; store: string | null; sent_at: string | null; image_url?: string | null }>(
