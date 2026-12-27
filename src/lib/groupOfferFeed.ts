@@ -107,7 +107,26 @@ export function mergeOffers(live: GroupOffer[], archived: GroupOffer[], max = 40
   return merged.sort((a, b) => time(b) - time(a)).slice(0, max);
 }
 
-/** Resposta do feed (dado de fora) → só itens com texto e link http(s). */
+/**
+ * Link do Mercado Livre montado por fora (`matt_word`/`matt_tool` pendurado no endereço do produto): desde
+ * 18/12/2026 o ML só aceita o link gerado por ele (`meli.la`), e o clique neste pode não pagar comissão.
+ * `/social/` e `/sec/` são endereços do próprio ML, e o destino do `meli.la` leva `ref`.
+ */
+export function isUnofficialMercadoLivreLink(link: string): boolean {
+  try {
+    const url = new URL(link);
+    if (!/(^|\.)mercadoli[vb]re\.com(\.[a-z]{2})?$/i.test(url.hostname)) return false;
+    if (/^\/(social|sec)\//i.test(url.pathname) || url.searchParams.has('ref')) return false;
+    return url.searchParams.has('matt_word') || url.searchParams.has('matt_tool');
+  } catch {
+    return false;
+  }
+}
+
+/** Filtro do PostgREST: o mesmo corte na consulta, para a lista não encolher depois do `limit`. */
+export const OFFICIAL_LINK_FILTER = 'link=not.like.*matt_word=*';
+
+/** Resposta do feed (dado de fora) → só itens com texto e link http(s), sem link do ML que não paga comissão. */
 export function parseGroupOffers(raw: unknown, max = 40): GroupOffer[] {
   const items = (raw as { items?: unknown } | null)?.items;
   if (!Array.isArray(items)) return [];
@@ -117,7 +136,7 @@ export function parseGroupOffers(raw: unknown, max = 40): GroupOffer[] {
     const value = item as Record<string, unknown>;
     const text = typeof value.text === 'string' ? value.text.trim().slice(0, 240) : '';
     const link = safeExternalUrl(typeof value.link === 'string' ? value.link : null);
-    if (!text || !link) continue;
+    if (!text || !link || isUnofficialMercadoLivreLink(link)) continue;
     const sentAt = typeof value.sentAt === 'string' && !Number.isNaN(Date.parse(value.sentAt)) ? value.sentAt : null;
     offers.push({ text, link, store: typeof value.store === 'string' ? value.store : null, sentAt, image: safeOfferImage(value.image) });
     if (offers.length >= max) break;
