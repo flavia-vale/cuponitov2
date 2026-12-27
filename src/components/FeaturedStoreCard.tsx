@@ -22,6 +22,7 @@ const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
       copyText(coupon.code);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
       setIsOpen(true);
+      return;
     }
     trackEvent('coupon_click', { source: 'featured_store_card', store: coupon.store });
     window.open(couponOutboundHref(coupon, 'featured_store_card', window.location.pathname), '_blank', 'noopener');
@@ -62,8 +63,8 @@ const FeaturedStoreCard = ({ coupon, storeBrand }: FeaturedStoreCardProps) => {
         {coupon.code ? 'Copiar e ir para loja' : 'Aproveitar oferta'}
       </button>
     </div>
-    {/* Fora do cartão: clique dentro do aviso não pode abrir a loja de novo. */}
-    {coupon.code && <CouponCodeDialog coupon={coupon} storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
+    {/* Fora do cartão: clique dentro do aviso não pode reabrir o aviso. */}
+    {coupon.code && <CouponCodeDialog coupon={coupon} origin="featured_store_card" storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
     </>
   );
 };

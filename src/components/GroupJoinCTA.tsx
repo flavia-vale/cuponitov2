@@ -45,6 +45,8 @@ export interface GroupJoinCTAProps {
   className?: string;
   /** Faixa curta para o topo da página: título, fatos e botão, sem o canal. */
   compact?: boolean;
+  /** Faixa em coluna em qualquer tela, para caixas estreitas (aviso do cupom). */
+  stacked?: boolean;
 }
 
 /**
@@ -61,6 +63,7 @@ export default function GroupJoinCTA({
   context = null,
   className = '',
   compact = false,
+  stacked = false,
 }: GroupJoinCTAProps) {
   const globalInfo = useWhatsappGroupInfo();
   // Com rascunhos: página despublicada pode guardar só o link de um grupo de nicho (ex.: festas).
@@ -87,7 +90,7 @@ export default function GroupJoinCTA({
   if (compact) {
     return (
       <section
-        className={`flex w-full flex-col items-center gap-3 rounded-2xl bg-gradient-to-br from-[#25D366] to-[#128C7E] px-4 py-4 text-center text-white shadow-lg shadow-green-600/20 sm:flex-row sm:justify-between sm:px-6 sm:text-left ${className}`}
+        className={`flex w-full flex-col items-center gap-3 rounded-2xl bg-gradient-to-br from-[#25D366] to-[#128C7E] px-4 py-4 text-center text-white shadow-lg shadow-green-600/20 ${stacked ? '' : 'sm:flex-row sm:justify-between sm:px-6 sm:text-left'} ${className}`}
       >
         <div className="flex items-center gap-3">
           <WhatsAppIcon className="hidden h-9 w-9 shrink-0 sm:block" />
@@ -101,13 +104,13 @@ export default function GroupJoinCTA({
             )}
           </div>
         </div>
-        <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+        <div className={`flex w-full shrink-0 flex-col gap-2 ${stacked ? '' : 'sm:w-auto sm:flex-row'}`}>
         <a
           href={joinUrl}
           target="_blank"
           rel="nofollow noopener"
           onClick={() => trackEvent('whatsapp_click', { source, context })}
-          className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black uppercase tracking-wide text-[#128C7E] shadow transition-transform hover:scale-[1.03] active:scale-95 sm:w-auto"
+          className={`inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black uppercase tracking-wide text-[#128C7E] shadow transition-transform hover:scale-[1.03] active:scale-95 ${stacked ? '' : 'sm:w-auto'}`}
         >
           <WhatsAppIcon className="h-5 w-5" />
           Entrar no grupo grátis
@@ -116,7 +119,7 @@ export default function GroupJoinCTA({
           <TelegramButton
             href={telegramUrl}
             onClick={() => trackEvent('whatsapp_click', { source: `${source}_telegram`, context })}
-            className="px-6 py-3 text-sm sm:w-auto"
+            className={`px-6 py-3 text-sm ${stacked ? '' : 'sm:w-auto'}`}
           />
         )}
         </div>
