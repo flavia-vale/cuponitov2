@@ -10,21 +10,34 @@ tênis/celular/black friday" citando gruposwhats.app, gruposbrasil.com.br e tele
 "anti-robô" ou exigem conta com e-mail confirmado. Burlar essas travas não é aceitável. Com este kit,
 cada cadastro leva cerca de 2 minutos: copiar e colar.
 
-## 0. Comece por aqui: 5 grupos prontos para colar (27/12/2026)
+## 0. Comece por aqui: 18 grupos prontos para colar (27/12/2026)
 
-Convites conferidos em 27/12. O nome começa com "Cuponito" para a IA ligar o grupo à marca: o ChatGPT já citou o
-Promo Pet por um diretório, mas a ficha não dizia Cuponito. Se um convite lotar, trocar a ficha.
-Ordem: GruposWhats, GruposBrasil e GruposZap (seção 2).
+Os convites de quase todos os grupos foram renovados em 27/12: **os convites da seção 1 não valem mais, use só estes**
+(todos conferidos no mesmo dia, abrindo o grupo certo). O nome começa com "Cuponito" para a IA ligar o grupo à marca.
+Convite renovado de novo = ficha do diretório morta: trocar aqui e nos diretórios.
 
-| # | Nome | Convite | Descrição curta (até 100 caracteres) |
-|---|---|---|---|
-| 1 | Cuponito Promo Tech Nerd: Peças de PC e Games | https://chat.whatsapp.com/J3J0RcYyy78691zhuHk8Ww | Cuponito: promoções de peças de PC, placa de vídeo, notebook, PS5 e jogos. Só admins postam. Grátis. |
-| 2 | Cuponito Promo Celular | https://chat.whatsapp.com/C0jKflJv0xBJH52k8RiC6V | Cuponito: promoções de celular com link da loja oficial. Cerca de 10 por dia. Só admins postam. |
-| 3 | Cuponito Promo Tênis | https://chat.whatsapp.com/CVxckP8IYcp9qRHumDe7YT | Cuponito: tênis em promoção, feminino e masculino, corrida e academia. Só admins postam. Grátis. |
-| 4 | Cuponito Promo Pet | https://chat.whatsapp.com/GpAs8QrUKnj6oc1mDTlpid | Cuponito: ração e produtos para cachorro e gato em promoção. Só admins postam. Grátis. |
-| 5 | Cuponito Ofertas e Achadinhos | https://chat.whatsapp.com/KQDPKjjbcMjEDNJBjxuXhZ | Cuponito: achadinhos da Shopee, Mercado Livre, Amazon, Magalu e Shein. Só admins postam. Grátis. |
+| # | Nome | Convite | Categoria | Descrição (até 100 caracteres) |
+|---|---|---|---|---|
+| 1 | Cuponito Promo Tech Nerd: Peças de PC e Games | https://chat.whatsapp.com/I8ozMLakK9n3LUPSB8jVye | Tecnologia | Cuponito: promoções de peças de PC, placa de vídeo, notebook, PS5 e jogos. Só admins postam. Grátis. |
+| 2 | Cuponito Promo Celular | https://chat.whatsapp.com/EZD2LaJ7nBbAfIgtdxSSrU | Tecnologia | Cuponito: promoções de celular com o link da loja oficial. Só admins postam. Grátis. |
+| 3 | Cuponito Promo Tênis | https://chat.whatsapp.com/K2RovbojygU5UEmhFmJeIP | Moda ou Esportes | Cuponito: tênis em promoção, feminino, masculino e de corrida. Só admins postam. Grátis. |
+| 4 | Cuponito Promo Pet | https://chat.whatsapp.com/GpAs8QrUKnj6oc1mDTlpid | Animais | Cuponito: ração, areia, antipulgas e petiscos em promoção. Só admins postam. Grátis. |
+| 5 | Cuponito Ofertas e Achadinhos | https://chat.whatsapp.com/G9D6C6YVN662pCwvVSmCoL | Compras ou Promoções | Cuponito: achadinhos da Shopee, Mercado Livre, Amazon, Magalu e Shein. Só admins postam. Grátis. |
+| 6 | Cuponito Só Cupons | https://chat.whatsapp.com/G5sJRE5Qadf1ZwAojzKWMd | Compras ou Promoções | Cuponito: cupons de desconto de Mercado Livre, Shopee e Amazon. Só admins postam. Grátis. |
+| 7 | Cuponito Promo Eletrodomésticos | https://chat.whatsapp.com/K3L17kEXKaHGvOWoLohjth | Casa | Cuponito: geladeira, ar-condicionado, ventilador e air fryer em promoção. Só admins postam. Grátis. |
+| 8 | Cuponito Promo Perfumes | https://chat.whatsapp.com/EbWLAPkHSqECbGst2wYwBB | Beleza | Cuponito: perfumes importados e nacionais em promoção. Só admins postam. Grátis. |
+| 9 | Cuponito Promo iPhone | https://chat.whatsapp.com/DuxEHeOth3hEBCBJVLK605 | Tecnologia | Cuponito: aviso quando um iPhone novo cai de preço. Só admins postam. Grátis. |
+| 10 | Cuponito Promo TV | https://chat.whatsapp.com/CPGLF0AzHZ22zXqP0Yi60K | Tecnologia | Cuponito: promoções de TV e Smart TV com o link da loja oficial. Só admins postam. Grátis. |
+| 11 | Cuponito Promo Bebês | https://chat.whatsapp.com/Fdwf1jR2veYByw4W2s8fyB | Mães e bebês | Cuponito: fraldas, brinquedos e produtos para bebê em promoção. Só admins postam. Grátis. |
+| 12 | Cuponito Promo Salão | https://chat.whatsapp.com/JLzhXJq91iZC2H7I8GLHDT | Beleza | Cuponito: maquiagem, skincare e materiais de unha e salão em promoção. Só admins postam. Grátis. |
+| 13 | Cuponito Promo Fit: Whey e Suplementos | https://chat.whatsapp.com/EQvqjG9Lo3q6Ne8C3ltQBR | Saúde ou Esportes | Cuponito: whey, creatina e suplementos em promoção. Só admins postam. Grátis. |
+| 14 | Cuponito Promo Ferramentas | https://chat.whatsapp.com/HF28ZyJpI5g4On77tMUPK9 | Casa ou Compras | Cuponito: parafusadeira, furadeira, lavadora e kits em promoção. Só admins postam. Grátis. |
+| 15 | Cuponito Promo Auto e Moto | https://chat.whatsapp.com/Jdo5HeB94KdJsYQE4Ag6UK | Carros e motos | Cuponito: pneus, capacetes e acessórios para carro e moto. Só admins postam. Grátis. |
+| 16 | Cuponito Promo Agro | https://chat.whatsapp.com/JEdj7l3THYM8ErrbLG87bn | Compras | Cuponito: roçadeira, motosserra, pulverizador e itens para sítio. Só admins postam. Grátis. |
+| 17 | Cuponito Promo Impressora 3D | https://chat.whatsapp.com/JZK3BagwBHjHbcZmwNP6zS | Tecnologia | Cuponito: impressora 3D, filamento PLA e PETG, resina e peças. Só admins postam. Grátis. |
+| 18 | Cuponito Promo Festas | https://chat.whatsapp.com/H4QuGlvfRwv77QlPJqrljQ | Compras | Cuponito: balões, painéis e artigos de festa em promoção. Só admins postam. Grátis. |
 
-## 1. Os grupos (links conferidos em 30/10)
+## 1. Os grupos em 30/10 (convites antigos, não usar: ver seção 0)
 
 Os diretórios só aceitam o convite direto (`chat.whatsapp.com`), não o Link Inteligente. Os convites
 abaixo são aqueles para onde cada Link Inteligente apontava em 30/10. Quando um grupo lotar e o Link
