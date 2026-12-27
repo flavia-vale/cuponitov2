@@ -3,6 +3,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { formatOfferText, offerWhen, storeLabel, type GroupOffer } from '@/lib/groupOfferFeed';
 import { buildOfferClickHref } from '@/lib/offerClickTracking';
+import OfferReturnInvite, { markOfferOpened } from '@/components/OfferReturnInvite';
 
 /** Foto da loja; sem foto (ou se a loja não deixar carregar), um ícone no mesmo espaço. */
 function OfferImage({ src, alt }: { src?: string | null; alt: string }) {
@@ -45,6 +46,7 @@ export default function GroupOfferList({
 }) {
   const pathname = useRouterState({ select: state => state.location.pathname });
   return (
+    <>
     <ul className="space-y-3">
       {offers.map(offer => {
         const time = offerWhen(offer.sentAt);
@@ -52,7 +54,7 @@ export default function GroupOfferList({
         const href = buildOfferClickHref({ link: offer.link, groupSlug, origin, pagePath: pathname }) ?? offer.link;
         return (
           <li key={offer.link} className="flex gap-3 rounded-2xl border border-border bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
-            <a href={href} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true" className="shrink-0">
+            <a href={href} onClick={markOfferOpened} target="_blank" rel="sponsored nofollow noopener" tabIndex={-1} aria-hidden="true" className="shrink-0">
               <OfferImage src={offer.image} alt={shown.title} />
             </a>
             <div className="min-w-0 flex-1">
@@ -68,7 +70,7 @@ export default function GroupOfferList({
                 )}
               </p>
               <p className="line-clamp-2 text-sm font-bold leading-snug text-foreground md:text-base">
-                <a href={href} target="_blank" rel="sponsored nofollow noopener" className="hover:underline">
+                <a href={href} onClick={markOfferOpened} target="_blank" rel="sponsored nofollow noopener" className="hover:underline">
                   {shown.title}
                 </a>
               </p>
@@ -82,6 +84,7 @@ export default function GroupOfferList({
               {shown.details && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{shown.details}</p>}
               <a
                 href={href}
+                onClick={markOfferOpened}
                 target="_blank"
                 rel="sponsored nofollow noopener"
                 className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#ff5200] hover:underline"
@@ -93,5 +96,7 @@ export default function GroupOfferList({
         );
       })}
     </ul>
+    <OfferReturnInvite groupSlug={groupSlug} />
+    </>
   );
 }
