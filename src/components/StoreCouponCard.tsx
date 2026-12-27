@@ -36,6 +36,7 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
       copyText(coupon.code || '');
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
       setIsOpen(true);
+      return;
     }
     window.open(couponOutboundHref(coupon, 'store_coupon_card', window.location.pathname), '_blank', 'noopener');
   };
@@ -138,7 +139,7 @@ export default function StoreCouponCard({ coupon, isExpired: isExpiredProp = fal
         </div>
       </div>
 
-      {isCode && <CouponCodeDialog coupon={coupon} storeSlug={storeSlug} open={isOpen} onOpenChange={setIsOpen} />}
+      {isCode && <CouponCodeDialog coupon={coupon} origin="store_coupon_card" storeSlug={storeSlug} open={isOpen} onOpenChange={setIsOpen} />}
     </>
   );
 }

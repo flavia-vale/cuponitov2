@@ -31,6 +31,7 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
       copyText(coupon.code);
       toast({ title: 'Cupom copiado!', description: 'Agora é só colar no carrinho.' });
       setIsOpen(true);
+      return;
     }
     trackEvent('coupon_click', { source: 'coupon_card', store: coupon.store });
     window.open(couponOutboundHref(coupon, 'coupon_card', window.location.pathname), '_blank', 'noopener');
@@ -98,7 +99,7 @@ const CouponCard = ({ coupon, storeBrand }: Props) => {
         </div>
       </div>
 
-      {coupon.code && <CouponCodeDialog coupon={coupon} storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
+      {coupon.code && <CouponCodeDialog coupon={coupon} origin="coupon_card" storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
     </>
   );
 };

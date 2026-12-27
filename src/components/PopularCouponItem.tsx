@@ -29,6 +29,7 @@ const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
       setIsOpen(true);
       toast({ title: 'Código copiado!', description: 'Use no carrinho para economizar.' });
       setTimeout(() => setCopied(false), 2000);
+      return;
     }
     trackEvent('coupon_click', { source: 'popular_coupon_item', store: coupon.store });
     window.open(couponOutboundHref(coupon, 'popular_coupon_item', window.location.pathname), '_blank', 'noopener');
@@ -80,8 +81,8 @@ const PopularCouponItem = ({ coupon, storeBrand }: Props) => {
         )}
       </button>
     </div>
-    {/* Fora do cartão: clique dentro do aviso não pode abrir a loja de novo. */}
-    {hasCode && <CouponCodeDialog coupon={coupon} storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
+    {/* Fora do cartão: clique dentro do aviso não pode reabrir o aviso. */}
+    {hasCode && <CouponCodeDialog coupon={coupon} origin="popular_coupon_item" storeSlug={storeBrand?.slug} open={isOpen} onOpenChange={setIsOpen} />}
     </>
   );
 };

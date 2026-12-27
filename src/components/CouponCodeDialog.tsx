@@ -10,6 +10,7 @@ import GroupJoinCTA from '@/components/GroupJoinCTA';
 import { useWhatsappGroupPages } from '@/hooks/useWhatsappGroupPages';
 import { useCouponCategories } from '@/hooks/useCouponCategories';
 import { copyText } from '@/lib/clipboard';
+import { trackEvent } from '@/lib/analytics';
 import { couponOutboundHref } from '@/lib/couponClickTracking';
 import { groupPageForStore, nicheGroupSlug } from '@/lib/whatsappGroup';
 
@@ -26,13 +27,15 @@ interface Props {
   coupon: DialogCoupon;
   /** Loja do cupom, para achar o grupo ligado a ela no painel. */
   storeSlug?: string | null;
+  /** Botão que abriu o aviso: vai na medição do clique para a loja. */
+  origin: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 /**
- * Fica aberto na aba do Cuponito enquanto a loja abre em outra: quem volta encontra o código
- * (caso a cópia tenha falhado) e o convite do grupo certo.
+ * Abre antes da loja: ela só abre, em outra aba, pelo botão daqui. O aviso continua aberto na
+ * aba do Cuponito, e quem volta encontra o código (caso a cópia tenha falhado) e o convite do grupo.
  */
 export default function CouponCodeDialog(props: Props) {
   return (
@@ -44,13 +47,14 @@ export default function CouponCodeDialog(props: Props) {
   );
 }
 
-function CodeContent({ coupon, storeSlug }: Props) {
+function CodeContent({ coupon, storeSlug, origin }: Props) {
   const [copied, setCopied] = useState(false);
   const { data: groupPages } = useWhatsappGroupPages();
   const { data: categories } = useCouponCategories();
   const groupPage = groupPageForStore(groupPages ?? [], storeSlug ?? '', nicheGroupSlug([coupon], categories ?? []));
 
   const handleCopy = () => {
+    trackEvent('coupon_click', { source: origin, store: coupon.store });
     copyText(coupon.code ?? '');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -71,7 +75,7 @@ function CodeContent({ coupon, storeSlug }: Props) {
         </div>
         <p className="text-xs text-muted-foreground">Copie o código e cole no carrinho de compras.</p>
         <a
-          href={couponOutboundHref(coupon, 'coupon_modal', window.location.pathname)}
+          href={couponOutboundHref(coupon, origin, window.location.pathname)}
           target="_blank"
           rel="sponsored nofollow noopener"
           onClick={handleCopy}
@@ -81,10 +85,10 @@ function CodeContent({ coupon, storeSlug }: Props) {
         </a>
         <GroupJoinCTA
           compact
+          stacked
           groupSlug={groupPage?.slug}
           source="coupon_modal"
           context={coupon.store}
-          className="sm:flex-col! sm:text-center!"
         />
       </div>
     </>
