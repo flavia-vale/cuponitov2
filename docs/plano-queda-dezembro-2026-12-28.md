@@ -43,7 +43,9 @@ post "é confiável", `/ofertas` vazias. **Página nova:** só para grupo real n
 **Cortado no debate**
 - *noindex em massa nas lojas:* o Google não recomenda, e as páginas não trazem nem tiram lead. Os quatro votaram contra agora.
 - *Blog como núcleo:* 2 leads em 30 dias.
-- *Mensagem de indicação nos grupos:* sugerida, mas a Flávia já disse não em 10/11.
+
+**Para a Flávia decidir:** mensagem "convide uma amiga" dentro dos grupos, com link próprio medido, para depender menos do
+ChatGPT. Testar em um grupo só. É hipótese (já estava no plano de 11/12, sem resultado medido).
 
 ## 3. Espelha Grupos: o que ainda falta
 
