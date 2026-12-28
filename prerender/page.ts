@@ -188,6 +188,11 @@ export async function offersForPage(page: WhatsappGroupPageData, joinUrl: string
   return rankPageOffers(candidates, { pageSlug: page.slug, offerTerms: page.offer_terms });
 }
 
+/** Página de grupo: com grupo próprio, a mesma ordem das páginas de oferta; a do grupo geral segue o feed. */
+export async function offersForGroupPage(page: WhatsappGroupPageData, joinUrl: string): Promise<GroupOffer[]> {
+  return page.join_url ? offersForPage(page, joinUrl) : fetchGroupOffers(joinUrl);
+}
+
 /** Prazo de cada faixa e do conjunto: a home e o JSON saem sem elas antes de esperar um grupo lento. */
 const HOME_ROW_BUDGET_MS = 3500;
 const HOME_ROWS_BUDGET_MS = 4500;
@@ -344,7 +349,7 @@ async function renderRoute(pathname: string): Promise<RenderedPage | null> {
       fetchAuthorByName(FLAVIA_VALE_NAME),
     ]);
     // Página de nicho mostra as ofertas do grupo dela (o link dela decide o feed).
-    const offers = await fetchGroupOffers(resolveJoinUrl(page, groupSettings.globalJoinUrl));
+    const offers = await offersForGroupPage(page, resolveJoinUrl(page, groupSettings.globalJoinUrl));
     return renderGroupPage(
       page,
       {

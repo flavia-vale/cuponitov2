@@ -1,4 +1,4 @@
-import { newestOfferDate, offersHeading, OFFERS_BEFORE_GROUP } from '../src/lib/offerRanking';
+import { GROUP_PAGE_OFFERS, groupOffersHeading, newestOfferDate, offersHeading, OFFERS_BEFORE_GROUP } from '../src/lib/offerRanking';
 import { storeOffersHeading } from '../src/lib/storeOffers';
 import { escapeHtml, markdownToHtml, markdownToPlainText } from './markdown';
 import { couponSeal, couponSealLabel } from '../src/lib/couponTrust';
@@ -632,19 +632,19 @@ export function renderGroupPage(
           </p>
           <p>${escapeHtml(page.intro)}</p>
           ${joinUrl ? `<p><a class="cta" href="${escapeHtml(joinUrl)}" rel="nofollow noopener">Entrar no grupo grátis</a></p>` : ''}
-          <ul>${facts}</ul>
-          <h2>${escapeHtml(GROUP_DOES_NOT_TITLE)}</h2>
-          <ul>${GROUP_DOES_NOT.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
-          <p><a href="${SITE_URL}${TRUST_POST_PATH}">Grupo de ofertas é confiável? Veja como conferir</a></p>
-          ${actions}
           ${
             context.offers && context.offers.length > 0
-              ? `<h2>Saiu no grupo hoje</h2><ul>${offerListItems(context.offers.slice(0, 6), { groupSlug: page.join_url ? page.slug : null, origin: 'html_group_page_offer', pagePath: path })}</ul>${
+              ? `<h2>${groupOffersHeading(context.offers.slice(0, GROUP_PAGE_OFFERS))}</h2><ul>${offerListItems(context.offers.slice(0, GROUP_PAGE_OFFERS), { groupSlug: page.join_url ? page.slug : null, origin: 'html_group_page_offer', pagePath: path })}</ul>${
                   // /achadinhos-hoje é o feed do grupo geral: não é "ver todas" de um nicho.
                   isNichePage(page) ? '' : `<p><a href="${SITE_URL}${ACHADINHOS_PATH}">Ver todos os achadinhos de hoje</a></p>`
                 }`
               : ''
           }
+          <ul>${facts}</ul>
+          <h2>${escapeHtml(GROUP_DOES_NOT_TITLE)}</h2>
+          <ul>${GROUP_DOES_NOT.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+          <p><a href="${SITE_URL}${TRUST_POST_PATH}">Grupo de ofertas é confiável? Veja como conferir</a></p>
+          ${actions}
           ${markdownToHtml(page.content || '')}
           ${faqHtml ? `<h2>Perguntas frequentes</h2>${faqHtml}` : ''}
           ${siblingLinks ? `<h2>Outras páginas do grupo</h2><ul>${siblingLinks}</ul>` : ''}

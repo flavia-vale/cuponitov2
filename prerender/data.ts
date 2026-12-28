@@ -310,10 +310,11 @@ export async function fetchCategory(slug: string): Promise<PrerenderCategory | n
 }
 
 export async function fetchCategoryCoupons(categoryName: string, limit = 40): Promise<PrerenderCoupon[]> {
-  return queryCoupons(
+  const coupons = await queryCoupons(
     columns =>
       `coupons?category=eq.${encodeURIComponent(categoryName)}&status=is.true&${notExpired()}&select=${columns}&order=updated_at.desc&limit=${limit}`
   );
+  return currentCoupons(coupons);
 }
 
 export async function fetchFeaturedStores(limit = 12): Promise<PrerenderStore[]> {
@@ -393,10 +394,11 @@ export async function fetchCategories(limit = 40): Promise<PrerenderCategory[]> 
 }
 
 export async function fetchTopCoupons(limit = 40): Promise<PrerenderCoupon[]> {
-  return queryCoupons(
+  const coupons = await queryCoupons(
     columns =>
       `coupons?status=is.true&${notExpired()}&select=${columns}&order=is_featured.desc&order=updated_at.desc&limit=${limit}`
   );
+  return currentCoupons(coupons);
 }
 
 export interface PrerenderPostSummary {

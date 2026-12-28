@@ -30,7 +30,7 @@ import { feedStoreForSlug } from './src/lib/storeOffers';
 import { applyAffiliateIds } from './src/lib/affiliateIds';
 import { HOME_OFFERS_PATH } from './src/lib/homeOfferRows';
 import { SITE_URL } from './prerender/html';
-import { buildPage, homeOfferRows, movedPermanently, offersForPage, safeDecode, temporarilyUnavailable } from './prerender/page';
+import { buildPage, homeOfferRows, movedPermanently, offersForGroupPage, offersForPage, safeDecode, temporarilyUnavailable } from './prerender/page';
 import { PAGE_FAILED_HEADER, pageFunctionUrl } from './prerender/pageFunction';
 import { isOffersPage, resolveJoinDestination, resolveJoinUrl } from './src/lib/whatsappGroup';
 import {
@@ -257,7 +257,7 @@ export default async function middleware(request: Request, context?: MiddlewareC
     ]);
     const joinUrl = resolveJoinUrl(page ?? null, globalJoinUrl);
     // Página de ofertas: o mesmo arquivo + feed do HTML do servidor (React e prerender iguais).
-    const items = page && isOffersPage(page) ? await offersForPage(page, joinUrl) : await fetchGroupOffers(joinUrl);
+    const items = page && isOffersPage(page) ? await offersForPage(page, joinUrl) : page ? await offersForGroupPage(page, joinUrl) : await fetchGroupOffers(joinUrl);
     return offersJson(items);
   }
 
