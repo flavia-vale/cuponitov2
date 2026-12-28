@@ -91,6 +91,17 @@ export function isOffersPage(page: Pick<WhatsappGroupPageData, 'page_type'> | nu
   return page?.page_type === 'offers';
 }
 
+/**
+ * Página de Natal fora de época (26/12 a 30/09) não vai para os destaques da home. A página continua no ar
+ * e volta sozinha em outubro, quando a procura começa a subir.
+ */
+export function isInSeason(slug: string, now: Date = new Date()): boolean {
+  if (!/(?:^|-)natal(?:-|$)/.test(slug)) return true;
+  const [month, day] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', month: 'numeric', day: 'numeric' })
+    .format(now).split('/').map(Number);
+  return month === 10 || month === 11 || (month === 12 && day <= 25);
+}
+
 export function isDirectoryPage(page: Pick<WhatsappGroupPageData, 'page_type'> | null | undefined): boolean {
   return page?.page_type === 'directory';
 }
