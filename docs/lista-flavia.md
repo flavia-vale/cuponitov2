@@ -2,6 +2,15 @@
 
 Lista viva: o Claude acrescenta itens a cada entrega. Marque `[x]` quando fizer.
 
+## 🆕 Promo TikTok Shop, Promo Livros e Promo Jogos (28/12)
+
+- [x] As páginas `/ofertas/tiktok-shop` e `/ofertas/livros` estão no ar (migration `20261228120000`, já aplicada).
+- [ ] Consertar o link `262/promo-jogos` (dá 404) e avisar o Claude, que publica `/ofertas/jogos`.
+- [ ] n1: pôr `262/promo-tiktok-shop`, `262/promo-livros` e `262/promo-jogos` no fim de `SMART_LINK_PUBLIC_FEED` (sem isso a página não mostra ofertas).
+- [ ] Cadastrar os grupos nos diretórios.
+- [ ] Search Console: pedir indexação de https://www.cuponito.com.br/ofertas/tiktok-shop e https://www.cuponito.com.br/ofertas/livros
+- [ ] Mandar Planejador, Trends e Search Console de TikTok Shop, livros e jogos (as páginas saíram só com o autocompletar do Google).
+
 ## 🆕 Promo Ferramentas, Promo Agro e Promo Impressora 3D (26/12)
 
 - [x] Link Inteligente: `262/promo-ferramentas` abre o convite (conferido em 26/12).
