@@ -20,7 +20,20 @@ const FEED_STORE_BY_SLUG: Record<string, string> = {
   'cupom-desconto-shein': 'shein',
   'cupom-desconto-aliexpress': 'aliexpress',
   'cupom-desconto-aliexpress-br-latam': 'aliexpress',
+  // Lojas da Awin chegam todas como `awin`: quem diz a loja é o texto da oferta.
+  'cupom-desconto-kabum-br': 'awin:kabum',
+  'cupom-desconto-nike-br': 'awin:loja oficial nike',
+  'cupom-desconto-adidas-br': 'awin:loja oficial adidas',
 };
+
+/** Loja da Awin sai menos nos grupos que Amazon ou Shopee: janela maior. */
+export const AWIN_STORE_OFFER_MAX_AGE_DAYS = 7;
+
+/** O que buscar no arquivo de ofertas: a loja, a palavra no texto (só Awin) e a idade máxima. */
+export function storeOffersSource(feedStore: string): { store: string; word: string | null; days: number } {
+  const [store, word] = feedStore.split(':');
+  return { store, word: word ?? null, days: word ? AWIN_STORE_OFFER_MAX_AGE_DAYS : STORE_OFFER_MAX_AGE_DAYS };
+}
 
 /** Loja que não sai nos grupos → null (a página nem consulta). */
 export function feedStoreForSlug(storeSlug: string | null | undefined): string | null {

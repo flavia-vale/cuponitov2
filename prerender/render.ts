@@ -13,7 +13,9 @@ import {
   COUPONS_META_DESCRIPTION,
   groupMetaDescription,
   postMetaDescription,
+  storeDisplayName,
   storeMetaDescription,
+  storePageTitle,
 } from '../src/lib/seo';
 import { isGenericStoreName } from '../src/lib/liveStores';
 import {
@@ -392,6 +394,7 @@ export function renderStorePage(
   otherStores: PrerenderStore[] = []
 ): RenderedPage {
   const canonical = `${SITE_URL}/desconto/${canonicalSlug ?? store.slug}`;
+  const name = storeDisplayName(store.name);
   const description = storeMetaDescription(store);
 
   // dateModified = cupom mais recente da loja
@@ -402,7 +405,7 @@ export function renderStorePage(
   }, null);
 
   const meta: HeadMeta = {
-    title: `Cupom de Desconto ${store.name} Hoje | Cuponito`,
+    title: storePageTitle(store.name, coupons),
     description,
     canonical,
     ogImage: store.logo_url || DEFAULT_OG_IMAGE,
@@ -418,7 +421,7 @@ export function renderStorePage(
       {
         '@type': 'CollectionPage',
         '@id': `${canonical}#page`,
-        name: `Cupons de Desconto ${store.name}`,
+        name: `Cupons de Desconto ${name}`,
         description,
         url: canonical,
         inLanguage: 'pt-BR',
@@ -429,9 +432,9 @@ export function renderStorePage(
       breadcrumb([
         { name: 'Página Inicial', url: `${SITE_URL}/` },
         { name: 'Lojas', url: `${SITE_URL}/lojas` },
-        { name: `Cupons de Desconto ${store.name}`, url: canonical },
+        { name: `Cupons de Desconto ${name}`, url: canonical },
       ]),
-      ...(coupons.length > 0 ? [couponOfferList(`Cupons de Desconto ${store.name}`, coupons)] : []),
+      ...(coupons.length > 0 ? [couponOfferList(`Cupons de Desconto ${name}`, coupons)] : []),
     ],
   };
 
@@ -439,18 +442,18 @@ export function renderStorePage(
     `
       <main>
         <article>
-          <h1>Cupom de Desconto ${escapeHtml(store.name)}</h1>
+          <h1>Cupom de Desconto ${escapeHtml(name)}</h1>
           ${latestUpdate ? `<p>Atualizado em <time datetime="${escapeHtml(latestUpdate)}">${formatDatePtBr(latestUpdate)}</time></p>` : ''}
           <p>${escapeHtml(description)}</p>
-          ${groupCta ? groupCtaSection(`Receba os cupons da ${store.name} no WhatsApp`, groupCta) : ''}
+          ${groupCta ? groupCtaSection(`Receba os cupons da ${name} no WhatsApp`, groupCta) : ''}
           ${
             coupons.length > 0
-              ? `<h2>Cupons ${escapeHtml(store.name)} ativos</h2><ul>${couponListItems(coupons, { origin: 'html_store', pagePath: `/desconto/${store.slug}` })}</ul>`
-              : `<p>Não há cupons ativos da ${escapeHtml(store.name)} neste momento. Veja <a href="${SITE_URL}/cupons">todos os cupons</a> ou <a href="${SITE_URL}/lojas">as outras lojas</a>.</p>`
+              ? `<h2>Cupons ${escapeHtml(name)} ativos</h2><ul>${couponListItems(coupons, { origin: 'html_store', pagePath: `/desconto/${store.slug}` })}</ul>`
+              : `<p>Não há cupons ativos da ${escapeHtml(name)} neste momento. Veja <a href="${SITE_URL}/cupons">todos os cupons</a> ou <a href="${SITE_URL}/lojas">as outras lojas</a>.</p>`
           }
           ${
             offers.length > 0
-              ? `<h2>${escapeHtml(storeOffersHeading(store.name))}</h2><ul>${offerListItems(offers, { groupSlug: null, origin: 'html_store_offer', pagePath: `/desconto/${store.slug}` })}</ul>`
+              ? `<h2>${escapeHtml(storeOffersHeading(name))}</h2><ul>${offerListItems(offers, { groupSlug: null, origin: 'html_store_offer', pagePath: `/desconto/${store.slug}` })}</ul>`
               : ''
           }
           ${otherStores.length > 0 ? `<h2>Cupons de outras lojas</h2><ul>${storeListItems(otherStores)}</ul>` : ''}
@@ -459,7 +462,7 @@ export function renderStorePage(
     [
       { name: 'Cuponito', url: `${SITE_URL}/` },
       { name: 'Lojas', url: `${SITE_URL}/lojas` },
-      { name: store.name, url: canonical },
+      { name, url: canonical },
     ],
     // As lojas já saem no corpo; repetir no rodapé é ruído.
     { ...links, stores: otherStores.length > 0 ? [] : links.stores.filter(other => other.slug !== store.slug).slice(0, 6) }
