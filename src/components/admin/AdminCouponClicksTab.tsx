@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCouponClicks } from '@/hooks/useCouponClicks';
 import { useOfferClicks } from '@/hooks/useOfferClicks';
 import { summarizeCouponClicks } from '@/lib/couponClickTracking';
+import { isPersonClick } from '@/lib/groupJoinTracking';
 import { RankedTable } from './AdminGroupFunnelTab';
 
 const PERIODS = [7, 30] as const;
@@ -15,13 +16,15 @@ const PERIODS = [7, 30] as const;
 export function AdminCouponClicksTab() {
   const [days, setDays] = useState<(typeof PERIODS)[number]>(7);
   const { data: rows, isLoading, error } = useCouponClicks(days);
-  const summary = useMemo(() => summarizeCouponClicks(rows ?? [], days), [rows, days]);
+  const people = useMemo(() => (rows ?? []).filter(isPersonClick), [rows]);
+  const summary = useMemo(() => summarizeCouponClicks(people, days), [people, days]);
   const { data: offerRows, isLoading: offersLoading, error: offersError } = useOfferClicks(days);
-  const offerSummary = useMemo(() => summarizeCouponClicks(offerRows ?? [], days), [offerRows, days]);
+  const offerPeople = useMemo(() => (offerRows ?? []).filter(isPersonClick), [offerRows]);
+  const offerSummary = useMemo(() => summarizeCouponClicks(offerPeople, days), [offerPeople, days]);
   // Mesmo resumo, contando pelo grupo no lugar da loja ("Por grupo").
   const offerByGroup = useMemo(
-    () => summarizeCouponClicks((offerRows ?? []).map(row => ({ ...row, store: row.group_slug ?? 'principal' })), days).byStore,
-    [offerRows, days]
+    () => summarizeCouponClicks(offerPeople.map(row => ({ ...row, store: row.group_slug ?? 'principal' })), days).byStore,
+    [offerPeople, days]
   );
   const mobileShare = summary.total ? Math.round((summary.mobile / summary.total) * 100) : 0;
   const empty = 'Nenhum clique no período.';
@@ -54,7 +57,7 @@ export function AdminCouponClicksTab() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-3xl font-black tabular-nums">{isLoading ? '…' : summary.total}</p>
-            <p className="text-sm text-muted-foreground">cliques em {days} dias</p>
+            <p className="text-sm text-muted-foreground">cliques de pessoas em {days} dias (fora {isLoading ? '…' : (rows?.length ?? 0) - people.length} de robôs)</p>
           </CardContent>
         </Card>
         <Card>
@@ -93,7 +96,7 @@ export function AdminCouponClicksTab() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-3xl font-black tabular-nums">{offersLoading ? '…' : offerSummary.total}</p>
-            <p className="text-sm text-muted-foreground">cliques em oferta em {days} dias</p>
+            <p className="text-sm text-muted-foreground">cliques de pessoas em oferta em {days} dias (fora {offersLoading ? '…' : (offerRows?.length ?? 0) - offerPeople.length} de robôs)</p>
           </CardContent>
         </Card>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

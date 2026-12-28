@@ -68,11 +68,11 @@ function completeMeta(own: string, tail: string): string {
 }
 
 export const COUPONS_META_DESCRIPTION =
-  'Lista atualizada de cupons de desconto verificados para as maiores lojas do Brasil, com código, validade e o link da loja oficial.';
+  'Lista atualizada de cupons de desconto das maiores lojas do Brasil, com código, validade e o link da loja oficial.';
 export const BLOG_META_DESCRIPTION =
   'Guias e comparativos do Cuponito sobre cupons, ofertas e grupos de WhatsApp, para comprar mais barato ou divulgar como afiliado.';
 export const ABOUT_META_DESCRIPTION =
-  'Conheça a história do Cuponito e nossa missão de encontrar cupons testados e descontos bons no Brasil, no site e nos grupos de WhatsApp.';
+  'Conheça a história do Cuponito e nossa missão de encontrar cupons e descontos bons no Brasil, no site e nos grupos de WhatsApp.';
 
 /** Post: a descrição do painel; se for curta, o resumo do post; se os dois forem curtos, completa. */
 export function postMetaDescription(post: { meta_description?: string | null; excerpt?: string | null }): string {
@@ -93,7 +93,7 @@ export function groupMetaDescription(value: string | null | undefined): string {
 export function storeMetaDescription(store: { name: string; meta_description?: string | null; description?: string | null }): string {
   const own = clean(store.meta_description) || clean(store.description);
   if (own.length >= META_MIN) return own;
-  const text = (rest: string) => `Cupom de desconto ${storeDisplayName(store.name)} hoje: cupons verificados e atualizados pela equipe do Cuponito, ${rest}`;
+  const text = (rest: string) => `Cupom de desconto ${storeDisplayName(store.name)} hoje: cupons atualizados todos os dias no Cuponito, ${rest}`;
   const full = text('com o link da loja oficial e as ofertas no WhatsApp.');
   return full.length <= META_MAX ? full : text('com o link da loja oficial.');
 }
@@ -102,7 +102,7 @@ export function storeMetaDescription(store: { name: string; meta_description?: s
 export function categoryMetaDescription(category: { name: string; description?: string | null }): string {
   const own = clean(category.description);
   if (own.length >= META_MIN) return own;
-  const tail = 'Verificados pelo Cuponito, com o link da loja oficial e as ofertas do dia no WhatsApp.';
+  const tail = 'Atualizados todos os dias no Cuponito, com o link da loja oficial e as ofertas do dia no WhatsApp.';
   return own ? `${withPeriod(own)} ${tail}` : `${categoryHeading(category.name)} ${tail.charAt(0).toLowerCase()}${tail.slice(1)}`;
 }
 

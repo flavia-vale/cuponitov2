@@ -13,10 +13,10 @@ const HeroBanner = () => {
 
   const heroContent = settings?.hero_content;
 
-  const title = heroContent?.hero_title || "Cupons testados hoje para você economizar de verdade";
+  const title = heroContent?.hero_title || "Cupons atualizados hoje para você economizar de verdade";
   const subtitle = heroContent?.hero_subtitle || "Ofertas e códigos atualizados diariamente nas lojas que você já compra";
   const badges = [
-    heroContent?.trust_badge_1 || "Verificados hoje",
+    heroContent?.trust_badge_1 || "Atualizados hoje",
     heroContent?.trust_badge_2 || "100% gratuito",
     heroContent?.trust_badge_3 || "Economia real",
   ].filter(Boolean);

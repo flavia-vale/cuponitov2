@@ -125,7 +125,7 @@ export function AdminStoresTab({ stores, refetchStores }: Props) {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">Meta Description (SEO — até 160 caracteres)</label>
-                <Input value={form.meta_description} onChange={(e) => setForm((p) => ({ ...p, meta_description: e.target.value }))} placeholder="Ex: Cupom Amazon válido hoje: até 80% OFF verificado pelo Cuponito." maxLength={160} />
+                <Input value={form.meta_description} onChange={(e) => setForm((p) => ({ ...p, meta_description: e.target.value }))} placeholder="Ex: Cupom Amazon válido hoje: códigos atualizados e o link da loja oficial." maxLength={160} />
                 <p className="mt-0.5 text-[10px] text-muted-foreground">{form.meta_description.length}/160 caracteres</p>
               </div>
               <div>

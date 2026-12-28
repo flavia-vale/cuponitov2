@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useGroupJoinClicks } from '@/hooks/useGroupJoinClicks';
-import { buildAdsConversionsCsv, groupByDirectory, summarizeJoinClicks, type JoinClickSummaryRow } from '@/lib/groupJoinTracking';
+import { buildAdsConversionsCsv, groupByDirectory, isPersonClick, summarizeJoinClicks, type JoinClickSummaryRow } from '@/lib/groupJoinTracking';
 
 const PERIODS = [7, 30] as const;
 
@@ -50,12 +50,11 @@ export function RankedTable({ title, rows, emptyText }: { title: string; rows: J
 export function AdminGroupFunnelTab() {
   const [days, setDays] = useState<(typeof PERIODS)[number]>(7);
   const { data: rows, isLoading, error } = useGroupJoinClicks(days);
-  const summary = useMemo(() => summarizeJoinClicks(rows ?? [], days), [rows, days]);
+  const people = useMemo(() => (rows ?? []).filter(isPersonClick), [rows]);
+  const summary = useMemo(() => summarizeJoinClicks(people, days), [people, days]);
   const mobileShare = summary.total ? Math.round((summary.mobile / summary.total) * 100) : 0;
   const adsClicks = useMemo(() => (rows ?? []).filter(row => row.gclid), [rows]);
-  // `html_*` = clique no HTML do servidor, antes de o React montar a página. Pessoa quase
-  // nunca clica nessa janela; robô que segue links do HTML, sim. Separado para não inflar a leitura.
-  const htmlClicks = useMemo(() => (rows ?? []).filter(row => row.origin?.startsWith('html_')).length, [rows]);
+  const robotClicks = (rows?.length ?? 0) - people.length;
   const qrClicks = useMemo(() => (rows ?? []).filter(row => row.origin?.endsWith('_qr')).length, [rows]);
   // `dir_<diretório>` = link do /entrar cadastrado num diretório de grupos (grupos-para-diretorios.sql).
   const directories = useMemo(() => groupByDirectory(rows ?? []), [rows]);
@@ -110,7 +109,7 @@ export function AdminGroupFunnelTab() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-3xl font-black tabular-nums">{isLoading ? '…' : summary.total}</p>
-            <p className="text-sm text-muted-foreground">cliques em {days} dias</p>
+            <p className="text-sm text-muted-foreground">cliques de pessoas em {days} dias</p>
           </CardContent>
         </Card>
         <Card>
@@ -130,8 +129,8 @@ export function AdminGroupFunnelTab() {
       <Card>
         <CardContent className="space-y-1 pt-6 text-sm">
           <p>
-            <strong className="tabular-nums">{isLoading ? '…' : summary.total - htmlClicks}</strong> cliques nos botões do site (pessoas) ·{' '}
-            <strong className="tabular-nums">{isLoading ? '…' : htmlClicks}</strong> no HTML do servidor (origem <code>html_*</code>, inclui robôs)
+            Fora da conta: <strong className="tabular-nums">{isLoading ? '…' : robotClicks}</strong> cliques sem JavaScript, quase sempre robô. Todos os
+            números desta aba são de pessoas.
           </p>
           <p className="text-muted-foreground">
             <strong className="tabular-nums text-foreground">{isLoading ? '…' : qrClicks}</strong> entradas pelo QR code do computador (origem{' '}

@@ -114,7 +114,7 @@ export default function Home() {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-bold tracking-tight text-foreground">Destaques do dia</h2>
             <Link to="/cupons" className="flex items-center gap-1 text-xs font-bold text-[#ff5200]">
-              Ver todos os cupons verificados <ArrowRight size={14} />
+              Ver todos os cupons <ArrowRight size={14} />
             </Link>
           </div>
 
@@ -130,7 +130,7 @@ export default function Home() {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-bold tracking-tight text-foreground">Cupons populares</h2>
             <Link to="/cupons" className="flex items-center gap-1 text-xs font-bold text-[#ff5200]">
-              Ver todos os cupons verificados <ArrowRight size={14} />
+              Ver todos os cupons <ArrowRight size={14} />
             </Link>
           </div>
           <div className="space-y-3">

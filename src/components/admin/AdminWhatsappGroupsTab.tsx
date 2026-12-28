@@ -116,7 +116,7 @@ function GroupInfoCard() {
           <Field label="Nome do grupo">
             <Input value={form.group_name} onChange={e => setForm(f => ({ ...f, group_name: e.target.value }))} className="h-9" />
           </Field>
-          <Field label="Ofertas por dia" hint='Ex.: "cerca de 200". Só escreva o que é verdade.'>
+          <Field label="Ofertas por dia" hint='Completa "… ofertas por dia". Ex.: "dezenas de". Só escreva o que é verdade.'>
             <Input value={form.offers_per_day} onChange={e => setForm(f => ({ ...f, offers_per_day: e.target.value }))} className="h-9" />
           </Field>
           <Field label="Lojas">

@@ -15,7 +15,7 @@ const Footer = () => {
           <div>
             <div className="mb-2 text-xl font-bold text-[#FF6B35]">cuponito.</div>
             <p className="text-xs leading-relaxed text-[#8a8a8a]">
-              O site de cupons de desconto mais confiável do Brasil. Todos os cupons são verificados diariamente pela nossa equipe.
+              Cupons de desconto das maiores lojas do Brasil, atualizados todos os dias e com o link da loja oficial.
             </p>
           </div>
 

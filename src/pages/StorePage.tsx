@@ -180,7 +180,7 @@ export default function StorePage() {
                       <span>Atualizado em {lastUpdated ?? monthYear}</span>
                     </div>
                     <p className="text-[13px] text-[#555] leading-relaxed max-w-[580px]">
-                      {storeBrand?.description || `A ${storeName} é uma das maiores lojas do Brasil. Aqui você encontra os melhores cupons ${storeName} verificados, atualizados várias vezes ao dia pela equipe do Cuponito.`}
+                      {storeBrand?.description || `A ${storeName} é uma das maiores lojas do Brasil. Aqui você encontra os cupons ${storeName} ativos, atualizados todos os dias.`}
                     </p>
                     <div className="flex gap-4 mt-3.5">
                       <div className="bg-[#f5f3ef] rounded-xl p-[9px_14px] text-center min-w-[80px]">

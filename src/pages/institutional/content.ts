@@ -41,7 +41,7 @@ export const institutionalMeta = {
     path: '/como-funciona',
     title: 'Como funciona',
     description:
-      'Veja como usar o Cuponito em 4 passos: busque a loja, escolha o cupom, copie o código e cole no carrinho. Cupons verificados, sem cadastro e sem taxa.',
+      'Veja como usar o Cuponito em 4 passos: busque a loja, escolha o cupom, copie o código e cole no carrinho. Cupons atualizados todos os dias, sem cadastro e sem taxa.',
   },
   faq: {
     path: '/perguntas-frequentes',
@@ -65,7 +65,7 @@ export const institutionalMeta = {
 
 export const howItWorksIntro = 'Economizar com o cuponito é simples assim:';
 export const howItWorksClosing = [
-  'O que faz o cuponito diferente é que a gente só publica cupom que funciona. Cada código é verificado antes de ir pro ar e a lista é atualizada todos os dias.',
+  'A lista é atualizada todos os dias, e cupom vencido ou retirado pela loja sai do ar sozinho. Mesmo assim a loja pode mudar a regra a qualquer hora: confira o desconto no carrinho antes de pagar.',
   'Sem cadastro. Sem taxa. Sem pegadinha. Só desconto de verdade.',
 ];
 

@@ -30,6 +30,7 @@ import {
   groupInfoForPage,
   groupPagePath,
   groupTopicsLabel,
+  groupVolumeFact,
   isNichePage,
   isDirectoryPage,
   isOffersPage,
@@ -101,7 +102,7 @@ export default function WhatsappGroupPage({ slug = GROUP_HUB_SLUG }: WhatsappGro
     { label: 'Grupo', value: info.group_name },
     { label: 'Preço', value: 'grátis' },
     ...(info.offers_per_day
-      ? [{ label: 'Ofertas por dia', value: info.offers_per_day }]
+      ? [{ label: 'Quantas ofertas', value: groupVolumeFact(info) ?? '' }]
       : info.volume
         ? [{ label: 'Quantas ofertas', value: info.volume }]
         : []),

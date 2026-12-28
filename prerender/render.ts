@@ -69,6 +69,7 @@ import {
   groupCtaTitle,
   groupFactsSentence,
   groupTopicsLabel,
+  groupVolumeFact,
   isDirectoryPage,
   isNichePage,
   isInSeason,
@@ -349,9 +350,6 @@ function couponOfferList(listName: string, coupons: PrerenderCoupon[]) {
         '@type': 'Offer',
         name: `${coupon.title}${coupon.code ? ` — Código: ${coupon.code}` : ''}`,
         ...(coupon.link ? { url: coupon.link } : {}),
-        priceCurrency: 'BRL',
-        price: '0',
-        availability: 'https://schema.org/InStock',
         ...(coupon.expiry ? { validThrough: coupon.expiry } : {}),
         seller: { '@type': 'Organization', name: coupon.store || 'Cuponito' },
       },
@@ -595,7 +593,7 @@ export function renderGroupPage(
     `<li><strong>Grupo:</strong> ${escapeHtml(info.group_name)}</li>`,
     `<li><strong>Preço:</strong> grátis</li>`,
     info.offers_per_day
-      ? `<li><strong>Ofertas por dia:</strong> ${escapeHtml(info.offers_per_day)}</li>`
+      ? `<li><strong>Quantas ofertas:</strong> ${escapeHtml(groupVolumeFact(info) ?? '')}</li>`
       : info.volume
         ? `<li><strong>Quantas ofertas:</strong> ${escapeHtml(info.volume)}</li>`
         : '',
@@ -1115,7 +1113,7 @@ export function renderCategoryPage(
 
 export const ABOUT_ESPELHA_GRUPOS_PARAGRAPHS = [
   'O cuponito nasceu de uma frustração muito simples: a gente clicava num cupom, colava no carrinho e… nada. Expirado. Inválido. Já usado.',
-  'Então resolvemos criar o que nós gostaríamos de encontrar: um lugar onde os cupons são testados de verdade, atualizados todo dia, e organizados de um jeito que qualquer pessoa consiga usar: sem precisar de tutorial, sem cadastro, sem enrolação.',
+  'Então resolvemos criar o que nós gostaríamos de encontrar: um lugar onde os cupons são atualizados todo dia, saem do ar quando vencem, e ficam organizados de um jeito que qualquer pessoa consiga usar: sem precisar de tutorial, sem cadastro, sem enrolação.',
   'Somos um time pequeno com uma missão simples: se tem desconto bom no Brasil, o cuponito acha pra você.',
 ];
 
@@ -1372,7 +1370,7 @@ export function renderHomePage(data: HomeData): RenderedPage {
   const monthYear = monthYearLabel();
   const description =
     data.seo?.description.replace('{month_year}', monthYear) ??
-    'Encontre cupons de desconto atualizados diariamente para Amazon, Shopee, Mercado Livre e centenas de outras lojas. Economia real e verificada.';
+    'Encontre cupons de desconto atualizados diariamente para Amazon, Shopee, Mercado Livre e centenas de outras lojas. Economia real.';
   const updated = latestUpdate(data.coupons);
   const linkItem = (page: WhatsappGroupPageData) =>
     `<li><a href="${SITE_URL}${pagePath(page)}">${escapeHtml(page.h1)}</a></li>`;
@@ -1381,7 +1379,7 @@ export function renderHomePage(data: HomeData): RenderedPage {
   const groupLinks = published.filter(page => !isOffersPage(page)).map(linkItem).join('');
 
   const meta: HeadMeta = {
-    title: data.seo?.title.replace('{month_year}', monthYear) ?? 'Cuponito - Cupons de Desconto Verificados',
+    title: data.seo?.title.replace('{month_year}', monthYear) ?? 'Cuponito - Cupons de Desconto',
     description,
     canonical,
     modifiedTime: updated,
@@ -1512,7 +1510,7 @@ export function renderCouponsPage(
 export function renderStoresPage(stores: PrerenderStore[], links: ChromeLinks): RenderedPage {
   const canonical = `${SITE_URL}/lojas`;
   const description =
-    'Encontre cupons de desconto das melhores lojas do Brasil: Amazon, Shopee, Mercado Livre e centenas de outras lojas verificadas.';
+    'Encontre cupons de desconto das melhores lojas do Brasil: Amazon, Shopee, Mercado Livre e outras lojas.';
 
   const meta: HeadMeta = {
     title: 'Lojas com Cupom de Desconto | Cuponito',
@@ -1555,7 +1553,7 @@ export function renderStoresPage(stores: PrerenderStore[], links: ChromeLinks): 
       <main>
         <h1>Todas as lojas com cupom de desconto</h1>
         <p>${escapeHtml(description)}</p>
-        <p>${stores.length} lojas com cupons conferidos pela equipe do Cuponito.</p>
+        <p>${stores.length} lojas na lista, com cupons atualizados todos os dias.</p>
         ${stores.length > 0 ? `<ul>${storeListItems(stores)}</ul>` : '<p>Nenhuma loja ativa neste momento.</p>'}
       </main>`,
     [

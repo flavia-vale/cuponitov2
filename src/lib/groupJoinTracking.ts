@@ -209,6 +209,15 @@ export function isLikelyBot(userAgent: string | null, acceptLanguage?: string | 
   );
 }
 
+/**
+ * Clique de pessoa: o JavaScript da página rodou (há fonte da visita ou anúncio) ou o link estava num diretório de
+ * grupos (`dir_*`, fora do site). O resto é clique no HTML do servidor, quase sempre robô que segue links.
+ */
+export function isPersonClick(click: { origin: string | null; source?: string | null; gclid?: string | null }): boolean {
+  if (click.origin?.startsWith('html_')) return false;
+  return Boolean(sanitizeVisitSource(click.source) || sanitizeGclid(click.gclid) || click.origin?.startsWith('dir_'));
+}
+
 export interface JoinClickSummaryRow {
   key: string;
   clicks: number;

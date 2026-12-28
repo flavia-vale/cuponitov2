@@ -68,7 +68,7 @@ export default function CuponsPage() {
   return (
     <div className="min-h-screen bg-[#f8f9fa]">
       <SEOHead
-        title="Cupons de Desconto Verificados {month_year} | Cuponito"
+        title="Cupons de Desconto {month_year} | Cuponito"
         description={COUPONS_META_DESCRIPTION}
         canonical="https://www.cuponito.com.br/cupons"
         jsonLdRoute={{ type: 'cupons' }}

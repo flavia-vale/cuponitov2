@@ -146,7 +146,7 @@ function aboutPageSchema() {
     url: canonicalUrl,
     inLanguage: "pt-BR",
     description:
-      "Conheça a história do Cuponito e nossa missão de encontrar cupons testados e descontos bons no Brasil.",
+      "Conheça a história do Cuponito e nossa missão de encontrar cupons e descontos bons no Brasil.",
     mainEntity: aboutOrgSchema(),
   };
 }
@@ -258,10 +258,7 @@ function couponItemList(listName: string, coupons: Coupon[]) {
         description: `${c.title}${c.code ? ` — Use o código: ${c.code}` : ''}${c.discount ? ` — Desconto: ${c.discount}` : ''} na loja ${c.store}.`,
         url: c.link,
         seller: { "@type": "Organization", name: c.store },
-        priceCurrency: "BRL",
-        price: "0",
         ...(c.expiry ? { validThrough: c.expiry } : {}),
-        availability: "https://schema.org/InStock",
       },
     })),
   };
@@ -372,7 +369,7 @@ export function useJsonLd(route?: JsonLdRoute | null): object[] {
         return [
           orgSchema(),
           breadcrumbCupons(),
-          collectionPageSchema('Todos os Cupons de Desconto', 'Lista atualizada de cupons de desconto verificados.', '/cupons'),
+          collectionPageSchema('Todos os Cupons de Desconto', 'Lista atualizada de cupons de desconto.', '/cupons'),
         ];
       case 'about':
         return [
