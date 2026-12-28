@@ -7,7 +7,7 @@ registerHooks({
     next(/^\.{1,2}\//.test(specifier) && !/\.[a-z]+$/.test(specifier) ? `${specifier}.ts` : specifier, context),
 });
 const { rankPageOffers, offersHeading, newestOfferDate } = await import('../src/lib/offerRanking.ts');
-const { formatOfferText, offerButtonLabel } = await import('../src/lib/groupOfferFeed.ts');
+const { formatOfferText, offerButtonLabel, parseGroupOffers } = await import('../src/lib/groupOfferFeed.ts');
 
 const now = new Date('2026-12-27T18:00:00Z');
 let n = 0;
@@ -100,6 +100,14 @@ test('notebook: com poucos na semana, os de até 14 dias vêm antes da memória'
     offer('🛍️ Notebook ASUS Vivobook Go 15 💥 Por R$ 1842,00', 9),
   ], { pageSlug: 'notebook', offerTerms: 'notebook', now });
   assert.deepEqual(titles(ranked), ['Notebook Acer Aspire Go 15', 'Notebook ASUS Vivobook Go 15', 'Memória RAM Para Notebook DDR4 8gb']);
+});
+
+test('texto escondido e emoji cortado ao meio não entram na página', () => {
+  const hidden = [...'texto escondido'].map(ch => String.fromCodePoint(0xe0000 + ch.charCodeAt(0))).join('');
+  const text = (raw: string) => parseGroupOffers({ items: [{ text: raw, link: 'https://loja.test/x' }] })[0].text;
+  assert.equal(text(`Impressora 3D${hidden} Creality\udb40`), 'Impressora 3D Creality');
+  // O corte em 240 cai no meio do emoji: não sobra metade.
+  assert.equal(text(`${'a'.repeat(239)}🔥 resto`), 'a'.repeat(239));
 });
 
 test('botão diz a loja que abre', () => {

@@ -126,6 +126,10 @@ export function isUnofficialMercadoLivreLink(link: string): boolean {
 /** Filtro do PostgREST: o mesmo corte na consulta, para a lista não encolher depois do `limit`. */
 export const OFFICIAL_LINK_FILTER = 'link=not.like.*matt_word=*';
 
+// Caracteres invisíveis que alguns grupos põem entre as letras, inclusive frases inteiras escondidas (U+E0000 a
+// U+E007F, "tags"): quem lê não vê, mas o buscador e a IA leem. O último trecho é metade de um emoji cortado.
+const INVISIBLE_RE = /[\u{200B}\u{200C}\u{200E}\u{200F}\u{2060}-\u{2064}\u{FEFF}\u{E0000}-\u{E007F}]|\p{Surrogate}/gu;
+
 /** Resposta do feed (dado de fora) → só itens com texto e link http(s), sem link do ML que não paga comissão. */
 export function parseGroupOffers(raw: unknown, max = 40): GroupOffer[] {
   const items = (raw as { items?: unknown } | null)?.items;
@@ -134,7 +138,7 @@ export function parseGroupOffers(raw: unknown, max = 40): GroupOffer[] {
   for (const item of items) {
     if (!item || typeof item !== 'object') continue;
     const value = item as Record<string, unknown>;
-    const text = typeof value.text === 'string' ? value.text.trim().slice(0, 240) : '';
+    const text = typeof value.text === 'string' ? value.text.replace(INVISIBLE_RE, '').trim().slice(0, 240).replace(INVISIBLE_RE, '') : '';
     const link = safeExternalUrl(typeof value.link === 'string' ? value.link : null);
     if (!text || !link || isUnofficialMercadoLivreLink(link)) continue;
     const sentAt = typeof value.sentAt === 'string' && !Number.isNaN(Date.parse(value.sentAt)) ? value.sentAt : null;
@@ -245,8 +249,6 @@ const PRICE_PAIR_RE = new RegExp(String.raw`(?:❌\s*(${REAIS})\s*✅|(${REAIS})
 const TAGGED_TITLE_RE = /🏷\uFE0F?\s*([^\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]{3,})/u;
 // O mesmo modelo com um preço só ("🏷️ Produto ⏰ NÃO DEIXA PRA DEPOIS! 💰 R$ 99"): tira o gancho entre o nome e o 💰.
 const TAGGED_HOOK_RE = /(🏷\uFE0F?\s*[^\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]{3,})[^💰]*💰/u;
-// Caracteres invisíveis que alguns grupos põem entre as letras.
-const INVISIBLE_RE = /[\u{200B}\u{200C}\u{200E}\u{200F}\u{2060}-\u{2064}\u{FEFF}]/gu;
 // "(-5% OFF)" logo depois do preço repete o que o "de → por" já mostra.
 const PERCENT_OFF_RE = /^\s*\(?-?\d{1,2}%\s*OFF\)?/i;
 // "R$ 70 OFF em R$ 399": valor do desconto do cupom, não preço de produto.
