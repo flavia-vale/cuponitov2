@@ -71,6 +71,7 @@ import {
   groupTopicsLabel,
   isDirectoryPage,
   isNichePage,
+  isInSeason,
   isOffersPage,
   groupPagePath,
   pagePath,
@@ -1375,7 +1376,7 @@ export function renderHomePage(data: HomeData): RenderedPage {
   const updated = latestUpdate(data.coupons);
   const linkItem = (page: WhatsappGroupPageData) =>
     `<li><a href="${SITE_URL}${pagePath(page)}">${escapeHtml(page.h1)}</a></li>`;
-  const published = (data.groupPages ?? []).filter(page => !isDirectoryPage(page));
+  const published = (data.groupPages ?? []).filter(page => !isDirectoryPage(page) && isInSeason(page.slug));
   const offerLinks = published.filter(page => isOffersPage(page)).map(linkItem).join('');
   const groupLinks = published.filter(page => !isOffersPage(page)).map(linkItem).join('');
 
