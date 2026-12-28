@@ -115,13 +115,13 @@ export function criterioFaqPerguntaExata(html) {
 
 /**
  * 4. Data da última oferta: <time datetime> ligado a "última oferta" ou à lista de ofertas do dia
- * ("Saiu no grupo hoje" / "Ofertas de hoje"), onde cada oferta traz o horário em <time>.
+ * ("Saiu no grupo hoje" / "Ofertas de hoje" / "Últimas ofertas"), onde cada oferta traz o horário em <time>.
  */
 export function criterioUltimaOferta(html) {
   const art = artigo(html);
   const texto = /[úu]ltima oferta[\s\S]{0,300}?<time[^>]*datetime=["']([^"']+)["']/i.exec(art);
   if (texto) return ok(`última oferta: ${texto[1]}`);
-  const lista = /<h2[^>]*>[^<]*(?:saiu no grupo hoje|ofertas de hoje)[^<]*<\/h2>[\s\S]{0,2500}?<time[^>]*datetime=["']([^"']+)["']/i.exec(art);
+  const lista = /<h2[^>]*>[^<]*(?:saiu no grupo hoje|ofertas de hoje|últimas ofertas)[^<]*<\/h2>[\s\S]{0,2500}?<time[^>]*datetime=["']([^"']+)["']/i.exec(art);
   if (lista) return ok(`oferta mais recente da lista: ${lista[1]}`);
   return falha('sem <time datetime> da última oferta');
 }

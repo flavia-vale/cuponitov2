@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
-import { formatOfferText, offerWhen, storeLabel, type GroupOffer } from '@/lib/groupOfferFeed';
+import { formatOfferText, offerButtonLabel, offerWhen, storeLabel, type GroupOffer } from '@/lib/groupOfferFeed';
 import { buildOfferClickHref } from '@/lib/offerClickTracking';
 import OfferReturnInvite, { markOfferOpened } from '@/components/OfferReturnInvite';
 
@@ -37,12 +37,15 @@ export default function GroupOfferList({
   offers,
   groupSlug = null,
   origin,
+  returnInvite = true,
 }: {
   offers: GroupOffer[];
   /** Página do grupo cujo feed tem as ofertas (o /ir confere o link nele); sem ela, o grupo geral. */
   groupSlug?: string | null;
   /** Onde fica a lista, para a aba "Cliques em cupom": `group_page_offer`, `offers_page_offer`… */
   origin: string;
+  /** Convite para o grupo na volta da loja: um por página (página com duas listas liga só numa). */
+  returnInvite?: boolean;
 }) {
   const pathname = useRouterState({ select: state => state.location.pathname });
   return (
@@ -59,7 +62,7 @@ export default function GroupOfferList({
             </a>
             <div className="min-w-0 flex-1">
               <p className="mb-1 text-xs font-black uppercase tracking-wide text-[#ff5200]">
-                {storeLabel(offer.store)}
+                {storeLabel(offer.store, offer.text)}
                 {time && (
                   <>
                     {' · '}
@@ -87,16 +90,16 @@ export default function GroupOfferList({
                 onClick={markOfferOpened}
                 target="_blank"
                 rel="sponsored nofollow noopener"
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#ff5200] hover:underline"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff5200] px-3 py-2.5 text-sm font-black text-white transition-colors hover:bg-[#e04800] sm:w-auto sm:px-5"
               >
-                Ver oferta <ExternalLink className="h-3.5 w-3.5" />
+                {offerButtonLabel(offer.store, offer.text)} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </li>
         );
       })}
     </ul>
-    <OfferReturnInvite groupSlug={groupSlug} />
+    {returnInvite && <OfferReturnInvite groupSlug={groupSlug} />}
     </>
   );
 }
