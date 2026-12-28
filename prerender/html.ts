@@ -109,6 +109,8 @@ export function injectIntoShell(shell: string, head: string, body: string): stri
   html = html.replace(/<link\s[^>]*rel="canonical"[^>]*>/gi, '');
   html = html.replace(/<meta\s[^>]*property="og:[^"]*"[^>]*>/gi, '');
   html = html.replace(/<meta\s[^>]*name="twitter:[^"]*"[^>]*>/gi, '');
+  // Em produção a casca é a home já montada: sem isto, os dados dela (lista de cupons) iam em toda página.
+  html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
 
   html = html.replace('</head>', `  ${head}\n  </head>`);
 

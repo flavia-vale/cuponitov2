@@ -19,7 +19,32 @@ export const PAGE_OFFERS_MAX = 40;
 export const OFFERS_BEFORE_GROUP = 3;
 
 /** Produto principal da página: o preço mínimo separa o aparelho do acessório que cita o nome dele. */
-const MAIN_RULES: Record<string, { match?: RegExp; not?: RegExp; minPrice: number }> = {
+interface MainRule {
+  match?: RegExp;
+  not?: RegExp;
+  minPrice: number;
+  /** Peça também é produto principal (SSD, memória): não aplica o filtro de acessório. */
+  parts?: boolean;
+  /** Grupo de vários assuntos: alterna os tipos achados por `match`, para não sair só monitor. */
+  variety?: boolean;
+  /** Página de cupom: o principal é o cupom, com ou sem preço. */
+  coupons?: boolean;
+}
+
+const MAIN_RULES: Record<string, MainRule> = {
+  celular: {
+    match: /\b(?:celular|smartphone|galaxy [asmz]\d+|redmi|poco|moto [ge]\d+|motorola|realme|iphone)\b/,
+    not: /\b(?:watch\w*|smartwatch|smartband|fit ?\d|tab|tablet|buds\w*|fone|power bank|controle|suporte)\b/,
+    minPrice: 400,
+  },
+  'pc-gamer': {
+    match: /\b(?:placa de video|gpu|processador|ssd|placa mae|memoria ram|notebook|monitor|playstation ?5|ps5|nintendo switch|xbox)\b/,
+    not: /\b(?:suportes?|tampas?|case|capas?|controles?|controller|jogo|jogos|midia|edition|base|estojo|volante)\b/,
+    minPrice: 200,
+    parts: true,
+    variety: true,
+  },
+  cupons: { match: /\bcupo(?:m|ns)\b/, minPrice: 0, coupons: true },
   notebook: { minPrice: 900 },
   ps5: { match: /\b(?:console|playstation ?5|ps5)\b/, not: /\b(?:portal|vr2|guitar)\b/, minPrice: 2500 },
   celulares: { not: /\b(?:watch\w*|smartwatch|fit ?\d|tab|tablet|buds\w*|fone|power bank)\b/, minPrice: 400 },
@@ -49,17 +74,40 @@ const ACCESSORY = /^(?:kit |par |\d+ )*(?:\S+ ){0,2}(?:suportes?|capas?|capinhas
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[®™©]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
+/** "Válido até 30/11" numa mensagem de 25/12: já saiu vencido. Sem ano no texto, vale a data mais perto do envio. */
+export function isExpiredCoupon(offer: GroupOffer, now: Date = new Date()): boolean {
+  const match = /v[aá]lido at[eé] (\d{2})\/(\d{2})/i.exec(offer.text);
+  if (!match) return false;
+  const sent = offer.sentAt ? new Date(offer.sentAt) : now;
+  let end = Date.UTC(sent.getUTCFullYear(), Number(match[2]) - 1, Number(match[1]) + 1, 3);
+  if (end < sent.getTime() - 180 * DAY_MS) end = Date.UTC(sent.getUTCFullYear() + 1, Number(match[2]) - 1, Number(match[1]) + 1, 3);
+  return end < now.getTime();
+}
+
 /** A oferta é o produto da página, com preço, e não um acessório nem um cupom? */
 export function isMainOffer(offer: GroupOffer, pageSlug: string, terms: string[]): boolean {
+  const rule = MAIN_RULES[pageSlug];
+  if (rule?.coupons) return Boolean(rule.match?.test(normalize(offer.text)));
   const price = formatOfferText(offer.text).price;
   if (!price) return false;
   const title = normalize(rowOfferTitle(offer.text));
   if (/^cupo(?:m|ns)\b/.test(title) ) return false;
   // Só nas páginas com regra: em acessórios para carro, o suporte É o produto.
-  const rule = MAIN_RULES[pageSlug];
-  if (rule && (ACCESSORY.test(title) || priceValue(price) < rule.minPrice || rule.not?.test(title))) return false;
+  if (rule && ((!rule.parts && ACCESSORY.test(title)) || priceValue(price) < rule.minPrice || rule.not?.test(title))) return false;
   if (rule?.match) return rule.match.test(title);
   return terms.length === 0 || terms.some(term => title.includes(term));
+}
+
+/** Uma de cada tipo por vez, na ordem em que os tipos apareceram; dentro do tipo, da mais nova à mais antiga. */
+function alternateKinds(offers: GroupOffer[], match: RegExp): GroupOffer[] {
+  const kinds = new Map<string, GroupOffer[]>();
+  for (const offer of offers) {
+    const kind = (match.exec(normalize(rowOfferTitle(offer.text)))?.[0] ?? '').replace('gpu', 'placa de video').replace(/^playstation ?5$/, 'ps5');
+    kinds.set(kind, [...(kinds.get(kind) ?? []), offer]);
+  }
+  const lists = [...kinds.values()];
+  const rounds = Math.max(0, ...lists.map(list => list.length));
+  return Array.from({ length: rounds }, (_, i) => lists.flatMap(list => list.slice(i, i + 1))).flat();
 }
 
 /**
@@ -79,11 +127,13 @@ export function rankPageOffers(
     const key = `${offer.store ?? ''}|${normalize(rowOfferTitle(offer.text)).slice(0, 60)}`;
     if (seen.has(key)) continue;
     seen.add(key);
+    if (MAIN_RULES[pageSlug]?.coupons && isExpiredCoupon(offer, now)) continue;
     const main = isMainOffer(offer, pageSlug, terms);
     // Sem data = feed ao vivo, que só traz as recentes. A lista vem da mais nova: a semana já está em tiers[0].
     const old = olderThan(offer, main && MAIN_RULES[pageSlug] && tiers[0].length < ENOUGH_MAIN ? MAIN_EXTRA_DAYS : FRESH_DAYS);
     tiers[(old ? 2 : 0) + (main ? 0 : 1)].push(offer);
   }
+  if (MAIN_RULES[pageSlug]?.variety) tiers[0] = alternateKinds(tiers[0], MAIN_RULES[pageSlug].match!);
   const fresh = [...tiers[0], ...tiers[1]];
   return (fresh.length >= ENOUGH_FRESH ? fresh : [...fresh, ...tiers[2], ...tiers[3]]).slice(0, max);
 }
@@ -100,4 +150,11 @@ export function offersHeading(offers: GroupOffer[], now: Date = new Date()): str
   const today = SAO_PAULO_DAY.format(now);
   const top = offers.slice(0, OFFERS_BEFORE_GROUP);
   return top.length > 0 && top.every(offer => offer.sentAt && SAO_PAULO_DAY.format(new Date(offer.sentAt)) === today) ? 'Ofertas de hoje' : 'Últimas ofertas';
+}
+
+/** Ofertas na página do grupo: as primeiras são o motivo para entrar. */
+export const GROUP_PAGE_OFFERS = 8;
+
+export function groupOffersHeading(offers: GroupOffer[], now: Date = new Date()): string {
+  return offersHeading(offers, now) === 'Ofertas de hoje' ? 'Saiu no grupo hoje' : 'Saiu no grupo nos últimos dias';
 }

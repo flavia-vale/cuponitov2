@@ -10,6 +10,7 @@ import GroupJoinCTA from '@/components/GroupJoinCTA';
 import GroupOfferList from '@/components/GroupOfferList';
 import { useGroupOffers } from '@/hooks/useGroupOffers';
 import { ACHADINHOS_PATH } from '@/lib/groupOfferFeed';
+import { GROUP_PAGE_OFFERS, groupOffersHeading } from '@/lib/offerRanking';
 import AuthorBox from '@/components/blog/AuthorBox';
 import { useBlogAuthors } from '@/hooks/useBlog';
 import { authorProfileUrl, isFlavia } from '@/lib/authors';
@@ -162,6 +163,18 @@ export default function WhatsappGroupPage({ slug = GROUP_HUB_SLUG }: WhatsappGro
             className="mb-6"
           />
 
+          {offers && offers.length > 0 && (
+            <section className="mb-8">
+              <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">{groupOffersHeading(offers.slice(0, GROUP_PAGE_OFFERS))}</h2>
+              <GroupOfferList offers={offers.slice(0, GROUP_PAGE_OFFERS)} groupSlug={page.join_url ? page.slug : null} origin="group_page_offer" />
+              {!niche && (
+                <a href={ACHADINHOS_PATH} className="mt-4 inline-block font-bold text-[#ff5200] hover:underline">
+                  Ver todos os achadinhos de hoje
+                </a>
+              )}
+            </section>
+          )}
+
           <ul className="mb-6 grid grid-cols-1 gap-2 rounded-2xl bg-[#f8f9fa] p-4 text-sm sm:grid-cols-2 md:text-base">
             {facts.map(fact => (
               <li key={fact.label} className="flex items-start gap-2">
@@ -194,18 +207,6 @@ export default function WhatsappGroupPage({ slug = GROUP_HUB_SLUG }: WhatsappGro
             context={page.slug}
             className="mb-10"
           />
-
-          {offers && offers.length > 0 && (
-            <section className="mb-10">
-              <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">Saiu no grupo hoje</h2>
-              <GroupOfferList offers={offers.slice(0, 6)} groupSlug={page.join_url ? page.slug : null} origin="group_page_offer" />
-              {!niche && (
-                <a href={ACHADINHOS_PATH} className="mt-4 inline-block font-bold text-[#ff5200] hover:underline">
-                  Ver todos os achadinhos de hoje
-                </a>
-              )}
-            </section>
-          )}
 
           <div className="prose prose-sm max-w-none md:prose-base prose-headings:font-black prose-headings:text-[#1a1a1a] prose-a:font-bold prose-a:text-[#ff5200] prose-a:no-underline hover:prose-a:underline prose-img:w-full prose-img:rounded-2xl">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{page.content}</ReactMarkdown>
