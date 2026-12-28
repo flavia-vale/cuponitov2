@@ -93,7 +93,7 @@ export function groupMetaDescription(value: string | null | undefined): string {
 export function storeMetaDescription(store: { name: string; meta_description?: string | null; description?: string | null }): string {
   const own = clean(store.meta_description) || clean(store.description);
   if (own.length >= META_MIN) return own;
-  const text = (rest: string) => `Cupom de desconto ${clean(store.name)} hoje: cupons verificados e atualizados pela equipe do Cuponito, ${rest}`;
+  const text = (rest: string) => `Cupom de desconto ${storeDisplayName(store.name)} hoje: cupons verificados e atualizados pela equipe do Cuponito, ${rest}`;
   const full = text('com o link da loja oficial e as ofertas no WhatsApp.');
   return full.length <= META_MAX ? full : text('com o link da loja oficial.');
 }
@@ -104,4 +104,17 @@ export function categoryMetaDescription(category: { name: string; description?: 
   if (own.length >= META_MIN) return own;
   const tail = 'Verificados pelo Cuponito, com o link da loja oficial e as ofertas do dia no WhatsApp.';
   return own ? `${withPeriod(own)} ${tail}` : `${categoryHeading(category.name)} ${tail.charAt(0).toLowerCase()}${tail.slice(1)}`;
+}
+
+/** "Kabum BR" é o nome do anunciante na Awin; quem busca escreve "cupom kabum". Só exibição. */
+export function storeDisplayName(name: string | null | undefined): string {
+  const label = clean(name).replace(/\s+BR$/, '');
+  return label.toLowerCase() === 'kabum' ? 'KaBuM' : label;
+}
+
+/** Título da página da loja: com 3 ou mais códigos no ar, diz quantos. O número é o da lista da página. */
+export function storePageTitle(name: string, coupons: Array<{ code?: string | null }>): string {
+  const store = storeDisplayName(name);
+  const codes = coupons.filter(coupon => coupon.code).length;
+  return codes >= 3 ? `Cupom ${store} hoje: ${codes} códigos de desconto | Cuponito` : `Cupom de Desconto ${store} Hoje | Cuponito`;
 }

@@ -5,7 +5,7 @@ import { notExpiredFilter } from '@/lib/couponValidity';
 
 export type Coupon = Tables<'coupons'>;
 
-export const COUPON_COLUMNS = 'id, code, title, description, discount, link, store, store_id, category, expiry, expiry_text, is_flash, is_featured, status, success_rate, updated_at, created_at';
+export const COUPON_COLUMNS = 'id, code, title, description, discount, link, store, store_id, category, start_date, expiry, expiry_text, is_flash, is_featured, status, success_rate, updated_at, created_at';
 
 /** Colunas do selo (migration 20261211160000). Antes dela não existem no banco. */
 export const COUPON_COLUMNS_WITH_SEAL = `${COUPON_COLUMNS}, verified_at, last_seen_at`;

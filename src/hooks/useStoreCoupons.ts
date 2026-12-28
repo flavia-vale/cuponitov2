@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { selectCouponsWithFallback, type Coupon } from '@/hooks/useCoupons';
-import { notExpiredFilter } from '@/lib/couponValidity';
+import { currentCoupons, notExpiredFilter } from '@/lib/couponValidity';
 
 // A KaBuM tem quase 14 mil cupons no banco: a página mostra os mais recentes.
 const STORE_COUPONS_LIMIT = 120;
@@ -35,7 +35,7 @@ export function useStoreCoupons(storeId?: string, storeName?: string) {
         seen.add(c.id);
         deduped.push(c);
       }
-      return deduped;
+      return currentCoupons(deduped);
     },
     staleTime: 5 * 60 * 1000,
   });

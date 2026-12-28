@@ -23,7 +23,7 @@ import StoreIcon from '@/components/StoreIcon';
 import StoreQuickAccessCard from '@/components/StoreQuickAccessCard';
 import { useWhatsappGroupInfo, useWhatsappGroupPages } from '@/hooks/useWhatsappGroupPages';
 import { useCouponCategories } from '@/hooks/useCouponCategories';
-import { storeMetaDescription } from '@/lib/seo';
+import { storeDisplayName, storeMetaDescription, storePageTitle } from '@/lib/seo';
 import {
   GROUP_HUB_SLUG,
   groupCtaTitle,
@@ -62,7 +62,7 @@ export default function StorePage() {
     const main = primaryStoreSlug(slug);
     return main !== slug && storeBrands?.some((b) => b.slug === main) ? main : slug;
   }, [storeBrands, slug]);
-  const storeName = storeBrand?.name || slug?.replace(/cupom-desconto-/g, '').replace(/-/g, ' ') || '';
+  const storeName = storeDisplayName(storeBrand?.name) || slug?.replace(/cupom-desconto-/g, '').replace(/-/g, ' ') || '';
   const brandColor = storeBrand?.brand_color || '#FF4D00';
   const { data: groupPages } = useWhatsappGroupPages();
   const { data: categories } = useCouponCategories();
@@ -128,7 +128,7 @@ export default function StorePage() {
   return (
     <div className="min-h-screen bg-[#f5f3ef] font-sans antialiased text-[#1a1a1a] text-sm">
       <SEOHead
-        title={`Cupom de Desconto ${storeName} Hoje | Cuponito`}
+        title={storePageTitle(storeName, activeCoupons)}
         description={storeMetaDescription({ name: storeName, meta_description: storeBrand?.meta_description, description: storeBrand?.description })}
         canonical={`https://www.cuponito.com.br/desconto/${canonicalSlug}`}
         ogImage={storeBrand?.logo_url || undefined}

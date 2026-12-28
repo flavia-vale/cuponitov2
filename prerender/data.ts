@@ -2,13 +2,13 @@
 // A URL e a chave anônima são as mesmas que o navegador já usa (estão no
 // bundle do cliente), então servem de fallback quando o env não está setado.
 
-import { pickStoreOffers, STORE_OFFER_MAX_AGE_DAYS } from '../src/lib/storeOffers';
+import { pickStoreOffers, storeOffersSource } from '../src/lib/storeOffers';
 import {
   mergeGroupInfo,
   type WhatsappGroupInfo,
   type WhatsappGroupPageData,
 } from '../src/lib/whatsappGroup';
-import { notExpiredFilter } from '../src/lib/couponValidity';
+import { currentCoupons, notExpiredFilter } from '../src/lib/couponValidity';
 import { featuredFirst, liveCategories, liveStores, type LiveCouponRef } from '../src/lib/liveStores';
 import { socialProfileUrls } from '../src/lib/organization';
 import { parseAffiliateIds, type AffiliateIds } from '../src/lib/affiliateIds';
@@ -143,6 +143,7 @@ export interface PrerenderCoupon {
   store: string | null;
   store_id: string | null;
   category: string | null;
+  start_date?: string | null;
   expiry: string | null;
   expiry_text: string | null;
   status: boolean | null;
@@ -281,7 +282,7 @@ function notExpired(): string {
 }
 
 const COUPON_COLUMNS =
-  'id,code,title,description,discount,link,store,store_id,category,expiry,expiry_text,status,updated_at';
+  'id,code,title,description,discount,link,store,store_id,category,start_date,expiry,expiry_text,status,updated_at';
 // Colunas do selo só existem depois da migration 20261211160000: pedir sem ela devolve 400 e a página
 // viraria 404. Por isso tenta com o selo e, se vier `null`, refaz sem (comportamento de antes).
 const COUPON_COLUMNS_WITH_SEAL = `${COUPON_COLUMNS},verified_at,last_seen_at`;
@@ -296,10 +297,11 @@ export async function fetchStoreCoupons(store: PrerenderStore, limit = 40): Prom
   // de afiliados, ex.: "17729"): comparar com ele dava 400 e a loja saía sem cupom no HTML.
   const filters = [`store.eq.${store.name}`];
   if (store.id) filters.push(`store_id.eq.${store.id}`);
-  return queryCoupons(
+  const coupons = await queryCoupons(
     columns =>
       `coupons?or=(${filters.map(f => encodeURIComponent(f)).join(',')})&status=is.true&${notExpired()}&select=${columns}&order=updated_at.desc&limit=${limit}`
   );
+  return currentCoupons(coupons);
 }
 
 export async function fetchCategory(slug: string): Promise<PrerenderCategory | null> {
@@ -677,8 +679,10 @@ export async function fetchArchivedOffers(feedSlug: string | null, terms: string
 /** Ofertas recentes de uma loja (`amazon`, `shopee`…) em todos os grupos. Falha = vazio. */
 export async function fetchStoreOffers(feedStore: string | null): Promise<GroupOffer[]> {
   if (!feedStore) return [];
-  const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - STORE_OFFER_MAX_AGE_DAYS * 86_400_000).toISOString();
-  return pickStoreOffers(await readArchive(`store=eq.${encodeURIComponent(feedStore)}&sent_at=gte.${encodeURIComponent(since)}`, 60));
+  const { store, word, days } = storeOffersSource(feedStore);
+  const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - days * 86_400_000).toISOString();
+  const inText = word ? `&text_norm=ilike.${encodeURIComponent(`*${word}*`)}` : '';
+  return pickStoreOffers(await readArchive(`store=eq.${encodeURIComponent(store)}&sent_at=gte.${encodeURIComponent(since)}${inText}`, 60));
 }
 
 async function readArchive(filter: string, limit: number): Promise<GroupOffer[]> {
