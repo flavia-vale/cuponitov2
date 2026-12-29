@@ -1,45 +1,48 @@
-# Cuponito na Cloudflare
+# Cuponito na Cloudflare (plano grátis)
 
-O site roda num Worker com arquivos estáticos (`wrangler.jsonc`). `worker/index.ts` faz o que a Vercel fazia:
-rotas do `middleware.ts`, funções de `api/`, redirecionamentos, cabeçalhos, cache e o cron diário.
+As páginas são arquivos prontos. O GitHub (`.github/workflows/publicar-site.yml`) monta tudo a cada hora
+(`scripts/gerar-paginas.ts`) e publica. O Worker (`worker/index.ts`) só atende `/ir`, `/entrar`, `/api/*`, a lista
+`/achadinhos-hoje.json`, endereços antigos e endereço sem arquivo.
 
 ## Primeira publicação
 
-1. **Plano:** Workers Paid (US$ 5/mês). O grátis não serve: limita a 10 ms de CPU por visita (a home gasta
-   cerca de 146 ms para montar) e a 50 chamadas externas (a sincronização passa disso).
-2. **Domínio:** em *Add a domain*, adicionar `cuponito.com.br` (zona no plano Free). Antes de trocar os
-   servidores DNS no registrador, conferir que todos os registros atuais foram copiados (MX e TXT de e-mail e
-   verificações do Google/Bing). Só então trocar os nameservers.
-3. **Robôs de IA:** não bloquear. Deixar desligados *Block AI bots*, o `robots.txt` gerenciado e o
+1. **Domínio:** criar a conta, em *Add a domain* adicionar `cuponito.com.br` (plano Free). Antes de trocar os
+   nameservers no registrador, conferir que todos os registros atuais foram copiados (MX e TXT de e-mail e
+   verificações do Google/Bing).
+2. **Robôs de IA:** não bloquear. Deixar desligados *Block AI bots*, o `robots.txt` gerenciado e o
    *Bot Fight Mode*. Ligados, tiram o site das respostas de IA.
-4. **Projeto:** *Workers & Pages → Create → Import a repository* → `flavia-vale/cuponitov2`.
-   Nome `cuponito` (igual ao `wrangler.jsonc`), build `npm run build`, deploy `npx wrangler deploy`,
-   branch de produção `main`.
-5. **Segredos** (*Settings → Variables and Secrets*, tipo *Secret*):
-   | Nome | Para quê |
-   |---|---|
-   | `SYNC_SECRET` | o mesmo valor do segredo no Supabase. Sem ele, as sincronizações ficam abertas |
-   | `SUPABASE_SERVICE_ROLE_KEY` | `/api/sync-rakuten` |
-   | `RAKUTEN_TOKEN`, `CRON_SECRET`, `INDEXNOW_KEY` | opcionais |
-6. **Endereços:** no Worker, *Settings → Domains & Routes → Add → Custom domain*: `www.cuponito.com.br` e
-   `cuponito.com.br`. Se a Cloudflare reclamar de registro existente, apagar o registro `A`/`CNAME` antigo que
-   apontava para a Vercel.
-7. **Supabase:** o segredo `VERCEL_SYNC_URL` (o nome ficou) deve ser `https://www.cuponito.com.br`.
-8. **Visitas:** ligar *Web Analytics* para o domínio (substitui o Vercel Analytics).
+3. **Chave para o GitHub:** *My Profile → API Tokens → Create Token*, modelo *Edit Cloudflare Workers*.
+   No GitHub, *Settings → Secrets and variables → Actions*: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+4. **Publicar:** juntar o código no `main`, ou *Actions → Publicar o site → Run workflow*.
+5. **Endereços:** no Worker `cuponito`, *Settings → Domains & Routes → Custom domain*: `www.cuponito.com.br` e
+   `cuponito.com.br`. Se reclamar de registro existente, apagar o `A`/`CNAME` antigo da Vercel.
+6. **Um endereço só:** em *Rules → Redirect Rules*, usar o modelo *Redirect from root to WWW*, e ligar
+   *SSL/TLS → Edge Certificates → Always Use HTTPS*.
+7. **Segredos do Worker** (só para a Rakuten): `SYNC_SECRET` e `SUPABASE_SERVICE_ROLE_KEY`.
+8. **Visitas:** ligar *Web Analytics* (substitui o Vercel Analytics).
+
+## Lomadee
+
+Passou para a função `sync-lomadee` do Supabase, que se repassa para São Paulo. É publicada sozinha quando o
+código entra no `main`. Usa o segredo `LOMADEE_APP_TOKEN` do Supabase; `VERCEL_SYNC_URL` pode ser apagado.
+
+## No dia a dia
+
+- Cupom, post, loja ou oferta nova entra na próxima geração (até ~1 hora). Para não esperar:
+  *Actions → Publicar o site → Run workflow*. **Depois de publicar um post, rode**: até lá o endereço dele responde 404
+  para o Google e o Bing.
+- O agendamento do GitHub pode atrasar, e é desligado após 60 dias sem nenhum commit no repositório.
+- Se uma leitura do banco falhar, a publicação para e o site segue com a versão anterior.
 
 ## Conferir depois de publicar
 
-- `npm run seo:entrega` e `npm run seo:robos`
-- Um clique em "Entrar no grupo" e um em "Ver oferta", conferindo se aparecem no painel
-- Sincronizar a Lomadee pelo painel: a API só aceita IP do Brasil e isso **não dá para testar antes**
-- Manter o projeto da Vercel até tudo passar
+`npm run seo:entrega`, `npm run seo:robos`, um clique em "Entrar no grupo" e um em "Ver oferta" (aparecem no
+painel), e sincronizar a Lomadee pelo painel: **não foi possível testar antes**.
 
 ## No computador
 
-`npm run preview:cloudflare` (build + Worker local). `npm run deploy` publica sem o GitHub.
+`npm run preview:cloudflare` (build + geração + Worker local).
 
-## Cache
+## Limites do plano grátis
 
-Páginas e listas ficam 5 minutos no data center (`worker/cache.ts`) e, vencidas, saem enquanto são refeitas.
-Publicar uma versão nova troca a chave, então não é preciso limpar. Cabeçalho `X-Pagina-Cache`: HIT, STALE, MISS.
-O cache não funciona no endereço `*.workers.dev`, só no domínio.
+100 mil pedidos ao Worker por dia (arquivos prontos não contam), 10 ms de CPU por pedido, 20 mil arquivos.

@@ -1,5 +1,5 @@
 // Monta a resposta HTML de uma página pública (conteúdo do Supabase dentro da casca do SPA).
-// Usado pelo middleware.ts; o worker/index.ts guarda a resposta no cache da Cloudflare.
+// Usado por scripts/gerar-paginas.ts, que grava cada página como arquivo antes de publicar.
 
 import {
   fetchAuthor,
@@ -35,6 +35,8 @@ import {
   fetchTopCoupons,
   readFailures,
 } from './data';
+import { RENAMED_GROUP_PAGES } from './renamed';
+import { movedPermanently, safeDecode } from './responses';
 import { HOME_ROW_MIN, pickRowOffers, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { injectIntoShell, setSocialProfiles, SITE_URL } from './html';
 import {
@@ -123,41 +125,6 @@ function respond(shell: string, page: RenderedPage, status = 200): Response {
     headers: SHELL_HEADERS,
   });
 }
-
-export function movedPermanently(location: string): Response {
-  return new Response(null, {
-    status: 301,
-    headers: { Location: location, 'Cache-Control': 'public, max-age=86400' },
-  });
-}
-
-export function temporarilyUnavailable(): Response {
-  return new Response('Serviço temporariamente indisponível.', {
-    status: 503,
-    headers: { 'Retry-After': '120', 'Cache-Control': 'no-store' },
-  });
-}
-
-/** `decodeURIComponent` lança em `%` malformado — e erro no middleware vira 500. */
-export function safeDecode(segment: string): string | null {
-  try {
-    return decodeURIComponent(segment);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Páginas de nicho de 22/10 (escritas sem dados de busca) renomeadas em 23/10
- * pela migration 20261023150000. Só vale quando a página antiga não existe mais:
- * antes da migration rodar, o endereço antigo continua respondendo normalmente.
- */
-const RENAMED_GROUP_PAGES: Record<string, string> = {
-  '/grupo-whatsapp/tecnologia': '/grupo-whatsapp/celular',
-  '/grupo-whatsapp/bebes': '/ofertas/fraldas',
-  '/grupo-whatsapp/salao-de-beleza': '/grupo-whatsapp/manicure',
-  '/grupo-whatsapp/festas': '/blog/decoracao-de-ano-novo-simples-e-barata',
-};
 
 async function findRenamedPost(pathname: string): Promise<string | null> {
   const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);

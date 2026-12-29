@@ -1,11 +1,9 @@
-import type { ApiRequest, ApiResponse } from './_http.js'
 
 import { BASE_URL, sendIndexNow } from './_indexnowSend.js'
 import { changedUrls } from '../src/lib/indexnowUrls.js'
 
-// Cron diário (wrangler.jsonc, 09:40 UTC = 06:40 de Brasília): avisa o Bing das páginas que mudaram nas
-// últimas 24 h (grupos, lojas com cupom atualizado, posts). O cron chama `runDailyIndexNow` direto; o
-// endereço /api/indexnow-diario só roda com `Authorization: Bearer $CRON_SECRET`.
+// Aviso diário ao Bing das páginas que mudaram nas últimas 24 h (grupos, lojas com cupom atualizado,
+// posts). Roda no GitHub (.github/workflows/publicar-site.yml), depois de publicar as páginas.
 const SINCE_MS = 86_400_000
 const REST_TIMEOUT_MS = 8000
 
@@ -77,14 +75,4 @@ export async function runDailyIndexNow(): Promise<{ status: number; body: Record
   } catch (error) {
     return { status: 502, body: { error: 'Falha ao falar com o IndexNow', detail: error instanceof Error ? error.message : String(error) } }
   }
-}
-
-export default async function handler(req: ApiRequest, res: ApiResponse) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
-    res.status(401).json({ error: 'Não autorizado' })
-    return
-  }
-  const result = await runDailyIndexNow()
-  res.status(result.status).json(result.body)
 }

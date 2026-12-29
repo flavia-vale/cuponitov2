@@ -8,7 +8,7 @@ import {
   ABOUT_META_DESCRIPTION, BLOG_META_DESCRIPTION, COUPONS_META_DESCRIPTION,
   fitMetaDescription, groupMetaDescription, postMetaDescription, storeMetaDescription,
 } from '../src/lib/seo.ts';
-import { resolveLomadeeStoreName } from '../api/sync-lomadee.ts';
+import { resolveLomadeeStoreName } from '../supabase/functions/sync-lomadee/handler.ts';
 
 const UUID = '6fe8dae4-a946-4c32-8142-18de9ac8b608';
 const store = (name: string, slug = name.toLowerCase(), id = slug) => ({ id, slug, name });

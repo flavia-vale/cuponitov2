@@ -51,16 +51,16 @@ devolve **400** e a página inteira viraria 404. Colunas novas entram pelo
 `tryQuery` com fallback (ver `fetchPost` e `schema_json`).
 
 ### Prerender serve o MESMO HTML para todo mundo
-`middleware.ts` injeta o conteúdo em `#root` para navegador e robô igualmente.
+o gerador injeta o conteúdo em `#root` do arquivo, igual para navegador e robô.
 Servir HTML diferente por user-agent é cloaking — não fazer, mesmo "só para o bot".
 O React monta com `createRoot().render()`, que substitui o conteúdo do container;
 trocar por `hydrateRoot` quebraria a página (erro de hidratação).
 
-### Página do servidor: `prerender/page.ts` + cache da Cloudflare
-O site roda na Cloudflare (`worker/index.ts`, ver `docs/cloudflare.md`). O Worker chama o `middleware.ts` e guarda a
-resposta no data center (`worker/cache.ts`), com a versão publicada na chave. Rota nova entra no `matcher` **e** no
-`renderRoute` de `prerender/page.ts`. Parâmetro que muda a resposta entra em `KEPT_PARAMS`. Nunca guardar 404 nem página
-montada com leitura que falhou (`readFailures`). Confere pelo cabeçalho `X-Pagina-Cache`.
+### Páginas são arquivos gerados antes (Cloudflare, plano grátis)
+`scripts/gerar-paginas.ts` monta cada página com `prerender/page.ts` e o GitHub publica a cada hora (ver
+`docs/cloudflare.md`). Página nova entra no `renderRoute` **e** nos caminhos do gerador; lista nova de ofertas, também no
+gerador. **Não montar página no Worker** (`worker/index.ts`): o plano grátis dá 10 ms de CPU. Rota que precisa de
+resposta na hora entra em `run_worker_first` (`wrangler.jsonc`).
 No navegador, `src/lib/mountOverPrerendered.ts` segura o conteúdo do servidor até o React ter o que mostrar.
 
 ### Link de afiliado — só com clique da pessoa
@@ -130,13 +130,13 @@ usada pelo botão de um post via `blog_posts.group_slug`): o `/entrar` lê qualq
 │   │   └── ...
 │   └── lib/
 │       └── utils.ts
-├── prerender/                   # HTML do servidor para busca e IA (Edge)
+├── prerender/                   # HTML para busca e IA (gerado antes de publicar)
 │   ├── data.ts                  # leitura do Supabase pela REST
 │   ├── markdown.ts              # Markdown → HTML mínimo
 │   ├── html.ts                  # head, JSON-LD e injeção na casca do SPA
 │   └── render.ts                # blog, loja, categoria, quem-somos
-├── middleware.ts                # roteia o prerender + 301 do site antigo
-├── worker/                      # entrada na Cloudflare: rotas, cache, cabeçalhos, cron
+├── middleware.ts                # cliques medidos + 301 do site antigo
+├── worker/                      # entrada na Cloudflare: só o que responde na hora
 ├── api/
 │   ├── sitemap.ts               # sitemap com lastmod real
 │   └── indexnow.ts              # avisa o Bing na publicação

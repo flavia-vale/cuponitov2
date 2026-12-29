@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { couponValidity as awin } from '../supabase/functions/sync-awin/validade.ts';
-import { couponValidity as lomadee } from '../api/sync-lomadee.ts';
+import { couponValidity as lomadee } from '../supabase/functions/sync-lomadee/handler.ts';
 
 const now = new Date('2026-12-26T22:00:00Z');
 
@@ -35,7 +35,7 @@ for (const [rede, couponValidity] of [['Awin', awin], ['Lomadee', lomadee]] as c
 }
 
 test('nenhuma sincronização volta a gravar validade móvel, e atualizar usa a mesma data de criar', () => {
-  for (const file of ['../api/sync-lomadee.ts', '../supabase/functions/sync-awin/index.ts']) {
+  for (const file of ['../supabase/functions/sync-lomadee/handler.ts', '../supabase/functions/sync-awin/index.ts']) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /rolling|setUTCDate/, file);
     assert.match(source, /expiry: couponData\.expiry,/, file);

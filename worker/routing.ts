@@ -1,4 +1,5 @@
-// Regras que antes estavam no vercel.json.
+// Regras que antes estavam no vercel.json. Os arquivos prontos recebem os cabeçalhos por public/_headers.
+
 const DOMAIN = 'cuponito.com.br';
 const WWW = `www.${DOMAIN}`;
 
@@ -10,15 +11,6 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
 };
-
-/** `/blog/:slug` e `/store/:path*` do matcher do middleware. */
-export function matcherToRegExp(pattern: string): RegExp {
-  const source = pattern
-    .replace(/[.]/g, '\\.')
-    .replace(/\/:\w+\*/g, '(?:/.*)?')
-    .replace(/:\w+/g, '[^/]+');
-  return new RegExp(`^${source}/?$`);
-}
 
 /** Um endereço só por página: https, com www e sem barra no fim. */
 export function canonicalRedirect(url: URL): Response | null {

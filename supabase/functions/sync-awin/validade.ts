@@ -1,5 +1,5 @@
 // Validade verdadeira do cupom. Módulo puro (sem Deno), testado em tests/validade-do-cupom.test.ts.
-// A função da Lomadee (api/sync-lomadee.ts) roda na Vercel e tem uma CÓPIA: mudou aqui, mude lá.
+// A função da Lomadee (sync-lomadee/handler.ts) é publicada em separado e tem uma CÓPIA: mudou aqui, mude lá.
 //
 // Até 26/12/2026 a sincronização gravava "amanhã" como validade a cada rodada: 131 dos 139 cupons
 // ativos diziam vencer no dia seguinte. Cupom que some da rede agora sai pela rotina do banco

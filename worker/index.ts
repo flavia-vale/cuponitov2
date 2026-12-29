@@ -1,21 +1,20 @@
-// Entrada na Cloudflare: faz o que a Vercel fazia com middleware.ts, api/ e vercel.json.
+// Entrada na Cloudflare. As páginas são arquivos prontos (scripts/gerar-paginas.ts), entregues sem passar
+// por aqui. O Worker só atende o que está em `run_worker_first` (wrangler.jsonc) e endereço sem arquivo.
+// O plano grátis dá 10 ms de CPU por pedido: não montar página aqui.
 import indexnow from '../api/indexnow';
-import indexnowDiario, { runDailyIndexNow } from '../api/indexnow-diario';
-import llms from '../api/llms';
-import sitemap from '../api/sitemap';
-import syncLomadee from '../api/sync-lomadee';
 import syncRakuten from '../api/sync-rakuten';
-import middleware, { config } from '../middleware';
-import { setShellSource } from '../prerender/page';
-import { JOIN_TRACKING_PATH } from '../src/lib/groupJoinTracking';
-import { COUPON_CLICK_PATH } from '../src/lib/couponClickTracking';
+import middleware from '../middleware';
+import { fetchRenamedPostSlug } from '../prerender/data';
+import { RENAMED_GROUP_PAGES } from '../prerender/renamed';
+import { movedPermanently, safeDecode } from '../prerender/responses';
+import { SITE_URL } from '../prerender/html';
+import { ACHADINHOS_FEED_PATH } from '../src/lib/groupOfferFeed';
 import { runApi, type ApiHandler } from './api';
-import { cacheKeyUrl, cached } from './cache';
-import { canonicalRedirect, matcherToRegExp, SECURITY_HEADERS } from './routing';
+import { feedFile, GENERAL_FEED } from './feedFiles';
+import { canonicalRedirect, SECURITY_HEADERS } from './routing';
 
 interface Env {
   ASSETS: { fetch(request: Request | string): Promise<Response> };
-  CF_VERSION_METADATA?: { id: string };
 }
 
 interface Context {
@@ -23,65 +22,64 @@ interface Context {
 }
 
 const API_ROUTES: Record<string, ApiHandler> = {
-  '/sitemap.xml': sitemap,
-  '/api/sitemap': sitemap,
-  '/llms.txt': llms,
-  '/api/llms': llms,
   '/api/indexnow': indexnow,
-  '/api/indexnow-diario': indexnowDiario,
-  '/api/sync-lomadee': syncLomadee,
   '/api/sync-rakuten': syncRakuten,
 };
-const CACHED_API = new Set(['/sitemap.xml', '/api/sitemap', '/llms.txt', '/api/llms']);
-/** Clique medido: cada um precisa chegar ao banco. */
-const NEVER_CACHED = new Set([JOIN_TRACKING_PATH, COUPON_CLICK_PATH]);
-const MATCHERS = config.matcher.map(matcherToRegExp);
+
+async function offersFeed(url: URL, env: Env): Promise<Response> {
+  const file = feedFile(url.searchParams);
+  let response = file ? await env.ASSETS.fetch(new URL(file, url).toString()) : null;
+  // Grupo sem página própria usa a lista geral, como antes.
+  if (response && !response.ok && url.searchParams.has('g')) response = await env.ASSETS.fetch(new URL(GENERAL_FEED, url).toString());
+  return new Response(response?.ok ? response.body : '{"items":[]}', {
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' },
+  });
+}
+
+/** Endereço sem arquivo: 301 se mudou de nome, senão a casca do SPA (404 em página de conteúdo). */
+async function missing(url: URL, env: Env): Promise<Response> {
+  const renamedGroup = RENAMED_GROUP_PAGES[url.pathname];
+  if (renamedGroup) return movedPermanently(`${SITE_URL}${renamedGroup}`);
+
+  const post = url.pathname.match(/^\/blog\/([^/]+)$/);
+  const slug = post ? safeDecode(post[1]) : null;
+  if (slug) {
+    const renamed = await fetchRenamedPostSlug(slug).catch(() => null);
+    if (renamed) return movedPermanently(`${SITE_URL}/blog/${renamed}`);
+  }
+
+  if (/\.\w+$/.test(url.pathname)) return new Response('Não encontrado.', { status: 404 });
+  const shell = await env.ASSETS.fetch(new URL('/_casca', url).toString());
+  // Loja, post ou categoria publicada agora aparece na próxima geração; o React mostra o conteúdo até lá.
+  const content = /^\/(blog|desconto|categoria|ofertas|grupo-whatsapp)\//.test(url.pathname);
+  return new Response(shell.body, {
+    status: content ? 404 : 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': content ? 'no-store' : 'public, max-age=0, must-revalidate' },
+  });
+}
 
 async function route(request: Request, env: Env, ctx: Context): Promise<Response> {
   const url = new URL(request.url);
-  const { pathname } = url;
   const redirect = canonicalRedirect(url);
   if (redirect) return redirect;
 
   const waitUntil = (promise: Promise<unknown>) => ctx.waitUntil(promise);
-  const asset = async (path: string) => (await env.ASSETS.fetch(new URL(path, url).toString())).text();
-  const edge = (caches as unknown as { default: Parameters<typeof cached>[0] }).default;
-  const version = env.CF_VERSION_METADATA?.id ?? 'local';
-  const reading = request.method === 'GET' || request.method === 'HEAD';
-  // HEAD vira GET para montar e guardar a mesma resposta; o corpo é cortado no fim.
-  const asGet = new Request(request.url, { headers: request.headers });
-
-  const handler = API_ROUTES[pathname];
+  const handler = API_ROUTES[url.pathname];
   if (handler) {
-    const run = (req: Request) => runApi(handler, req, { asset, waitUntil });
-    if (reading && CACHED_API.has(pathname)) return cached(edge, cacheKeyUrl(request.url, version), waitUntil, () => run(asGet));
-    return run(request);
+    const asset = async (path: string) => (await env.ASSETS.fetch(new URL(path, url).toString())).text();
+    return runApi(handler, request, { asset, waitUntil });
   }
-  if (pathname.startsWith('/api/')) return new Response('Não encontrado.', { status: 404 });
+  if (url.pathname.startsWith('/api/')) return new Response('Não encontrado.', { status: 404 });
+  if (url.pathname === ACHADINHOS_FEED_PATH) return offersFeed(url, env);
 
-  if (MATCHERS.some(matcher => matcher.test(pathname))) {
-    const fallback = () => env.ASSETS.fetch(asGet);
-    const render = async () => (await middleware(asGet, { waitUntil })) ?? fallback();
-    if (NEVER_CACHED.has(pathname)) return (await middleware(request, { waitUntil })) ?? fallback();
-    if (reading) return cached(edge, cacheKeyUrl(request.url, version), waitUntil, render);
-  }
-
-  return env.ASSETS.fetch(request);
+  return (await middleware(request, { waitUntil })) ?? missing(url, env);
 }
 
 export default {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
-    // A casca do SPA sai dos arquivos publicados: o Worker não pode buscar o próprio endereço.
-    setShellSource(requestUrl => env.ASSETS.fetch(new URL('/', requestUrl).toString()));
     const routed = await route(request, env, ctx);
     const response = new Response(request.method === 'HEAD' ? null : routed.body, routed);
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
-    // Endereço de teste da Cloudflare não pode competir com o domínio na busca.
-    if (new URL(request.url).hostname.endsWith('.workers.dev')) response.headers.set('X-Robots-Tag', 'noindex');
     return response;
-  },
-
-  async scheduled(_event: unknown, _env: Env, ctx: Context): Promise<void> {
-    ctx.waitUntil(runDailyIndexNow().then(result => console.log('indexnow-diario', result.status, JSON.stringify(result.body))));
   },
 };

@@ -1,20 +1,8 @@
-// Rotas do servidor (chamadas por worker/index.ts, que guarda as respostas no cache) — entrega HTML real (status 200 + <h1>/<article>/JSON-LD)
-// nas rotas com parâmetro do SPA.
-//
-// Por que existe: as rotas `/blog/:slug`, `/desconto/:slug` e `/categoria/:slug`
-// não têm arquivo no build, então o fallback da SPA respondia 404 e o corpo era
-// só a casca com o <title> — Google e Bing descartam 404 antes de renderizar
-// JavaScript, e os robôs da OpenAI, Anthropic e Perplexity não executam
-// JavaScript nenhum. Aqui o conteúdo do Supabase é montado no servidor.
-//
-// O MESMO HTML vai para todo mundo (navegador, bingbot, OAI-SearchBot,
-// PerplexityBot): não é dynamic rendering nem cloaking. O React monta com
-// `createRoot().render()`, que substitui o conteúdo de `#root`, então o corpo
-// prerenderizado não conflita com a hidratação.
+// O que precisa responder na hora (chamado por worker/index.ts): cliques medidos e endereços do site
+// antigo. As páginas são arquivos gerados antes (scripts/gerar-paginas.ts).
 
 import {
   fetchGroupOffers,
-  fetchGroupPage,
   fetchJoinPage,
   fetchGroupSettings,
   recordGroupJoinClick,
@@ -24,52 +12,20 @@ import {
   fetchArchivedOfferStore,
   recordOfferClick,
   fetchStoreByLegacySlug,
-  fetchStoreOffers,
 } from './prerender/data';
-import { feedStoreForSlug } from './src/lib/storeOffers';
 import { applyAffiliateIds } from './src/lib/affiliateIds';
-import { HOME_OFFERS_PATH } from './src/lib/homeOfferRows';
 import { SITE_URL } from './prerender/html';
-import { buildPage, homeOfferRows, movedPermanently, offersForGroupPage, offersForPage, safeDecode, temporarilyUnavailable } from './prerender/page';
-import { isOffersPage, resolveJoinDestination, resolveJoinUrl } from './src/lib/whatsappGroup';
+import { movedPermanently, safeDecode, temporarilyUnavailable } from './prerender/responses';
+import { resolveJoinDestination, resolveJoinUrl } from './src/lib/whatsappGroup';
 import {
   isLikelyBot,
   JOIN_TRACKING_PATH,
   parseJoinChannel,
   parseJoinTrackingQuery,
-  sanitizeToken,
 } from './src/lib/groupJoinTracking';
 import { COUPON_CLICK_PATH, parseCouponClickQuery, safeAffiliateUrl } from './src/lib/couponClickTracking';
 import { parseOfferClickQuery } from './src/lib/offerClickTracking';
-import { ACHADINHOS_FEED_PATH, ACHADINHOS_PATH, type GroupOffer } from './src/lib/groupOfferFeed';
-
-export const config = {
-  matcher: [
-    '/',
-    '/cupons',
-    '/lojas',
-    '/blog',
-    '/blog/:slug',
-    '/desconto/:slug',
-    '/categoria/:slug',
-    '/grupo-whatsapp',
-    '/grupo-whatsapp/:slug',
-    '/ofertas/:slug',
-    '/grupos-de-promocao',
-    '/quem-somos',
-    '/como-funciona',
-    '/perguntas-frequentes',
-    '/fale-conosco',
-    '/termos-de-uso',
-    '/entrar',
-    '/ir',
-    '/achadinhos-hoje',
-    '/achadinhos-hoje.json',
-    '/ofertas-home.json',
-    '/store/:path*',
-    '/stores-2/:path*',
-  ],
-};
+import { ACHADINHOS_PATH } from './src/lib/groupOfferFeed';
 
 interface MiddlewareContext {
   waitUntil?(promise: Promise<unknown>): void;
@@ -185,16 +141,6 @@ async function handleOfferClick(url: URL, request: Request, context?: Middleware
   });
 }
 
-function offersJson(items: GroupOffer[]): Response {
-  return new Response(JSON.stringify({ items }), {
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-      'X-Robots-Tag': 'noindex',
-    },
-  });
-}
-
 export default async function middleware(request: Request, context?: MiddlewareContext): Promise<Response | undefined> {
   const url = new URL(request.url);
   const { pathname } = url;
@@ -207,35 +153,6 @@ export default async function middleware(request: Request, context?: MiddlewareC
     // /ir?u=<link> = oferta do grupo; /ir?c=<id> = cupom.
     if (url.searchParams.has('u') && !url.searchParams.has('c')) return handleOfferClick(url, request, context);
     return handleCouponClick(url, request, context);
-  }
-
-  // Ofertas do grupo para o React (mesma origem: o feed do Link Inteligente não libera CORS).
-  if (pathname === ACHADINHOS_FEED_PATH) {
-    // `loja` = ofertas daquela loja em todos os grupos (página /desconto/*).
-    if (url.searchParams.has('loja')) {
-      return offersJson(await fetchStoreOffers(feedStoreForSlug(url.searchParams.get('loja'))));
-    }
-    // `g` = página do grupo (nicho): o link dela decide o feed. Nunca uma URL vinda de fora.
-    const groupSlug = sanitizeToken(url.searchParams.get('g'));
-    const [{ globalJoinUrl }, page] = await Promise.all([
-      fetchGroupSettings(),
-      groupSlug ? fetchGroupPage(groupSlug) : Promise.resolve(null),
-    ]);
-    const joinUrl = resolveJoinUrl(page ?? null, globalJoinUrl);
-    // Página de ofertas: o mesmo arquivo + feed do HTML do servidor (React e prerender iguais).
-    const items = page && isOffersPage(page) ? await offersForPage(page, joinUrl) : page ? await offersForGroupPage(page, joinUrl) : await fetchGroupOffers(joinUrl);
-    return offersJson(items);
-  }
-
-  // Faixas de ofertas por assunto da home, para o React (mesmas do HTML do servidor).
-  if (pathname === HOME_OFFERS_PATH) {
-    return new Response(JSON.stringify({ rows: await homeOfferRows() }), {
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-        'X-Robots-Tag': 'noindex',
-      },
-    });
   }
 
   // 301 das URLs do site antigo (WordPress) — é o que o Bing ainda tem indexado.
@@ -257,5 +174,5 @@ export default async function middleware(request: Request, context?: MiddlewareC
     return movedPermanently(`${SITE_URL}/lojas`);
   }
 
-  return buildPage(pathname, request.url);
+  return undefined;
 }
