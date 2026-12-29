@@ -27,7 +27,7 @@ export interface LiveCouponRef {
 }
 
 // Nome de reserva que a sincronização da Lomadee gravava quando não achava a marca.
-// Mesma lista em api/sync-lomadee.ts e api/sitemap.ts (função Node não importa sem extensão).
+// Mesma lista em supabase/functions/sync-lomadee/handler.ts e api/sitemap.ts (função Node não importa sem extensão).
 const GENERIC_STORE_NAME = /^(loja lomadee|lomadee teste)$/i;
 
 /** Loja sem nome de verdade ("Loja Lomadee"): não diz nada a quem lê nem a quem busca. */

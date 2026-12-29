@@ -1,8 +1,7 @@
-// Vercel serverless function — região gru1 (São Paulo) para acessar api-beta.lomadee.com.br
+// Sincronização da Lomadee. Roda na função do Supabase em São Paulo (a API só aceita IP do Brasil); ver index.ts.
 // Nova API Lomadee (2024+): POST /affiliate/campaigns com x-api-key header
 // Suporta ambos offerType (Url direto + Spreadsheet via shortener endpoint)
 
-import https from 'https';
 
 // ── Link de afiliado da Lomadee (mesma regra do wabot) ──────────────────────
 type LomadeeChannel = { id?: unknown; channelId?: unknown; channel?: { id?: unknown }; shortUrls?: unknown };
@@ -62,50 +61,22 @@ export function resolveLomadeeStoreName(
   return { name: brand, rename: Boolean(brand && savedName) };
 }
 
-function httpsGetJson(url: string, headers: Record<string, string> = {}, maxRedirects = 5): Promise<{ ok: boolean; status: number; text: string; finalUrl: string; redirects: string[] }> {
-  const redirects: string[] = [];
-  const attempt = (currentUrl: string, left: number): Promise<{ ok: boolean; status: number; text: string; finalUrl: string; redirects: string[] }> =>
-    new Promise((resolve, reject) => {
-      const req = https.get(currentUrl, {
-        headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; Cuponito/1.0)', ...headers },
-      }, (res) => {
-        const status = res.statusCode ?? 0;
-        if (status >= 300 && status < 400 && res.headers.location && left > 0) {
-          res.resume();
-          const next = new URL(res.headers.location, currentUrl).toString();
-          redirects.push(`${status}→${next}`);
-          attempt(next, left - 1).then(resolve, reject);
-          return;
-        }
-        let body = '';
-        res.on('data', (chunk: Buffer) => { body += chunk.toString(); });
-        res.on('end', () => resolve({ ok: status >= 200 && status < 300, status, text: body, finalUrl: currentUrl, redirects }));
-      });
-      req.setTimeout(30_000, () => { req.destroy(new Error('timeout')); });
-      req.on('error', (e: NodeJS.ErrnoException) => reject(new Error(`${e.code ?? e.message}: ${e.message}`)));
-    });
-  return attempt(url, maxRedirects);
+const HTTP_TIMEOUT_MS = 30_000;
+const API_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; Cuponito/1.0)' };
+
+async function httpsGetJson(url: string, headers: Record<string, string> = {}): Promise<{ ok: boolean; status: number; text: string }> {
+  const res = await fetch(url, { headers: { Accept: 'application/json', ...API_HEADERS, ...headers }, signal: AbortSignal.timeout(HTTP_TIMEOUT_MS) });
+  return { ok: res.ok, status: res.status, text: await res.text() };
 }
 
-function httpsPostJson(url: string, body: string, headers: Record<string, string> = {}): Promise<{ ok: boolean; status: number; text: string }> {
-  return new Promise((resolve, reject) => {
-    const urlObj = new URL(url);
-    const req = https.request({
-      hostname: urlObj.hostname,
-      path: urlObj.pathname + urlObj.search,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; Cuponito/1.0)', ...headers },
-    }, (res) => {
-      const status = res.statusCode ?? 0;
-      let resBody = '';
-      res.on('data', (chunk: Buffer) => { resBody += chunk.toString(); });
-      res.on('end', () => resolve({ ok: status >= 200 && status < 300, status, text: resBody }));
-    });
-    req.setTimeout(30_000, () => { req.destroy(new Error('timeout')); });
-    req.on('error', (e: NodeJS.ErrnoException) => reject(new Error(`${e.code ?? e.message}: ${e.message}`)));
-    req.write(body);
-    req.end();
+async function httpsPostJson(url: string, body: string, headers: Record<string, string> = {}): Promise<{ ok: boolean; status: number; text: string }> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...API_HEADERS, ...headers },
+    body,
+    signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
   });
+  return { ok: res.ok, status: res.status, text: await res.text() };
 }
 
 // ── Supabase REST helper ───────────────────────────────────────────────────────
@@ -146,8 +117,8 @@ class DB {
     if (!res.ok) throw new Error(`UPDATE ${table}: ${await res.text()}`);
   }
 
-  async invokeFunction(supabaseUrl: string, fn: string, body: object): Promise<void> {
-    fetch(`${supabaseUrl}/functions/v1/${fn}`, {
+  invokeFunction(supabaseUrl: string, fn: string, body: object): Promise<unknown> {
+    return fetch(`${supabaseUrl}/functions/v1/${fn}`, {
       method: 'POST',
       headers: { ...this.headers, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -161,7 +132,7 @@ function slugify(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
-// CÓPIA de supabase/functions/sync-awin/validade.ts (a função da Vercel não importa de lá). Os testes
+// CÓPIA de supabase/functions/sync-awin/validade.ts (o servidor do site não importa de lá). Os testes
 // rodam os mesmos casos nas duas: mudou uma, mude a outra.
 export interface CouponValidity {
   /** Validade real (ISO) ou null quando a rede não informa. */
@@ -230,25 +201,21 @@ function determineCategory(title: string, description: string, categoryName: str
 
 // ── Handler ───────────────────────────────────────────────────────────────────
 
-export default async function handler(req: any, res: any): Promise<void> {
-  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
+export interface SyncConfig {
+  supabaseUrl: string;
+  serviceRoleKey: string;
+  lomadeeApiKey: string;
+  accountId: string | null;
+  waitUntil?(promise: Promise<unknown>): void;
+}
 
-  const syncSecret = process.env.SYNC_SECRET ?? '';
-  const authHeader = (req.headers['authorization'] ?? '') as string;
-  if (syncSecret && authHeader !== `Bearer ${syncSecret}`) { res.status(401).json({ error: 'Unauthorized' }); return; }
-
-  const body: any = req.body ?? {};
-  const supabaseUrl: string = process.env.SUPABASE_URL || body.supabase_url || '';
-  const serviceRoleKey: string = process.env.SUPABASE_SERVICE_ROLE_KEY || body.service_role_key || '';
-  const lomadeeApiKey: string = process.env.LOMADEE_API_KEY || process.env.LOMADEE_APP_TOKEN || body.lomadee_api_key || body.lomadee_token || '';
-
+export async function runLomadeeSync(config: SyncConfig): Promise<{ status: number; body: unknown }> {
+  const { supabaseUrl, serviceRoleKey, lomadeeApiKey, accountId } = config;
   if (!supabaseUrl || !serviceRoleKey || !lomadeeApiKey) {
-    res.status(500).json({ error: 'Variáveis não configuradas: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LOMADEE_API_KEY' });
-    return;
+    return { status: 500, body: { error: 'Variáveis não configuradas: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LOMADEE_APP_TOKEN' } };
   }
 
   const db = new DB(supabaseUrl, serviceRoleKey);
-  const accountId: string | null = body.account_id ?? null;
 
   let accounts: any[];
   try {
@@ -257,22 +224,22 @@ export default async function handler(req: any, res: any): Promise<void> {
     } else {
       const providers = await db.select('integration_providers', 'slug=eq.lomadee&active=eq.true&select=id');
       const providerId = providers[0]?.id;
-      if (!providerId) { res.status(200).json({ message: 'Provider Lomadee não encontrado ou inativo' }); return; }
+      if (!providerId) { return { status: 200, body: { message: 'Provider Lomadee não encontrado ou inativo' } }; }
       accounts = await db.select('affiliate_accounts', `provider_id=eq.${providerId}&active=eq.true&select=*,integration_providers(slug,base_url,active)`);
     }
     accounts = accounts.filter(a => a.integration_providers?.active !== false);
-  } catch (e: any) { res.status(500).json({ error: e.message }); return; }
+  } catch (e: any) { return { status: 500, body: { error: e.message } }; }
 
-  if (!accounts || accounts.length === 0) { res.status(200).json({ message: 'Nenhuma conta Lomadee ativa' }); return; }
+  if (!accounts || accounts.length === 0) { return { status: 200, body: { message: 'Nenhuma conta Lomadee ativa' } }; }
 
   const summary = [];
   const apiHeaders = { 'x-api-key': lomadeeApiKey };
   const brandCache: Record<string, any> = {};
 
-  // Time budget: para antes do Vercel matar a função (maxDuration=300s).
-  // Margem de ~30s para finalizar logs e persistir state.
+  // Time budget: para antes de a função do Supabase ser encerrada (150s).
+  // Margem de ~40s para finalizar logs e persistir state.
   const startedAt = Date.now();
-  const TIME_BUDGET_MS = 270_000;
+  const TIME_BUDGET_MS = 110_000;
 
   for (const account of accounts) {
     // A API atual não tem /v3 (o wabot usa api.lomadee.com.br/affiliate/...). O cadastro antigo do
@@ -385,7 +352,7 @@ export default async function handler(req: any, res: any): Promise<void> {
                 try {
                   const newStore = await db.insert<{ id: string }>('stores', { name: brandName, slug, store_id: orgId, active: true, logo_url: brandLogo || null });
                   storeDbId = newStore?.id ?? null;
-                  if (storeDbId) { stats.stores_created++; db.invokeFunction(supabaseUrl, 'enrich-store', { store_id: storeDbId }); }
+                  if (storeDbId) { stats.stores_created++; config.waitUntil?.(db.invokeFunction(supabaseUrl, 'enrich-store', { store_id: storeDbId })); }
                 } catch (e: any) {
                   if (stats.sample_errors.length < 5) stats.sample_errors.push(`store_insert_1: ${e.message?.slice(0, 200)}`);
                   try {
@@ -527,5 +494,5 @@ export default async function handler(req: any, res: any): Promise<void> {
     summary.push({ account: account.name, ...stats, status: finalStatus });
   }
 
-  res.status(200).json({ success: true, summary });
+  return { status: 200, body: { success: true, summary } };
 }

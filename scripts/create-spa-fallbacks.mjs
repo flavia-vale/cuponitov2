@@ -30,10 +30,4 @@ for (const routePath of spaFallbackPaths) {
   const htmlFile = join(distDir, `${routePath}.html`);
   mkdirSync(dirname(htmlFile), { recursive: true });
   copyFileSync(indexFile, htmlFile);
-
-  if (routePath !== '404') {
-    const directoryIndexFile = join(distDir, routePath, 'index.html');
-    mkdirSync(dirname(directoryIndexFile), { recursive: true });
-    copyFileSync(indexFile, directoryIndexFile);
-  }
 }

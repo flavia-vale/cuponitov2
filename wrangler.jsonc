@@ -1,0 +1,22 @@
+// Cuponito na Cloudflare Workers. Publicação: ver docs/cloudflare.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cuponito",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    // As páginas saem como arquivo, sem passar (nem contar) pelo Worker. Endereço sem arquivo chega nele.
+    "run_worker_first": ["/ir", "/entrar", "/api/*", "/achadinhos-hoje.json", "/store", "/store/*", "/stores-2", "/stores-2/*"]
+  },
+  // Só valores públicos (os mesmos do .env). Segredos vão no painel; keep_vars não os apaga.
+  "keep_vars": true,
+  "vars": {
+    "SUPABASE_URL": "https://jyvmrkykukialdbcebei.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5dm1ya3lrdWtpYWxkYmNlYmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMTAwOTgsImV4cCI6MjA5MTY4NjA5OH0.F7cTOv6Z5cEEPWzQT9gSb2drsZksdY6Xc7erAyXB_K8"
+  },
+  "observability": { "enabled": true }
+}

@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { ApiRequest, ApiResponse } from './_http.js'
 
 import { absolute, sendIndexNow } from './_indexnowSend.js'
 
@@ -7,7 +7,7 @@ import { absolute, sendIndexNow } from './_indexnowSend.js'
 // A chave é pública por definição — fica servida como arquivo .txt na raiz do site.
 const MAX_URLS = 100
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     res.status(405).json({ error: 'Use POST' })
