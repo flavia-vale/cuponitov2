@@ -1,0 +1,26 @@
+// Cuponito na Cloudflare Workers. Publicação: ver docs/cloudflare.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cuponito",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application",
+    // Arquivos pesados saem direto, sem passar (nem contar) pelo Worker.
+    "run_worker_first": ["/*", "!/assets/*", "!/imagens/*", "!/autoras/*"]
+  },
+  // 09:40 UTC = 06:40 de Brasília: aviso diário ao IndexNow.
+  "triggers": { "crons": ["40 9 * * *"] },
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Só valores públicos (os mesmos do .env). Segredos vão no painel; keep_vars não os apaga.
+  "keep_vars": true,
+  "vars": {
+    "SUPABASE_URL": "https://jyvmrkykukialdbcebei.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5dm1ya3lrdWtpYWxkYmNlYmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMTAwOTgsImV4cCI6MjA5MTY4NjA5OH0.F7cTOv6Z5cEEPWzQT9gSb2drsZksdY6Xc7erAyXB_K8"
+  },
+  "observability": { "enabled": true }
+}

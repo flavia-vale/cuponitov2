@@ -1,6 +1,5 @@
 // Monta a resposta HTML de uma página pública (conteúdo do Supabase dentro da casca do SPA).
-// Usado por api/pagina.ts (resposta guardada no cache da Vercel) e pelo middleware.ts (reserva,
-// quando a função falha): os dois devolvem o MESMO HTML.
+// Usado pelo middleware.ts; o worker/index.ts guarda a resposta no cache da Cloudflare.
 
 import {
   fetchAuthor,
@@ -90,20 +89,24 @@ import {
 
 const SHELL_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
-  // 5 min no cache da Vercel; depois disso, até 24 h, entrega a guardada e refaz por trás.
+  // 5 min no cache do data center (worker/cache.ts); depois disso, até 24 h, entrega a guardada e refaz por trás.
   'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
   'X-Prerendered': 'true',
 };
 
 let cachedShell: string | null = null;
 
-/** Casca do SPA (com os caminhos dos assets do build) buscada da própria origem. */
+let shellSource = (requestUrl: string): Promise<Response> => fetch(new URL('/index.html', requestUrl).toString());
+
+export function setShellSource(source: typeof shellSource): void {
+  shellSource = source;
+}
+
+/** Casca do SPA (com os caminhos dos assets do build). */
 async function loadShell(requestUrl: string): Promise<string | null> {
   if (cachedShell) return cachedShell;
   try {
-    const response = await fetch(new URL('/index.html', requestUrl).toString(), {
-      headers: { 'X-Prerender-Shell': '1' },
-    });
+    const response = await shellSource(requestUrl);
     if (!response.ok) return null;
     const html = await response.text();
     if (!html.includes('<div id="root">')) return null;

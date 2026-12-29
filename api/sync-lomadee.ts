@@ -1,8 +1,9 @@
-// Vercel serverless function — região gru1 (São Paulo) para acessar api-beta.lomadee.com.br
+// Roda no Worker da Cloudflare; a API da Lomadee é chamada pelo data center que recebe o pedido.
 // Nova API Lomadee (2024+): POST /affiliate/campaigns com x-api-key header
 // Suporta ambos offerType (Url direto + Spreadsheet via shortener endpoint)
 
 import https from 'https';
+import type { ApiRequest, ApiResponse } from './_http.js';
 
 // ── Link de afiliado da Lomadee (mesma regra do wabot) ──────────────────────
 type LomadeeChannel = { id?: unknown; channelId?: unknown; channel?: { id?: unknown }; shortUrls?: unknown };
@@ -146,8 +147,8 @@ class DB {
     if (!res.ok) throw new Error(`UPDATE ${table}: ${await res.text()}`);
   }
 
-  async invokeFunction(supabaseUrl: string, fn: string, body: object): Promise<void> {
-    fetch(`${supabaseUrl}/functions/v1/${fn}`, {
+  invokeFunction(supabaseUrl: string, fn: string, body: object): Promise<unknown> {
+    return fetch(`${supabaseUrl}/functions/v1/${fn}`, {
       method: 'POST',
       headers: { ...this.headers, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -161,7 +162,7 @@ function slugify(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
-// CÓPIA de supabase/functions/sync-awin/validade.ts (a função da Vercel não importa de lá). Os testes
+// CÓPIA de supabase/functions/sync-awin/validade.ts (o servidor do site não importa de lá). Os testes
 // rodam os mesmos casos nas duas: mudou uma, mude a outra.
 export interface CouponValidity {
   /** Validade real (ISO) ou null quando a rede não informa. */
@@ -230,7 +231,7 @@ function determineCategory(title: string, description: string, categoryName: str
 
 // ── Handler ───────────────────────────────────────────────────────────────────
 
-export default async function handler(req: any, res: any): Promise<void> {
+export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
 
   const syncSecret = process.env.SYNC_SECRET ?? '';
@@ -269,7 +270,7 @@ export default async function handler(req: any, res: any): Promise<void> {
   const apiHeaders = { 'x-api-key': lomadeeApiKey };
   const brandCache: Record<string, any> = {};
 
-  // Time budget: para antes do Vercel matar a função (maxDuration=300s).
+  // Time budget: para antes de a sincronização passar de 300s.
   // Margem de ~30s para finalizar logs e persistir state.
   const startedAt = Date.now();
   const TIME_BUDGET_MS = 270_000;
@@ -385,7 +386,7 @@ export default async function handler(req: any, res: any): Promise<void> {
                 try {
                   const newStore = await db.insert<{ id: string }>('stores', { name: brandName, slug, store_id: orgId, active: true, logo_url: brandLogo || null });
                   storeDbId = newStore?.id ?? null;
-                  if (storeDbId) { stats.stores_created++; db.invokeFunction(supabaseUrl, 'enrich-store', { store_id: storeDbId }); }
+                  if (storeDbId) { stats.stores_created++; req.waitUntil?.(db.invokeFunction(supabaseUrl, 'enrich-store', { store_id: storeDbId })); }
                 } catch (e: any) {
                   if (stats.sample_errors.length < 5) stats.sample_errors.push(`store_insert_1: ${e.message?.slice(0, 200)}`);
                   try {

@@ -17,7 +17,9 @@
     "seo:entrega": "node scripts/diag-entrega-seo.mjs",
     "test": "node --experimental-strip-types --no-warnings --test \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "afiliados:auditar": "node --experimental-strip-types --no-warnings scripts/diag-tags-afiliado.ts"
+    "afiliados:auditar": "node --experimental-strip-types --no-warnings scripts/diag-tags-afiliado.ts",
+    "deploy": "wrangler deploy",
+    "preview:cloudflare": "npm run build && wrangler dev"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -58,8 +60,6 @@
     "@tiptap/pm": "^3.22.3",
     "@tiptap/react": "^3.22.3",
     "@tiptap/starter-kit": "^3.22.3",
-    "@vercel/analytics": "^1.6.1",
-    "@vercel/node": "^5.7.13",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -98,6 +98,7 @@
     "globals": "^15.15.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "wrangler": "^4.177.0"
   }
 }

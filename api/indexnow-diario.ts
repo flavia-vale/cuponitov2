@@ -1,11 +1,11 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { ApiRequest, ApiResponse } from './_http.js'
 
 import { BASE_URL, sendIndexNow } from './_indexnowSend.js'
 import { changedUrls } from '../src/lib/indexnowUrls.js'
 
-// Cron diário (vercel.json, 09:40 UTC = 06:40 de Brasília): avisa o Bing das páginas que mudaram nas
-// últimas 24 h (grupos, lojas com cupom atualizado, posts). Protegido por CRON_SECRET: a Vercel manda
-// `Authorization: Bearer $CRON_SECRET` nas chamadas do cron; qualquer outra chamada leva 401.
+// Cron diário (wrangler.jsonc, 09:40 UTC = 06:40 de Brasília): avisa o Bing das páginas que mudaram nas
+// últimas 24 h (grupos, lojas com cupom atualizado, posts). O cron chama `runDailyIndexNow` direto; o
+// endereço /api/indexnow-diario só roda com `Authorization: Bearer $CRON_SECRET`.
 const SINCE_MS = 86_400_000
 const REST_TIMEOUT_MS = 8000
 
@@ -30,15 +30,9 @@ async function get<T>(path: string): Promise<T[] | null> {
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
-    res.status(401).json({ error: 'Não autorizado' })
-    return
-  }
+export async function runDailyIndexNow(): Promise<{ status: number; body: Record<string, unknown> }> {
   if (!rest('x')) {
-    res.status(500).json({ error: 'Faltam SUPABASE_URL e a chave do Supabase no ambiente' })
-    return
+    return { status: 500, body: { error: 'Faltam SUPABASE_URL e a chave do Supabase no ambiente' } }
   }
 
   const since = encodeURIComponent(new Date(Date.now() - SINCE_MS).toISOString())
@@ -75,13 +69,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     BASE_URL
   )
   if (urls.length === 0) {
-    res.status(200).json({ submitted: 0 })
-    return
+    return { status: 200, body: { submitted: 0 } }
   }
   try {
     const result = await sendIndexNow(urls)
-    res.status(result.ok ? 200 : 502).json({ submitted: urls.length, indexNowStatus: result.status })
+    return { status: result.ok ? 200 : 502, body: { submitted: urls.length, indexNowStatus: result.status } }
   } catch (error) {
-    res.status(502).json({ error: 'Falha ao falar com o IndexNow', detail: error instanceof Error ? error.message : String(error) })
+    return { status: 502, body: { error: 'Falha ao falar com o IndexNow', detail: error instanceof Error ? error.message : String(error) } }
   }
+}
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  const secret = process.env.CRON_SECRET
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    res.status(401).json({ error: 'Não autorizado' })
+    return
+  }
+  const result = await runDailyIndexNow()
+  res.status(result.status).json(result.body)
 }

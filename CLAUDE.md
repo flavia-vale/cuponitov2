@@ -56,10 +56,11 @@ Servir HTML diferente por user-agent é cloaking — não fazer, mesmo "só para
 O React monta com `createRoot().render()`, que substitui o conteúdo do container;
 trocar por `hydrateRoot` quebraria a página (erro de hidratação).
 
-### Página do servidor: `prerender/page.ts` + cache da Vercel
-`middleware.ts` pede a página a `api/pagina.ts` (guardada no cache; a resposta do middleware não fica) e, se ela falhar,
-monta com o mesmo `buildPage`. Rota nova entra no `matcher` **e** no `renderRoute` de `prerender/page.ts`. Nunca guardar
-404 nem página montada com leitura que falhou (`readFailures`). Confere pelo cabeçalho `X-Pagina-Cache`.
+### Página do servidor: `prerender/page.ts` + cache da Cloudflare
+O site roda na Cloudflare (`worker/index.ts`, ver `docs/cloudflare.md`). O Worker chama o `middleware.ts` e guarda a
+resposta no data center (`worker/cache.ts`), com a versão publicada na chave. Rota nova entra no `matcher` **e** no
+`renderRoute` de `prerender/page.ts`. Parâmetro que muda a resposta entra em `KEPT_PARAMS`. Nunca guardar 404 nem página
+montada com leitura que falhou (`readFailures`). Confere pelo cabeçalho `X-Pagina-Cache`.
 No navegador, `src/lib/mountOverPrerendered.ts` segura o conteúdo do servidor até o React ter o que mostrar.
 
 ### Link de afiliado — só com clique da pessoa
@@ -135,6 +136,7 @@ usada pelo botão de um post via `blog_posts.group_slug`): o `/entrar` lê qualq
 │   ├── html.ts                  # head, JSON-LD e injeção na casca do SPA
 │   └── render.ts                # blog, loja, categoria, quem-somos
 ├── middleware.ts                # roteia o prerender + 301 do site antigo
+├── worker/                      # entrada na Cloudflare: rotas, cache, cabeçalhos, cron
 ├── api/
 │   ├── sitemap.ts               # sitemap com lastmod real
 │   └── indexnow.ts              # avisa o Bing na publicação

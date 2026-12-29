@@ -1,15 +1,22 @@
 import { createClient } from '@supabase/supabase-js'
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { ApiRequest, ApiResponse } from './_http.js'
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+// Criado no primeiro pedido: faltar variável não pode derrubar o Worker inteiro. Só lê dado público,
+// então a chave pública basta.
+let client: ReturnType<typeof createClient<any>> | null = null
+
+function db() {
+  client ??= createClient<any>(
+    process.env.SUPABASE_URL!,
+    (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY)!
+  )
+  return client
+}
 
 const BASE_URL = 'https://www.cuponito.com.br'
 
 // Mesma regra de `groupPagePath` (src/lib/whatsappGroup.ts), copiada de
-// propósito: função Node da Vercel com "type": "module" não resolve import
+// propósito: função Node com "type": "module" não resolve import
 // relativo sem extensão, e o sitemap quebrado tira o site inteiro do crawler.
 function groupPagePath(slug: string): string {
   return slug === 'principal' ? '/grupo-whatsapp' : `/grupo-whatsapp/${slug}`
@@ -32,7 +39,7 @@ type GroupPageRow = { slug: string; updated_at: string | null; page_type?: strin
 /** Páginas do grupo e de ofertas; coluna `page_type` ainda não migrada = todas são do grupo. */
 async function fetchGroupPages(): Promise<GroupPageRow[]> {
   const query = (columns: string) =>
-    supabase.from('whatsapp_group_pages').select(columns).eq('is_published', true).order('sort_order')
+    db().from('whatsapp_group_pages').select(columns).eq('is_published', true).order('sort_order')
   const withType = await query('slug, updated_at, page_type')
   if (!withType.error) return (withType.data ?? []) as unknown as GroupPageRow[]
   const base = await query('slug, updated_at')
@@ -53,7 +60,7 @@ async function fetchLiveCoupons(): Promise<LiveCouponRow[] | null> {
   const now = new Date().toISOString()
   const rows: LiveCouponRow[] = []
   for (let page = 0; page < COUPON_PAGE_LIMIT; page += 1) {
-    const { data, error } = await supabase
+    const { data, error } = await db()
       .from('coupons')
       .select('store, store_id, category')
       .eq('status', true)
@@ -96,24 +103,24 @@ function latestDate(rows: Array<{ updated_at?: string | null }>): string | null 
   return latest ? latest.split('T')[0] : null
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(_req: ApiRequest, res: ApiResponse) {
   const [storesResult, postsResult, categoriesResult, couponsResult, groupPages, liveCoupons] = await Promise.all([
-    supabase
+    db()
       .from('stores')
       .select('id, name, slug, updated_at')
       .eq('active', true)
       .order('name'),
-    supabase
+    db()
       .from('blog_posts')
       .select('slug, updated_at')
       .eq('status', 'published')
       .order('created_at', { ascending: false }),
-    supabase
+    db()
       .from('coupon_categories')
       .select('name, slug, updated_at')
       .order('sort_order')
       .order('name'),
-    supabase
+    db()
       .from('coupons')
       .select('updated_at')
       .eq('status', true)

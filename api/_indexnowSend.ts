@@ -1,5 +1,5 @@
 // Envio ao IndexNow, compartilhado por api/indexnow.ts (clique no painel) e api/indexnow-diario.ts (cron).
-// Arquivo com `_` na frente não vira função da Vercel.
+// Arquivo com `_` na frente não é um endereço do site.
 export const HOST = 'www.cuponito.com.br'
 export const BASE_URL = `https://${HOST}`
 const ENDPOINT = 'https://api.indexnow.org/IndexNow'

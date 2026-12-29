@@ -50,7 +50,7 @@ async function probe(url, agent) {
       status: response.status,
       ms: Date.now() - started,
       bytes: body.length,
-      mitigated: response.headers.get('x-vercel-mitigated') || '',
+      mitigated: response.headers.get('cf-mitigated') || '',
       prerendered: response.headers.get('x-prerendered') === 'true',
       hasH1: /<h1[\s>]/i.test(body),
       hasArticle: /<article[\s>]/i.test(body),
@@ -72,7 +72,7 @@ for (const agent of AGENTS) {
   const result = await probe(url, agent);
   const flags = [];
   if (result.error) flags.push(`erro=${result.error}`);
-  if (result.mitigated) flags.push(`x-vercel-mitigated=${result.mitigated}`);
+  if (result.mitigated) flags.push(`cf-mitigated=${result.mitigated}`);
   if (result.prerendered) flags.push('prerender');
   if (result.hasH1) flags.push('h1');
   if (result.hasArticle) flags.push('article');
