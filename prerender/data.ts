@@ -459,11 +459,14 @@ export async function fetchDirectoryPage(): Promise<WhatsappGroupPageData | null
   return rows[0] ?? null;
 }
 
-/** Grupos do diretório, publicados ou não (página despublicada pode guardar só o link do grupo). */
+/**
+ * Páginas de grupo, publicadas ou não (página despublicada pode guardar só o link do grupo). Vêm todas: as que
+ * dividem o mesmo grupo dão os termos do assunto; quem entra no diretório é decidido por `directory_section`.
+ */
 export async function fetchDirectoryGroups(): Promise<Array<WhatsappGroupPageData & { is_published: boolean }>> {
   return (
     (await tryQuery<WhatsappGroupPageData & { is_published: boolean }>(
-      `whatsapp_group_pages?directory_section=not.is.null&order=sort_order&select=${GROUP_PAGE_COLUMN_TIERS[0]},is_published`
+      `whatsapp_group_pages?order=sort_order&select=${GROUP_PAGE_COLUMN_TIERS[0]},is_published`
     )) ?? []
   );
 }

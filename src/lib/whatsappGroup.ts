@@ -171,8 +171,8 @@ export interface GroupOfferStats {
   last_sent_at?: string | null;
 }
 
-/** Frase fixa sob o título de cada seção quando os grupos estão ordenados pela medição (React e HTML do servidor). */
-export const DIRECTORY_SORT_NOTE = 'Ordenados pelo número de ofertas da última semana.';
+/** Frase única antes da lista quando os grupos estão ordenados pela medição (React e HTML do servidor). */
+export const DIRECTORY_SORT_NOTE = 'Em cada assunto, os grupos com mais ofertas na última semana vêm primeiro.';
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -203,6 +203,33 @@ export function sortDirectoryGroups<T extends { offers7d: number | null; sortOrd
 }
 
 /**
+ * Prova própria do diretório: quantas ofertas o site registrou na semana, com a data, e quais grupos mandam
+ * mais e menos mensagens. Só entra em "mais" e "menos" quem tem 7 dias completos de arquivo.
+ */
+export function directorySummary(
+  sections: DirectorySection[],
+  statsBySlug: Record<string, GroupOfferStats>,
+  now: Date = new Date()
+): string | null {
+  const active = sections
+    .flatMap(section => section.groups)
+    .map(group => ({ name: group.name, stats: statsBySlug[group.slug] }))
+    .filter(item => item.stats?.offers_7d > 0);
+  if (active.length < 2) return null;
+  const total = active.reduce((sum, item) => sum + item.stats.offers_7d, 0);
+  const day = now.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const first = `Nos 7 dias até ${day}, o site registrou ${total.toLocaleString('pt-BR')} ofertas em ${active.length} destes grupos.`;
+  const measured = active
+    .map(item => ({ ...item, volume: computedOfferVolume(item.stats, now) }))
+    .filter(item => item.volume)
+    .sort((a, b) => b.stats.offers_7d - a.stats.offers_7d);
+  if (measured.length < 2) return first;
+  const most = measured[0];
+  const least = measured[measured.length - 1];
+  return `${first} O que mais manda é o ${most.name} (${most.volume}); o que menos manda é o ${least.name} (${least.volume}).`;
+}
+
+/**
  * Aplica a medição de ofertas às seções do diretório: volume medido no lugar do digitado e ordem por
  * ofertas da semana. Sem nenhuma medição devolve as seções como vieram (a página sai igual à de antes).
  * Mesma função no React e no prerender.
@@ -211,11 +238,12 @@ export function applyOfferStats(
   sections: DirectorySection[],
   statsBySlug: Record<string, GroupOfferStats>,
   now: Date = new Date()
-): { sections: DirectorySection[]; hasStats: boolean } {
+): { sections: DirectorySection[]; hasStats: boolean; summary: string | null } {
   const hasStats = Object.keys(statsBySlug).length > 0;
-  if (!hasStats) return { sections, hasStats };
+  if (!hasStats) return { sections, hasStats, summary: null };
   return {
     hasStats,
+    summary: directorySummary(sections, statsBySlug, now),
     sections: sections.map(section => ({
       ...section,
       groups: sortDirectoryGroups(

@@ -86,7 +86,7 @@ import { buildOfferClickHref } from '../src/lib/offerClickTracking';
 import { rowOfferTitle, validOldPrice, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { buildJoinTrackingHref } from '../src/lib/groupJoinTracking';
 import { DEFAULT_CHANNEL_URL } from '../src/lib/whatsappGroup';
-import { ACHADINHOS_PATH, formatOfferText, newestDate, offerButtonLabel, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
+import { ACHADINHOS_PATH, formatOfferText, offerButtonLabel, offerTime, offerWhen, storeLabel, todayLabel, type GroupOffer } from '../src/lib/groupOfferFeed';
 
 export interface FeaturedPost {
   title: string;
@@ -832,10 +832,10 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
   const canonical = `${SITE_URL}${DIRECTORY_PATH}`;
   const faq = parseGroupFaq(page.faq);
   // Volume medido e ordem por ofertas da semana (mesma função do React); sem medição, igual a antes.
-  const { sections, hasStats } = applyOfferStats(context.sections, context.stats ?? {}, context.now);
+  const { sections, hasStats, summary } = applyOfferStats(context.sections, context.stats ?? {}, context.now);
   const groups = sections.flatMap(section => section.groups);
-  // A lista muda quando sai oferta nos grupos: "atualizado em" é a mais recente das duas datas.
-  const updatedAt = newestDate(page.updated_at, ...Object.values(context.latestOffers ?? {}).map(offer => offer.sentAt));
+  // Só a data da página: oferta nova não é revisão do texto (manual de SEO, 4.4). A medição leva a própria data.
+  const updatedAt = page.updated_at;
 
   const meta: HeadMeta = {
     title: page.title,
@@ -861,7 +861,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
         url: canonical,
         inLanguage: 'pt-BR',
         isPartOf: { '@id': `${SITE_URL}/#website` },
-        ...(page.updated_at ? { dateModified: updatedAt ?? page.updated_at } : {}),
+        ...(page.updated_at ? { dateModified: page.updated_at } : {}),
         ...(context.author ? { author: authorPersonSchema(context.author) } : {}),
         mainEntity: { '@id': `${canonical}#grupos` },
       },
@@ -906,7 +906,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
             // Sem volume informado no painel, a linha sai (antes: "não informado").
             group.volume ? `<li><strong>Quantas ofertas:</strong> ${escapeHtml(group.volume)}</li>` : '',
             latestOfferLine(context.latestOffers?.[group.slug]),
-            `<li><strong>Plataforma:</strong> WhatsApp${group.hasTelegram ? ' e Telegram' : ''} · grátis · só os administradores postam</li>`,
+            `<li><strong>Plataforma:</strong> WhatsApp${group.hasTelegram ? ' e Telegram' : ''}</li>`,
           ].join('');
           return `<div id="${escapeHtml(group.slug)}">
             <h3>${escapeHtml(group.name)}</h3>
@@ -917,7 +917,7 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
           </div>`;
         })
         .join('');
-      return `<h2>${escapeHtml(section.name)}</h2>${hasStats ? `<p>${DIRECTORY_SORT_NOTE}</p>` : ''}${cards}`;
+      return `<h2>${escapeHtml(section.name)}</h2>${cards}`;
     })
     .join('');
 
@@ -933,6 +933,8 @@ export function renderDirectoryPage(page: WhatsappGroupPageData, context: Direct
             ${updatedAt ? `· Atualizado em <time datetime="${escapeHtml(updatedAt)}">${formatDatePtBr(updatedAt)}</time>` : ''}
           </p>
           <p>${escapeHtml(page.intro)}</p>
+          ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
+          ${hasStats ? `<p>${DIRECTORY_SORT_NOTE}</p>` : ''}
           ${sectionsHtml}
           ${markdownToHtml(page.content || '')}
           ${faqHtml ? `<h2>Perguntas frequentes</h2>${faqHtml}` : ''}
