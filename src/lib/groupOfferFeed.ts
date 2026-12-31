@@ -373,12 +373,46 @@ export interface LatestOfferRow {
   image_url?: string | null;
 }
 
+// Palavras do "o que chega" que não dizem o assunto ("artigos de festa" → só "festa").
+const TOPIC_STOPWORDS = new Set([
+  'para', 'com', 'dos', 'das', 'novo', 'nova', 'todas', 'outras', 'produtos', 'artigos', 'itens', 'materiais', 'acessorios', 'pecas', 'kits',
+  'nacionais', 'importados', 'feminino', 'masculino',
+]);
+/** Grupo de várias lojas ou só de cupons: qualquer oferta é do assunto. */
+const ANY_TOPIC_RE = /shopee|mercado livre|amazon|tiktok|todas as lojas|cupons/;
+
+/** Tem no texto uma palavra que começa com o termo ("gato" acha "gatos", não "regato"). */
+function hasWord(text: string, term: string): boolean {
+  return new RegExp(`(?:^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text);
+}
+
+/**
+ * Termos do assunto de um grupo: os das páginas que usam o mesmo grupo (`offer_terms`). Se a página do próprio
+ * grupo não tem termos, entram também as palavras do "o que chega". null = grupo geral, vale qualquer oferta.
+ */
+export function topicTerms(
+  topics: string | null | undefined,
+  ownTerms: string | null | undefined,
+  siblingTerms: Array<string | null | undefined> = []
+): string[] | null {
+  const text = normalizeText(String(topics ?? ''));
+  if (!text || ANY_TOPIC_RE.test(text)) return null;
+  const terms = [ownTerms, ...siblingTerms].flatMap(parseOfferTerms);
+  if (parseOfferTerms(ownTerms).length > 0) return [...new Set(terms)];
+  const words = text
+    .split(/[^a-z0-9-]+/)
+    .filter(word => word.length >= 2 && !/^(?:de|do|da|em|ou|os|as)$/.test(word) && !TOPIC_STOPWORDS.has(word))
+    .map(word => (word.length > 4 ? word.replace(/s$/, '') : word));
+  return [...new Set([...terms, ...words])];
+}
+
 /**
  * Diretório: grupo (página) → última oferta dele. O feed de cada grupo sai do link da página
- * (`join_url`); sem link próprio, o do grupo geral. Grupo sem oferta nos últimos 7 dias fica de fora.
+ * (`join_url`); sem link próprio, o do grupo geral. Grupo sem oferta nos últimos 7 dias fica de fora, e a
+ * oferta fora do assunto também: robô aspirador como destaque do grupo de pet afasta quem procura ração.
  */
 export function latestOffersByGroup(
-  groups: Array<{ slug: string; join_url?: string | null }>,
+  groups: Array<{ slug: string; join_url?: string | null; topics?: string | null; offer_terms?: string | null }>,
   globalJoinUrl: string | null,
   rows: LatestOfferRow[]
 ): Record<string, GroupOffer> {
@@ -391,7 +425,11 @@ export function latestOffersByGroup(
   for (const group of groups) {
     const feed = offerFeedSlug(safeExternalUrl(group.join_url) ?? globalJoinUrl);
     const offer = feed ? byFeed.get(feed) : undefined;
-    if (offer) out[group.slug] = offer;
+    if (!offer) continue;
+    const siblings = groups.filter(other => safeExternalUrl(other.join_url) && offerFeedSlug(other.join_url) === feed);
+    const terms = topicTerms(group.topics, group.offer_terms, siblings.map(other => other.offer_terms));
+    const text = normalizeText(offer.text);
+    if (!terms || terms.some(term => hasWord(text, term))) out[group.slug] = offer;
   }
   return out;
 }
@@ -415,10 +453,4 @@ export function offerStatsByGroup(
     if (row) out[group.slug] = { offers_7d: Number(row.offers_7d) || 0, first_sent_at: row.first_sent_at, last_sent_at: row.last_sent_at ?? null };
   }
   return out;
-}
-
-/** O mais recente entre as datas (ISO); nenhuma válida → null. */
-export function newestDate(...dates: Array<string | null | undefined>): string | null {
-  const valid = dates.filter((date): date is string => Boolean(date) && !Number.isNaN(Date.parse(String(date))));
-  return valid.sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
 }

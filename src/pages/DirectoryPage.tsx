@@ -12,7 +12,7 @@ import { useWhatsappGroupInfo, useWhatsappGroupPages } from '@/hooks/useWhatsapp
 import { useLatestGroupOffers } from '@/hooks/useLatestGroupOffers';
 import { useGroupOfferStats } from '@/hooks/useGroupOfferStats';
 import { useSettings } from '@/hooks/useSettings';
-import { formatOfferText, latestOffersByGroup, newestDate, offerStatsByGroup, offerWhen, type GroupOffer } from '@/lib/groupOfferFeed';
+import { formatOfferText, latestOffersByGroup, offerStatsByGroup, offerWhen, type GroupOffer } from '@/lib/groupOfferFeed';
 import { trackEvent } from '@/lib/analytics';
 import { currentGclid } from '@/lib/adClickId';
 import { authorProfileUrl, isFlavia } from '@/lib/authors';
@@ -71,8 +71,7 @@ function GroupCard({ group, gclid, latest }: { group: DirectoryGroup; gclid: str
         )}
         <LatestOffer offer={latest} />
         <li>
-          <strong className="text-foreground">Plataforma:</strong> WhatsApp{group.hasTelegram ? ' e Telegram' : ''} · grátis · só os
-          administradores postam
+          <strong className="text-foreground">Plataforma:</strong> WhatsApp{group.hasTelegram ? ' e Telegram' : ''}
         </li>
       </ul>
       {group.pagePath && (
@@ -124,7 +123,7 @@ export default function DirectoryPage() {
   const { data: statsRows } = useGroupOfferStats();
   const { data: settings } = useSettings();
   // Volume medido e ordem por ofertas da semana: a mesma função do HTML do servidor.
-  const { sections, hasStats } = useMemo(() => {
+  const { sections, hasStats, summary } = useMemo(() => {
     const stats = offerStatsByGroup(pages ?? [], settings?.global_links?.whatsapp_group ?? null, statsRows ?? []);
     return applyOfferStats(buildDirectorySections(pages ?? [], globalInfo), stats);
   }, [pages, globalInfo, settings, statsRows]);
@@ -132,9 +131,8 @@ export default function DirectoryPage() {
     () => latestOffersByGroup(pages ?? [], settings?.global_links?.whatsapp_group ?? null, latestRows ?? []),
     [pages, settings, latestRows]
   );
-  // A lista muda quando sai oferta nos grupos: "atualizado em" é a mais recente das duas datas (igual ao servidor).
-  const newest = newestDate(page?.updated_at, ...Object.values(latestOffers).map(offer => offer.sentAt));
-  const updatedAt = formatUpdatedAt(newest);
+  // Só a data da página: oferta nova não é revisão do texto (igual ao servidor).
+  const updatedAt = formatUpdatedAt(page?.updated_at);
 
   if (isLoading) {
     return (
@@ -171,7 +169,7 @@ export default function DirectoryPage() {
         description={page.meta_description}
         canonical={`${SITE_URL}${DIRECTORY_PATH}`}
         ogImage={firstContentImage(page.content) ?? undefined}
-        ogUpdatedTime={newest ?? page.updated_at ?? undefined}
+        ogUpdatedTime={page.updated_at ?? undefined}
       />
       <Header />
 
@@ -202,6 +200,8 @@ export default function DirectoryPage() {
           </p>
 
           <p className="mb-8 text-base leading-relaxed text-muted-foreground md:text-lg">{page.intro}</p>
+          {summary && <p className="mb-4 text-base leading-relaxed text-foreground">{summary}</p>}
+          {hasStats && <p className="mb-8 text-sm text-muted-foreground">{DIRECTORY_SORT_NOTE}</p>}
 
           {sections.length > 1 && (
             <nav aria-label="Assuntos" className="mb-8 flex flex-wrap gap-2">
@@ -220,7 +220,6 @@ export default function DirectoryPage() {
           {sections.map(section => (
             <section key={section.name} className="mb-10">
               <h2 className="mb-4 text-xl font-black text-foreground md:text-2xl">{section.name}</h2>
-              {hasStats && <p className="mb-4 text-sm text-muted-foreground">{DIRECTORY_SORT_NOTE}</p>}
               <div className="grid gap-4 md:grid-cols-2">
                 {section.groups.map(group => (
                   <GroupCard key={group.slug} group={group} gclid={gclid} latest={latestOffers[group.slug]} />

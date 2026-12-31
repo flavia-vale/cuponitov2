@@ -87,6 +87,46 @@
     margin-top: 0.5rem;
     margin-bottom: 0.5rem;
   }
+
+  /* O plugin de tipografia não está instalado: link, citação e tabela precisam de estilo aqui. */
+  .prose p > a,
+  .prose li > a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 700;
+    color: #c23e00;
+  }
+
+  .prose blockquote {
+    margin: 1.5rem 0;
+    padding: 0.25rem 1.25rem;
+    border-left: 4px solid #ff5200;
+    background: #fff7f2;
+    border-radius: 0 0.75rem 0.75rem 0;
+    color: #1a1a1a;
+    font-weight: 500;
+  }
+
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    border-collapse: collapse;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid #eeeae5;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .prose th {
+    color: #1a1a1a;
+    background: #f8f5f1;
+  }
 }
 
 @layer components {
