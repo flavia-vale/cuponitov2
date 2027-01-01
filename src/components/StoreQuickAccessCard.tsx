@@ -38,7 +38,7 @@ const StoreQuickAccessCard = ({ storeName, brandColor, logoUrl, onVisit }: Props
         </h3>
         
         <p className="mb-6 text-sm font-medium text-white/90 leading-relaxed">
-          Acesse o site oficial e economize agora com nossos cupons verificados.
+          Acesse o site oficial e economize agora com os cupons desta página.
         </p>
 
         <button 

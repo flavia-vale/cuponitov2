@@ -41,7 +41,7 @@ export default function LojasPage() {
     <div className="min-h-screen bg-[#f8f9fa]">
       <SEOHead
         title="Lojas com Cupom de Desconto — {month_year} | Cuponito"
-        description="Encontre cupons de desconto das melhores lojas do Brasil. Amazon, Shopee, Mercado Livre e centenas de outras lojas verificadas."
+        description="Encontre cupons de desconto das melhores lojas do Brasil. Amazon, Shopee, Mercado Livre e outras lojas."
         canonical="https://www.cuponito.com.br/lojas"
         jsonLdRoute={{ type: 'lojas' }}
       />

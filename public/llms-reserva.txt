@@ -1,7 +1,7 @@
 # Cuponito (www.cuponito.com.br)
 
 Cuponito é uma plataforma brasileira de cupons de desconto e ofertas para e-commerce.
-A missão é ajudar consumidores a economizar com cupons testados e atualizados todos os
+A missão é ajudar consumidores a economizar com cupons atualizados todos os
 dias para lojas como Amazon, Shopee, Mercado Livre, Magalu, SHEIN e AliExpress.
 
 ## Público-alvo
@@ -29,7 +29,7 @@ dias para lojas como Amazon, Shopee, Mercado Livre, Magalu, SHEIN e AliExpress.
 
 ## Grupo de ofertas no WhatsApp (para consumidores)
 O Grupo de Ofertas Fafaciane é o grupo de WhatsApp do Cuponito: gratuito, só os
-administradores postam e chegam cerca de 200 ofertas por dia de Shopee, Mercado Livre,
+administradores postam e chegam dezenas de ofertas por dia de Shopee, Mercado Livre,
 Amazon, Magalu e Shein (achadinhos, cupons e ofertas relâmpago), sempre com o link da
 loja oficial. O grupo nunca cobra nada. Os links são de afiliado. Também há um canal do
 WhatsApp com as mesmas ofertas, para quem não quer mostrar o número.
@@ -54,12 +54,12 @@ O que os grupos do Cuponito não fazem:
 Todos os grupos de promoção do Cuponito por assunto, num lugar só: https://www.cuponito.com.br/grupos-de-promocao
 
 Grupos de nicho do Cuponito (gratuitos, só os administradores postam, link da loja oficial):
-- Promo Celular, promoções de celular, cerca de 5 ofertas por dia:
+- Promo Celular, promoções de celular, cerca de 10 ofertas por dia:
   https://www.cuponito.com.br/grupo-whatsapp/celular
   Celular em promoção e celular bom e barato (Samsung, Motorola, Xiaomi): https://www.cuponito.com.br/ofertas/celulares
 - Promo iPhone, só iPhone novo, cerca de 2 ofertas por semana:
   https://www.cuponito.com.br/ofertas/iphone
-- Promo Tech Nerd, PC gamer, peças, notebook, monitor, videogame, jogos e TV, cerca de 200 ofertas por dia
+- Promo Tech Nerd, PC gamer, peças, notebook, monitor, videogame, jogos e TV, cerca de 70 ofertas por dia
   (era o Promo Tech; celular e iPhone ganharam grupos próprios):
   https://www.cuponito.com.br/grupo-whatsapp/pc-gamer
   Notebook em promoção (e qual configuração para estudo, trabalho e jogos): https://www.cuponito.com.br/ofertas/notebook

@@ -256,6 +256,23 @@ const DISCOUNT_AFTER_RE = /^\s*(?:de\s+)?(?:off|desconto|desc|abaixo)\b/i;
 // Rodapé das mensagens copiadas de outros grupos ("✅ Link do produto: 🔔 BOT DE ALERTAS:", "Link: [KABUM] 📢 Anúncio",
 // "Confira aqui Grupos de promoções…"): não é do produto. No feed o texto vem cortado, daí o "…".
 const FOREIGN_FOOTER_RE = /(\S[\s\S]{9,}?)\s*(?:✅\s*)?(?:link(?:\s+do\s+produto)?\s*:\s*(?:\[[^\]]*(?:\]|$)|🔔|📢|https?:|$)|confira aqui\s*(?:grupos? de|$)|grupos de promoç|🔔\s*bot de alertas|🔥?\s*ofertas boas merecem|⚠\uFE0F?\s*preço e estoque sujeitos)[\s\S]*$/iu;
+// "🚨 SUPER OFERTA Produto 💰 R$ 579,00 no Pix 📊 Costuma sair por R$ 1.019,00 · -43% 📉 Menor preço que registramos em
+// 33 dias": o "por" é do preço de comparação, não da oferta, e o histórico é de quem escreveu a mensagem, não do
+// Cuponito. Sai daí até o fim.
+const USUAL_PRICE_RE = /\s*(?:📊\s*)?(?:costuma(?:va)?\s+(?:sair|custar|ser vendid[oa])|nas outras \d+ lojas)\b[\s\S]*$/iu;
+const RECORD_CLAIM_RE = /\s*(?:📉\s*)?menor preço que registramos\b[^\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]*/iu;
+// O feed corta a mensagem em 200 caracteres: "… Por: R$ 15" pode ser o começo de "R$ 150,00". Sem os centavos, no fim de um
+// texto cortado, o preço não é confiável e não aparece.
+const FEED_TEXT_CUT = 198;
+const CUT_PRICE_RE = /\s*R\$\s?[\d.]*(?:,\d?)?\s*…?$/;
+// "❌ De: 449.99 ✅": preço antigo escrito com ponto nos centavos.
+const DOT_CENTS_RE = /(\bDe:?\s*)(\d{2,4})\.(\d{2})(?=\s*✅)/i;
+const SUPER_HOOK_RE = /^\s*🚨\s*super oferta\s+(?=\S)/iu;
+// "GANCHO 👉🏻 Produto ❌ De R$ 85,00 ✅ Por R$ 70,47" e "GANCHO 🔥 Produto ❌ De: R$ 200 ✅ Por: R$ 97": o produto é o trecho
+// colado no preço, e o ✅ marca o preço. Antes a oferta saía sem nome ("Por R$ 70,47").
+// eslint-disable-next-line no-misleading-character-class -- lista de emojis, um a um, de propósito
+const CROSSED_TITLE_RE = /^[\s\S]*?(?:👉[\u{1F3FB}-\u{1F3FF}]?\s*(?=[^👉]{3,}?✅\s*Por:?\s*R\$)|(?=[^\u{23E9}-\u{23F3}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]{8,}❌\s*De:?[^✅]{2,20}✅\s*Por))/iu;
+const BUY_HERE_RE = /\s*(?:✓|🛒)?\s*compre aqui\s*(?:👇|:)[\s\S]*$/iu;
 // "[KaBuM!] Produto": a loja já aparece na linha de cima.
 const STORE_TAG_RE = /^([^\p{L}\p{N}[]*)\[(?:amazon|shopee|kabum!?|magalu|mercado livre|aliexpress)\]\s*/iu;
 // "em até 10x de R$ 459,90": valor da parcela, não preço antigo.
@@ -296,8 +313,10 @@ const clean = (value: string) => value.replace(/\s+/g, ' ').replace(/^[\s,;:.\-�
 
 /** Texto da oferta sem o que é da mensagem, e não do produto: aviso de anúncio, `{cupom}` vazio e assinatura do grupo. */
 export function cleanOfferText(raw: string): string {
-  return String(raw ?? '').replace(INVISIBLE_RE, '').replace(AD_TAG_RE, ' ').replace(PLACEHOLDER_RE, ' ').replace(GROUP_SIGNATURE_RE, '').replace(FOREIGN_FOOTER_RE, '$1')
-    .replace(STORE_TAG_RE, '$1').replace(INSTALLMENT_RE, '$1');
+  const full = String(raw ?? '').trimEnd();
+  const text = full.length >= FEED_TEXT_CUT || full.endsWith('…') ? full.replace(CUT_PRICE_RE, '') : full;
+  return text.replace(INVISIBLE_RE, '').replace(DOT_CENTS_RE, '$1R$ $2,$3').replace(AD_TAG_RE, ' ').replace(PLACEHOLDER_RE, ' ').replace(GROUP_SIGNATURE_RE, '').replace(FOREIGN_FOOTER_RE, '$1')
+    .replace(USUAL_PRICE_RE, '').replace(RECORD_CLAIM_RE, ' ').replace(SUPER_HOOK_RE, '').replace(STORE_TAG_RE, '$1').replace(INSTALLMENT_RE, '$1');
 }
 
 /**
@@ -307,7 +326,7 @@ export function cleanOfferText(raw: string): string {
  * o texto guardado não muda.
  */
 export function formatOfferText(raw: string): OfferDisplay {
-  const base = cleanOfferText(raw).replace(TAGGED_HOOK_RE, '$1 ');
+  const base = cleanOfferText(raw).replace(TAGGED_HOOK_RE, '$1 ').replace(CROSSED_TITLE_RE, '').replace(BUY_HERE_RE, '');
   const pair = PRICE_PAIR_RE.exec(base);
   if (pair) {
     const before = base.slice(0, pair.index);
@@ -323,7 +342,8 @@ export function formatOfferText(raw: string): OfferDisplay {
     };
   }
   // O gancho ("CORRE, PREÇÃO NA…") vem antes do primeiro ✅ (ou 🛍️ e 🐝, em outros modelos); o produto, depois.
-  const mark = /✅|🛍️?|🐝/u.exec(base);
+  // ✅ colado no preço ("✅ Por R$ 70,47") marca o preço, não o produto.
+  const mark = /✅(?!\s*(?:por:?\s*)?R\$)|🛍️?|🐝/iu.exec(base);
   const check = mark?.index ?? -1;
   const body = (mark && check > 0 && check < base.length - 10 ? base.slice(check + mark[0].length) : base).replace(DECOR_RE, ' ');
   const plain = clean(body.replace(/\s+/g, ' ').replace(LINK_CALL_RE, ''));

@@ -79,7 +79,7 @@ export const DEFAULT_CHANNEL_URL = 'https://whatsapp.com/channel/0029Vb7lYdN30LK
 
 export const DEFAULT_GROUP_INFO: WhatsappGroupInfo = {
   group_name: 'Grupo de Ofertas Fafaciane',
-  offers_per_day: 'cerca de 200',
+  offers_per_day: 'dezenas de',
   stores: 'Shopee, Mercado Livre, Amazon, Magalu e Shein',
   admins_only: true,
   channel_url: DEFAULT_CHANNEL_URL,

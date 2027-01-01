@@ -121,7 +121,7 @@ export function AdminSeoTab() {
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">Badge de confiança 1</label>
                 <Input
-                  value={localSettings.hero_content.trust_badge_1 ?? 'Verificados hoje'}
+                  value={localSettings.hero_content.trust_badge_1 ?? 'Atualizados hoje'}
                   onChange={(e) => setLocalSettings({ ...localSettings, hero_content: { ...localSettings.hero_content, trust_badge_1: e.target.value }})}
                 />
               </div>
