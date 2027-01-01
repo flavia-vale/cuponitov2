@@ -49,6 +49,7 @@ interface PageForm {
   directory_section: string;
   home_row_title: string;
   home_row_order: number;
+  home_row_terms: string;
   is_published: boolean;
   sort_order: number;
 }
@@ -72,6 +73,7 @@ const EMPTY_PAGE: PageForm = {
   directory_section: '',
   home_row_title: '',
   home_row_order: 100,
+  home_row_terms: '',
   is_published: true,
   sort_order: 0,
 };
@@ -164,6 +166,7 @@ function toForm(page: WhatsappGroupPage): PageForm {
     directory_section: page.directory_section ?? '',
     home_row_title: page.home_row_title ?? '',
     home_row_order: page.home_row_order ?? 100,
+    home_row_terms: page.home_row_terms ?? '',
     is_published: page.is_published,
     sort_order: page.sort_order,
   };
@@ -232,6 +235,7 @@ export function AdminWhatsappGroupsTab() {
           ...(hasColumn('telegram_url') ? { telegram_url: form.telegram_url.trim() || null } : {}),
           ...(hasColumn('home_row_title') ? { home_row_title: form.home_row_title.trim() || null } : {}),
           ...(hasColumn('home_row_order') ? { home_row_order: Number(form.home_row_order) || 100 } : {}),
+          ...(hasColumn('home_row_terms') ? { home_row_terms: form.home_row_terms.trim() || null } : {}),
           ...(hasColumn('directory_section') ? { directory_section: form.directory_section.trim() || null } : {}),
           is_published: form.is_published,
           sort_order: Number(form.sort_order) || 0,
@@ -356,6 +360,11 @@ export function AdminWhatsappGroupsTab() {
             {hasColumn('home_row_order') && (
               <Field label="Ordem da faixa na home" hint="Menor = mais acima. Só vale com título da faixa preenchido.">
                 <Input type="number" value={form.home_row_order} onChange={e => setForm(f => ({ ...f, home_row_order: Number(e.target.value) }))} className="h-9" />
+              </Field>
+            )}
+            {hasColumn('home_row_terms') && (
+              <Field label="Produtos da faixa na home" hint='Só entra oferta com uma destas palavras no nome. Com "-" na frente, tira. Ex.: "fralda, berco, carrinho de bebe, -cortina". Vazio = o produto desta página.'>
+                <Input value={form.home_row_terms} onChange={e => setForm(f => ({ ...f, home_row_terms: e.target.value }))} className="h-9" />
               </Field>
             )}
             {hasColumn('telegram_url') && (

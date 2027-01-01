@@ -37,7 +37,7 @@ import {
 } from './data';
 import { RENAMED_GROUP_PAGES } from './renamed';
 import { movedPermanently, safeDecode } from './responses';
-import { HOME_ROW_MIN, pickRowOffers, type HomeOfferRow } from '../src/lib/homeOfferRows';
+import { HOME_ROW_MIN, pickRowOffers, parseRowTerms, matchesRowTerms, HOME_ROW_CANDIDATES, type HomeOfferRow } from '../src/lib/homeOfferRows';
 import { injectIntoShell, setSocialProfiles, SITE_URL } from './html';
 import {
   buildDirectorySections,
@@ -67,7 +67,7 @@ import {
   recentOffers,
   type GroupOffer,
 } from '../src/lib/groupOfferFeed';
-import { rankPageOffers } from '../src/lib/offerRanking';
+import { isMainOffer, rankPageOffers } from '../src/lib/offerRanking';
 import { FLAVIA_VALE_NAME } from '../src/lib/authors';
 import { feedStoreForSlug } from '../src/lib/storeOffers';
 import { neighborStores, primaryStoreSlug } from '../src/lib/liveStores';
@@ -163,23 +163,33 @@ export async function offersForGroupPage(page: WhatsappGroupPageData, joinUrl: s
   return page.join_url ? offersForPage(page, joinUrl) : fetchGroupOffers(joinUrl);
 }
 
-/** Prazo de cada faixa e do conjunto: a home e o JSON saem sem elas antes de esperar um grupo lento. */
-const HOME_ROW_BUDGET_MS = 3500;
-const HOME_ROWS_BUDGET_MS = 4500;
+/**
+ * Prazo de cada faixa e do conjunto. As páginas são geradas antes de publicar, sem visitante esperando: com
+ * 3,5 s, o grupo que demorava 3 s para responder (bebês) sumia do HTML da home.
+ */
+const HOME_ROW_BUDGET_MS = 15_000;
+const HOME_ROWS_BUDGET_MS = 25_000;
 
 async function buildHomeRow(page: HomeRowPage, globalJoinUrl: string | null): Promise<HomeOfferRow | null> {
   const asPage = page as unknown as WhatsappGroupPageData;
   const joinUrl = resolveJoinUrl(asPage, globalJoinUrl);
-  const [live, archived] = await Promise.all([fetchGroupOffers(joinUrl), fetchArchivedOffers(offerFeedSlug(joinUrl), [])]);
-  const offers = pickRowOffers(live, archived);
+  const rowTerms = parseRowTerms(page.home_row_terms);
+  const pageTerms = parseOfferTerms(page.offer_terms);
+  const [live, archived] = await Promise.all([
+    fetchGroupOffers(joinUrl),
+    fetchArchivedOffers(offerFeedSlug(joinUrl), rowTerms.include.length > 0 ? rowTerms.include : pageTerms, HOME_ROW_CANDIDATES),
+  ]);
+  // Faixa mais larga que a página ("para bebês" na página de fraldas): termos próprios. Sem eles, o produto da página.
+  const onTopic = (offer: GroupOffer) =>
+    rowTerms.include.length > 0 ? matchesRowTerms(offer, rowTerms) : isMainOffer(offer, page.slug, pageTerms);
+  const offers = pickRowOffers(live, archived, onTopic);
   if (offers.length < HOME_ROW_MIN) return null;
   return { slug: page.slug, title: page.home_row_title.trim(), href: pagePath(asPage), offers };
 }
 
 /**
  * Faixas de ofertas por assunto da home: para cada página com `home_row_title`, as ofertas do
- * grupo de nicho dela (feed ao vivo + arquivo de 30 dias, sem filtro de termos) que têm foto e
- * preço de produto. Faixa com poucas ofertas some. Falha ou demora de um grupo só derruba a faixa dele.
+ * grupo de nicho dela (feed ao vivo + arquivo) que são do assunto da faixa e têm foto e preço. Faixa com poucas ofertas some. Falha ou demora de um grupo só derruba a faixa dele.
  */
 export async function homeOfferRows(): Promise<HomeOfferRow[]> {
   const build = async (): Promise<HomeOfferRow[]> => {
