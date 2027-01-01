@@ -2,6 +2,16 @@
 
 Lista viva: o Claude acrescenta itens a cada entrega. Marque `[x]` quando fizer.
 
+## 🆕 Promo Mercado e Promo Material Escolar (01/01/2027)
+
+- [x] n1: os dois links em `SMART_LINK_PUBLIC_FEED` (conferido em 01/01, os dois deram 200).
+- [ ] Mesclar o PR, esperar publicar e rodar no SQL Editor `20270101180000_promo_material_escolar.sql`, `20270101190000_promo_mercado.sql` e `20270101200000_ano_2027_nas_paginas.sql`.
+- [ ] Actions → Publicar o site → Run workflow.
+- [ ] Trocar a descrição dos grupos pelo texto de `docs/descricao-grupos-whatsapp.md`.
+- [ ] Cadastrar os dois nos diretórios (`docs/kit-diretorios-e-telegram-2026-10-30.md`, nº 19 e 20).
+- [ ] Search Console: pedir indexação de https://www.cuponito.com.br/ofertas/material-escolar e https://www.cuponito.com.br/ofertas/supermercado
+- [ ] Claude, depois do SQL: IndexNow das duas.
+
 ## 🆕 Promo TikTok Shop, Promo Livros e Promo Jogos (28/12)
 
 - [x] As páginas `/ofertas/tiktok-shop` e `/ofertas/livros` estão no ar (migration `20261228120000`, já aplicada).
