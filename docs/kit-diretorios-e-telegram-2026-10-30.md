@@ -10,7 +10,7 @@ tênis/celular/black friday" citando gruposwhats.app, gruposbrasil.com.br e tele
 "anti-robô" ou exigem conta com e-mail confirmado. Burlar essas travas não é aceitável. Com este kit,
 cada cadastro leva cerca de 2 minutos: copiar e colar.
 
-## 0. Comece por aqui: 18 grupos prontos para colar (27/12/2026)
+## 0. Comece por aqui: 20 grupos prontos para colar (01/01/2027)
 
 Os convites de quase todos os grupos foram renovados em 27/12: **os convites da seção 1 não valem mais, use só estes**
 (todos conferidos no mesmo dia, abrindo o grupo certo). O nome começa com "Cuponito" para a IA ligar o grupo à marca.
@@ -36,6 +36,8 @@ Convite renovado de novo = ficha do diretório morta: trocar aqui e nos diretór
 | 16 | Cuponito Promo Agro | https://chat.whatsapp.com/JEdj7l3THYM8ErrbLG87bn | Compras | Cuponito: roçadeira, motosserra, pulverizador e itens para sítio. Só admins postam. Grátis. |
 | 17 | Cuponito Promo Impressora 3D | https://chat.whatsapp.com/JZK3BagwBHjHbcZmwNP6zS | Tecnologia | Cuponito: impressora 3D, filamento PLA e PETG, resina e peças. Só admins postam. Grátis. |
 | 18 | Cuponito Promo Festas | https://chat.whatsapp.com/H4QuGlvfRwv77QlPJqrljQ | Compras | Cuponito: balões, painéis e artigos de festa em promoção. Só admins postam. Grátis. |
+| 19 | Cuponito Promo Mercado | https://chat.whatsapp.com/EzgXdzduiJp8ZYsR6fUthZ | Compras ou Promoções | Cuponito: café, leite em pó, azeite, sabão e limpeza em promoção. Só admins postam. Grátis. |
+| 20 | Cuponito Promo Material Escolar | https://chat.whatsapp.com/D3tSJqYCKYK2PzoegpKw2S | Compras ou Educação | Cuponito: caderno, lápis, caneta, estojo e mochila em promoção. Só admins postam. Grátis. |
 
 ## 1. Os grupos em 30/10 (convites antigos, não usar: ver seção 0)
 

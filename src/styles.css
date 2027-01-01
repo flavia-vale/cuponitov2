@@ -115,12 +115,25 @@
     border-collapse: collapse;
   }
 
+  /* No celular, o nome comprido quebra a linha: sem isto, a coluna do preço saía da tela. */
+  .prose td:first-child {
+    min-width: 8rem;
+    white-space: normal;
+  }
+
   .prose th,
   .prose td {
     padding: 0.6rem 0.9rem;
     border-bottom: 1px solid #eeeae5;
     text-align: left;
     white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .prose th,
+    .prose td {
+      padding-inline: 0.5rem;
+    }
   }
 
   .prose th {
