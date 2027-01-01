@@ -111,7 +111,9 @@ await inParallel(paths, async path => {
 
 // Listas de ofertas: aqui só se abortam as leituras do banco; o feed de um grupo fora do ar sai vazio.
 const failuresBefore = readFailures();
-await write(HOME_OFFERS_PATH, JSON.stringify({ rows: await homeOfferRows() }));
+const homeRows = await homeOfferRows();
+console.log(`faixas da home: ${homeRows.map(row => `${row.slug} ${row.offers.length}`).join(', ')}`);
+await write(HOME_OFFERS_PATH, JSON.stringify({ rows: homeRows }));
 await write(GENERAL_FEED, JSON.stringify({ items: await groupFeed(null) }));
 await inParallel(groupPages, async ({ slug }) => write(groupFeedFile(slug), JSON.stringify({ items: await groupFeed(slug) })));
 const feedStores = [...new Set(stores.map(store => feedStoreForSlug(store.slug)).filter((s): s is string => Boolean(s)))];

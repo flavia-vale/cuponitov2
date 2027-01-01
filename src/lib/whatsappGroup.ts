@@ -63,6 +63,8 @@ export interface WhatsappGroupPageData {
   home_row_title?: string | null;
   /** Posição da faixa na home (menor = mais acima). */
   home_row_order?: number | null;
+  /** Produtos da faixa na home ("fralda, berco, -cortina"). Vazio = o produto da página. */
+  home_row_terms?: string | null;
 }
 
 /**

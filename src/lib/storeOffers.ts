@@ -51,7 +51,7 @@ export function storeOffersHeading(storeName: string): string {
 /** Com foto e preço, sem repetir produto (o mesmo sai em mais de um grupo). Poucas = nenhuma. */
 export function pickStoreOffers(offers: GroupOffer[]): GroupOffer[] {
   const seen = new Set<string>();
-  const unique = pickRowOffers([], offers, offers.length).filter(offer => {
+  const unique = pickRowOffers([], offers, () => true, offers.length).filter(offer => {
     const title = formatOfferText(offer.text).title.toLowerCase();
     if (seen.has(title)) return false;
     seen.add(title);

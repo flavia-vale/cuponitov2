@@ -1262,6 +1262,7 @@ export type Database = {
           directory_section: string | null
           home_row_title: string | null
           home_row_order: number
+          home_row_terms: string | null
           page_type: string
           slug: string
           sort_order: number
@@ -1287,6 +1288,7 @@ export type Database = {
           directory_section?: string | null
           home_row_title?: string | null
           home_row_order?: number
+          home_row_terms?: string | null
           page_type?: string
           slug: string
           sort_order?: number
@@ -1312,6 +1314,7 @@ export type Database = {
           directory_section?: string | null
           home_row_title?: string | null
           home_row_order?: number
+          home_row_terms?: string | null
           page_type?: string
           slug?: string
           sort_order?: number
